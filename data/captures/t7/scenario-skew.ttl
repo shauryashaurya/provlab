@@ -1,0 +1,130 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:skew_baseline a prov:Plan, pl:PipelineVersion .
+:skew_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :skew_baseline ;
+  pl:appliesRule :rule_repartition_on_high_cardinality_key .
+:skew_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :skew_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:skew_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :skew_decide ;
+  pl:status """accepted""" ;
+  pl:reason """exact_match""" ;
+  pl:savedMedianMs 2491.4 ;
+  pl:savedMedianMsDefaults 2358.8 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :skew_candidate .
+:skew_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"hashed\": \"bigint\", \"o_orderstatus\": \"string\"}""" .
+:skew_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"hashed\": \"bigint\", \"o_orderstatus\": \"string\"}""" .
+:skew_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :skew_base_output, :skew_cand_output .
+:skew_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :skew_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:skew_base_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :skew_base_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 4600 ;
+  pl:minMs 4017.4 ;
+  pl:maxMs 5051.9 ;
+  pl:medianShuffleBytes 47031123 ;
+  pl:exchanges 1 ;
+  pl:scans 1 ;
+  pl:sortMergeJoins 0 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:skew_base_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :skew_baseline .
+:skew_cand_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :skew_cand_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 2108.6 ;
+  pl:minMs 1454.7 ;
+  pl:maxMs 2216.7 ;
+  pl:medianShuffleBytes 55500596 ;
+  pl:exchanges 2 ;
+  pl:scans 1 ;
+  pl:sortMergeJoins 0 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:skew_cand_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :skew_candidate .
+:skew_base_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :skew_base_collect_assoc .
+:skew_base_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :skew_baseline .
+:skew_base_output prov:wasGeneratedBy :skew_base_collect .
+:skew_cand_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :skew_cand_collect_assoc .
+:skew_cand_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :skew_candidate .
+:skew_cand_output prov:wasGeneratedBy :skew_cand_collect .
+:skew_base_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :skew_base_bench .
+:skew_cand_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :skew_cand_bench .
+:skew_decide prov:used :skew_evidence, :skew_base_measurement, :skew_cand_measurement .
+:skew_decision prov:wasDerivedFrom :skew_evidence .
+:skew_baseline pl:sourceCode """def skew_base(t):
+    return _hash_work(t['orders'].repartition(8, 'o_orderstatus'))""" ;
+  pl:physicalPlan """*(2) HashAggregate(keys=[o_orderstatus], functions=[sum(h)], output=[o_orderstatus, hashed])
++- *(2) Project [o_orderstatus, length(sha2(cast(repeat(o_comment, 40) as binary), 512)) AS h]
+   +- Exchange hashpartitioning(o_orderstatus, 8), REPARTITION_BY_NUM, 
+      +- *(1) ColumnarToRow
+         +- FileScan parquet [o_orderstatus,o_comment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<o_orderstatus:string,o_comment:string>
+""" .
+:skew_candidate pl:sourceCode """def skew_cand(t):
+    return _hash_work(t['orders'].repartition(8, 'o_orderkey'))""" ;
+  pl:physicalPlan """*(3) HashAggregate(keys=[o_orderstatus], functions=[sum(h)], output=[o_orderstatus, hashed])
++- Exchange hashpartitioning(o_orderstatus, 64), ENSURE_REQUIREMENTS, 
+   +- *(2) HashAggregate(keys=[o_orderstatus], functions=[partial_sum(h)], output=[o_orderstatus, sum])
+      +- *(2) Project [o_orderstatus, length(sha2(cast(repeat(o_comment, 40) as binary), 512)) AS h]
+         +- Exchange hashpartitioning(o_orderkey, 8), REPARTITION_BY_NUM, 
+            +- *(1) ColumnarToRow
+               +- FileScan parquet [o_orderkey,o_orderstatus,o_comment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<o_orderkey:bigint,o_orderstatus:string,o_comment:string>
+""" .
+:skew_base_partition_check a prov:Activity, pl:PartitionCheck ;
+  prov:used :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  pl:profilesRepartitionOf :skew_baseline .
+:skew_base_partitions a prov:Entity, pl:PartitionProfile ;
+  prov:wasGeneratedBy :skew_base_partition_check ;
+  pl:nonEmptyPartitions 3 ;
+  pl:maxPartitionRows 732044 ;
+  pl:minPartitionRows 38543 .
+:skew_cand_partition_check a prov:Activity, pl:PartitionCheck ;
+  prov:used :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  pl:profilesRepartitionOf :skew_candidate .
+:skew_cand_partitions a prov:Entity, pl:PartitionProfile ;
+  prov:wasGeneratedBy :skew_cand_partition_check ;
+  pl:nonEmptyPartitions 8 ;
+  pl:maxPartitionRows 188082 ;
+  pl:minPartitionRows 187103 .
+:decision_rule a prov:SoftwareAgent .

@@ -1,0 +1,110 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "PROV lab tutorial",
+ "description": "One tutorial. engine=reasoner lessons have goals for the statement sandbox; engine=sparql lessons have source files and graded SPARQL exercises.",
+ "type": "object",
+ "required": ["id", "title", "short", "track", "engine", "lessons"],
+ "additionalProperties": false,
+ "properties": {
+  "id": { "type": "string", "pattern": "^t[0-9]+$" },
+  "title": { "type": "string" },
+  "short": { "type": "string" },
+  "track": { "type": "string" },
+  "engine": { "enum": ["reasoner", "sparql"] },
+  "intro": { "type": "string" },
+  "parts": { "type": "array", "items": { "type": "string" }, "description": "Section headings; a lesson's part is an index into this list" },
+  "lessons": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/lesson" } }
+ },
+ "allOf": [
+  { "if": { "properties": { "engine": { "const": "reasoner" } } }, "then": { "properties": { "lessons": { "items": { "required": ["goals", "seed", "concept"] } } } } },
+  { "if": { "properties": { "engine": { "const": "sparql" } } }, "then": { "properties": { "lessons": { "items": { "required": ["sources", "exercises"] } } } } }
+ ],
+ "$defs": {
+  "lesson": {
+   "type": "object",
+   "required": ["title", "question", "body", "takeaway"],
+   "additionalProperties": false,
+   "properties": {
+    "part": { "type": "integer", "minimum": 0 },
+    "title": { "type": "string" },
+    "question": { "type": "string", "description": "The question the lesson answers" },
+    "body": { "type": "string", "description": "Lesson text as trusted HTML" },
+    "takeaway": { "type": "string" },
+    "predict": { "$ref": "#/$defs/predict" },
+    "worked": { "type": "object", "required": ["text", "query"], "additionalProperties": false, "properties": { "text": { "type": "string" }, "query": { "type": "string" } } },
+    "code": { "type": "array", "items": { "$ref": "#/$defs/code" } },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+    "exercises": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exercise" } },
+    "concept": { "type": "array", "items": { "type": "string" }, "description": "PROV term names introduced by this lesson" },
+    "panel": { "enum": ["starting", "inference", "disjoint", "hierarchy", "qualified", "inverses", "atlas"] },
+    "seed": { "type": "array", "items": { "$ref": "#/$defs/statement" } },
+    "goals": { "type": "array", "items": { "$ref": "#/$defs/goal" } }
+   }
+  },
+  "predict": {
+   "type": "object",
+   "required": ["q", "options", "answer", "why"],
+   "additionalProperties": false,
+   "properties": { "q": { "type": "string" }, "options": { "type": "array", "minItems": 2, "items": { "type": "string" } }, "answer": { "type": "integer", "minimum": 0 }, "why": { "type": "string" } }
+  },
+  "code": {
+   "type": "object",
+   "required": ["label", "to"],
+   "additionalProperties": false,
+   "properties": {
+    "label": { "type": "string" },
+    "to": { "type": "string", "description": "Version shown, a file in captures/<tutorial id>/src without .py" },
+    "from": { "type": "string", "description": "When set, shows a diff from this version" },
+    "start": { "type": "integer", "minimum": 1, "description": "Line number of the first line in the original file" },
+    "mark": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": "Line numbers to highlight" }
+   }
+  },
+  "source": {
+   "type": "object",
+   "required": ["path", "label"],
+   "additionalProperties": false,
+   "properties": {
+    "path": { "type": "string", "description": "Path in the W3C repository, or in data/ when local is true" },
+    "label": { "type": "string" },
+    "local": { "type": "boolean" },
+    "display": { "type": "boolean", "description": "Chooses what the graph draws; never enters the query store" },
+    "graph": { "const": "base", "description": "Use the file's @base as its named graph" },
+    "patch": { "type": "object", "required": ["find", "replace", "why"], "additionalProperties": false, "properties": { "find": { "type": "string" }, "replace": { "type": "string" }, "why": { "type": "string" } } }
+   }
+  },
+  "exercise": {
+   "type": "object",
+   "required": ["prompt", "ref"],
+   "additionalProperties": false,
+   "properties": {
+    "prompt": { "type": "string" },
+    "ref": { "type": "string", "description": "Reference SPARQL query, including its PREFIX lines" },
+    "starter": { "type": "string" },
+    "needsInference": { "type": "boolean" }
+   }
+  },
+  "statement": {
+   "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" },
+   "description": "Subject, predicate, object. Bare names are example resources, prefixed names use known prefixes, _:x is a blank node, and a value in double quotes is an xsd:dateTime literal."
+  },
+  "goal": {
+   "type": "object",
+   "required": ["text", "solution", "check"],
+   "additionalProperties": false,
+   "properties": {
+    "text": { "type": "string" },
+    "solution": { "type": "array", "items": { "$ref": "#/$defs/statement" } },
+    "replace": { "type": "boolean" },
+    "inverse": { "type": "boolean" },
+    "counter": { "type": "boolean", "description": "The solution is a deliberate counterexample and need not exist in a W3C file" },
+    "check": {
+     "oneOf": [
+      { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "enum": ["stated", "clash"] } } },
+      { "type": "object", "required": ["kind", "properties"], "additionalProperties": false, "properties": { "kind": { "const": "usesProperties" }, "properties": { "type": "array", "items": { "type": "string" } } } },
+      { "type": "object", "required": ["kind", "p"], "additionalProperties": false, "properties": { "kind": { "const": "fact" }, "s": { "type": "string" }, "p": { "type": "string" }, "o": { "type": "string" }, "rule": { "enum": ["prp-dom", "prp-rng", "prp-spo1", "prp-spo2", "cax-sco", "prp-inv"] }, "inferred": { "type": "boolean" }, "noStatedTypes": { "type": "boolean" } } }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,68 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:g2_v1_n0 a prov:Plan ;
+  rdfs:label "logical Sort" .
+:g2_v1_n1 a prov:Plan ;
+  rdfs:label "logical Aggregate" .
+:g2_v1_n2 a prov:Plan ;
+  rdfs:label "logical Project" .
+:g2_v1_n3 a prov:Plan ;
+  rdfs:label "logical Join" .
+:g2_v1_n4 a prov:Plan ;
+  rdfs:label "logical Join" .
+:g2_v1_n5 a prov:Plan ;
+  rdfs:label "logical Filter" .
+:g2_v1_n6 a prov:Plan ;
+  rdfs:label "logical read orders" .
+:g2_v1_n7 a prov:Plan ;
+  rdfs:label "logical Project" .
+:g2_v1_n8 a prov:Plan ;
+  rdfs:label "logical read lineitem" .
+:g2_v1_n9 a prov:Plan ;
+  rdfs:label "logical read customer" .
+:g4_v1_p0 a prov:Entity ;
+  rdfs:label "Sort" ;
+  prov:wasDerivedFrom :g2_v1_n0 .
+:g4_v1_p2 a prov:Entity ;
+  rdfs:label "HashAggregate" ;
+  prov:wasDerivedFrom :g2_v1_n1 .
+:g4_v1_p4 a prov:Entity ;
+  rdfs:label "HashAggregate" ;
+  prov:wasDerivedFrom :g2_v1_n1 .
+:g4_v1_p5 a prov:Entity ;
+  rdfs:label "HashAggregate" ;
+  prov:wasDerivedFrom :g2_v1_n1 .
+:g4_v1_p7 a prov:Entity ;
+  rdfs:label "HashAggregate" ;
+  prov:wasDerivedFrom :g2_v1_n1 .
+:g4_v1_p8 a prov:Entity ;
+  rdfs:label "Project" ;
+  prov:wasDerivedFrom :g2_v1_n2 .
+:g4_v1_p9 a prov:Entity ;
+  rdfs:label "BatchEvalPython" ;
+  prov:wasDerivedFrom :g2_v1_n2 .
+:g4_v1_p11 a prov:Entity ;
+  rdfs:label "BroadcastHashJoin" ;
+  prov:wasDerivedFrom :g2_v1_n3 .
+:g4_v1_p13 a prov:Entity ;
+  rdfs:label "SortMergeJoin" ;
+  prov:wasDerivedFrom :g2_v1_n4 .
+:g4_v1_p17 a prov:Entity ;
+  rdfs:label "Filter" ;
+  prov:wasDerivedFrom :g2_v1_n5 .
+:g4_v1_p18 a prov:Entity ;
+  rdfs:label "FileSourceScan" ;
+  prov:wasDerivedFrom :g2_v1_n5, :g2_v1_n6 .
+:g4_v1_p21 a prov:Entity ;
+  rdfs:label "Project" ;
+  prov:wasDerivedFrom :g2_v1_n7 .
+:g4_v1_p23 a prov:Entity ;
+  rdfs:label "FileSourceScan" ;
+  prov:wasDerivedFrom :g2_v1_n8 .
+:g4_v1_p26 a prov:Entity ;
+  rdfs:label "FileSourceScan" ;
+  prov:wasDerivedFrom :g2_v1_n9 .

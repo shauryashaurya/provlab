@@ -1,0 +1,69 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:claim_l1 a prov:Entity, pl:Claim ;
+  rdfs:label "L1 CONFIRMED" ;
+  pl:level "L1" ;
+  pl:certainty "CONFIRMED" ;
+  pl:statement "line 17 contains a call to filter" ;
+  pl:about :g1_v1_s17 ;
+  prov:wasAttributedTo :extractor .
+:claim_l2 a prov:Entity, pl:Claim ;
+  rdfs:label "L2 CONFIRMED" ;
+  pl:level "L2" ;
+  pl:certainty "CONFIRMED" ;
+  pl:statement "the value assigned on line 17 was a Spark DataFrame when the function was traced" ;
+  pl:about :v1_valid_0 ;
+  prov:wasAttributedTo :extractor .
+:claim_l3 a prov:Entity, pl:Claim ;
+  rdfs:label "L3 CONFIRMED" ;
+  pl:level "L3" ;
+  pl:certainty "CONFIRMED" ;
+  pl:statement "the statement describes a relational Filter" ;
+  pl:about :g2_v1_n5 ;
+  prov:wasAttributedTo :spark .
+:claim_l4 a prov:Entity, pl:Claim ;
+  rdfs:label "L4 CONFIRMED" ;
+  pl:level "L4" ;
+  pl:certainty "CONFIRMED" ;
+  pl:statement "the predicate reads orders.o_orderstatus" ;
+  pl:about :col_orders_o_orderstatus ;
+  prov:wasAttributedTo :spark .
+:claim_l5 a prov:Entity, pl:Claim ;
+  rdfs:label "L5 CONFIRMED" ;
+  pl:level "L5" ;
+  pl:certainty "CONFIRMED" ;
+  pl:statement "the Filter is planned as FilterExec and FileSourceScanExec" ;
+  pl:about :g4_v1_p17 ;
+  prov:wasAttributedTo :spark .
+:claim_l6 a prov:Entity, pl:Claim ;
+  rdfs:label "L6 OBSERVED" ;
+  pl:level "L6" ;
+  pl:certainty "OBSERVED" ;
+  pl:statement "the filtered value had 729413 rows in the count job" ;
+  pl:about :v1_valid_0 ;
+  prov:wasAttributedTo :spark .
+:claim_udf a prov:Entity, pl:Claim ;
+  rdfs:label "L4 MAY" ;
+  pl:level "L4" ;
+  pl:certainty "MAY" ;
+  pl:statement "band may depend on l_quantity; the Python function body is not analyzed" ;
+  pl:about :v1_out_band ;
+  prov:wasAttributedTo :spark .
+:claim_branch a prov:Entity, pl:Claim ;
+  rdfs:label "L1 MAY" ;
+  pl:level "L1" ;
+  pl:certainty "MAY" ;
+  pl:statement "line 61 runs when exclude_returns is true" ;
+  pl:about :cond_op_lines_1 ;
+  prov:wasAttributedTo :extractor .
+:branch_observation a prov:Entity, pl:BranchObservation ;
+  rdfs:label "branch not taken" ;
+  pl:about :cond_op_lines_1 ;
+  pl:parameter "exclude_returns" ;
+  pl:parameterValue false ;
+  pl:executed false ;
+  prov:wasGeneratedBy :run_cond .

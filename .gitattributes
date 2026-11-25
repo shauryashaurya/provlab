@@ -1,0 +1,3 @@
+# Normalize text, but keep data byte-exact because capture manifests store SHA-256 hashes of these files
+* text=auto
+data/** -text

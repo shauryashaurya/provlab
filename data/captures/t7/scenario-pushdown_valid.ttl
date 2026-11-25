@@ -1,0 +1,132 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:pushdown_valid_baseline a prov:Plan, pl:PipelineVersion .
+:pushdown_valid_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :pushdown_valid_baseline ;
+  pl:appliesRule :rule_push_filter_before_join .
+:pushdown_valid_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :pushdown_valid_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:pushdown_valid_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :pushdown_valid_decide ;
+  pl:status """rejected""" ;
+  pl:reason """plan_unchanged""" ;
+  pl:savedMedianMs 24.3 ;
+  pl:savedMedianMsDefaults 180.6 ;
+  pl:holdsUnderDefaults false ;
+  pl:about :pushdown_valid_candidate .
+:pushdown_valid_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"o_orderpriority\": \"string\", \"revenue\": \"decimal(25,2)\"}""" .
+:pushdown_valid_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"o_orderpriority\": \"string\", \"revenue\": \"decimal(25,2)\"}""" .
+:pushdown_valid_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :pushdown_valid_base_output, :pushdown_valid_cand_output .
+:pushdown_valid_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :pushdown_valid_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:pushdown_valid_base_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_lineitem, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_valid_base_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 3079 ;
+  pl:minMs 2893.4 ;
+  pl:maxMs 3280 ;
+  pl:medianShuffleBytes 56282096 ;
+  pl:exchanges 3 ;
+  pl:scans 2 ;
+  pl:sortMergeJoins 1 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:pushdown_valid_base_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_valid_baseline .
+:pushdown_valid_cand_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_lineitem, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_valid_cand_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 3054.7 ;
+  pl:minMs 2882.8 ;
+  pl:maxMs 3322.7 ;
+  pl:medianShuffleBytes 56282096 ;
+  pl:exchanges 3 ;
+  pl:scans 2 ;
+  pl:sortMergeJoins 1 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:pushdown_valid_cand_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_valid_candidate .
+:pushdown_valid_base_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_lineitem, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_valid_base_collect_assoc .
+:pushdown_valid_base_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_valid_baseline .
+:pushdown_valid_base_output prov:wasGeneratedBy :pushdown_valid_base_collect .
+:pushdown_valid_cand_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_lineitem, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_valid_cand_collect_assoc .
+:pushdown_valid_cand_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_valid_candidate .
+:pushdown_valid_cand_output prov:wasGeneratedBy :pushdown_valid_cand_collect .
+:pushdown_valid_base_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :pushdown_valid_base_bench .
+:pushdown_valid_cand_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :pushdown_valid_cand_bench .
+:pushdown_valid_decide prov:used :pushdown_valid_evidence, :pushdown_valid_base_measurement, :pushdown_valid_cand_measurement .
+:pushdown_valid_decision prov:wasDerivedFrom :pushdown_valid_evidence .
+:pushdown_valid_baseline pl:sourceCode """def pushdown_valid_base(t):
+    return t['lineitem'].join(t['orders'], F.col('l_orderkey') == F.col('o_orderkey')).filter(in_1995()).groupBy('o_orderpriority').agg(F.sum('l_extendedprice').alias('revenue'))""" ;
+  pl:physicalPlan """*(6) HashAggregate(keys=[o_orderpriority], functions=[sum(l_extendedprice)], output=[o_orderpriority, revenue])
++- Exchange hashpartitioning(o_orderpriority, 64), ENSURE_REQUIREMENTS, 
+   +- *(5) HashAggregate(keys=[o_orderpriority], functions=[partial_sum(l_extendedprice)], output=[o_orderpriority, sum, isEmpty])
+      +- *(5) Project [l_extendedprice, o_orderpriority]
+         +- *(5) SortMergeJoin [l_orderkey], [o_orderkey], Inner
+            :- *(2) Sort [l_orderkey ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(l_orderkey, 64), ENSURE_REQUIREMENTS, 
+            :     +- *(1) Filter isnotnull(l_orderkey)
+            :        +- *(1) ColumnarToRow
+            :           +- FileScan parquet [l_orderkey,l_extendedprice] Batched: true, DataFilters: [isnotnull(l_orderkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_extendedprice:decimal(15,2)>
+            +- *(4) Sort [o_orderkey ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(o_orderkey, 64), ENSURE_REQUIREMENTS, 
+                  +- *(3) Project [o_orderkey, o_orderpriority]
+                     +- *(3) Filter (((isnotnull(o_orderdate) AND (o_orderdate >= 1995-01-01)) AND (o_orderdate <= 1995-12-31)) AND isnotnull(o_orderkey))
+                        +- *(3) ColumnarToRow
+                           +- FileScan parquet [o_orderkey,o_orderdate,o_orderpriority] Batched: true, DataFilters: [isnotnull(o_orderdate), (o_orderdate >= 1995-01-01), (o_orderdate <= 1995-12-31), isnot..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1995-01-01), LessThanOrEqual(o_orderdate,..., ReadSchema: struct<o_orderkey:bigint,o_orderdate:date,o_orderpriority:string>
+""" .
+:pushdown_valid_candidate pl:sourceCode """def pushdown_valid_cand(t):
+    return t['lineitem'].join(t['orders'].filter(in_1995()), F.col('l_orderkey') == F.col('o_orderkey')).groupBy('o_orderpriority').agg(F.sum('l_extendedprice').alias('revenue'))""" ;
+  pl:physicalPlan """*(6) HashAggregate(keys=[o_orderpriority], functions=[sum(l_extendedprice)], output=[o_orderpriority, revenue])
++- Exchange hashpartitioning(o_orderpriority, 64), ENSURE_REQUIREMENTS, 
+   +- *(5) HashAggregate(keys=[o_orderpriority], functions=[partial_sum(l_extendedprice)], output=[o_orderpriority, sum, isEmpty])
+      +- *(5) Project [l_extendedprice, o_orderpriority]
+         +- *(5) SortMergeJoin [l_orderkey], [o_orderkey], Inner
+            :- *(2) Sort [l_orderkey ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(l_orderkey, 64), ENSURE_REQUIREMENTS, 
+            :     +- *(1) Filter isnotnull(l_orderkey)
+            :        +- *(1) ColumnarToRow
+            :           +- FileScan parquet [l_orderkey,l_extendedprice] Batched: true, DataFilters: [isnotnull(l_orderkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_extendedprice:decimal(15,2)>
+            +- *(4) Sort [o_orderkey ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(o_orderkey, 64), ENSURE_REQUIREMENTS, 
+                  +- *(3) Project [o_orderkey, o_orderpriority]
+                     +- *(3) Filter (((isnotnull(o_orderdate) AND (o_orderdate >= 1995-01-01)) AND (o_orderdate <= 1995-12-31)) AND isnotnull(o_orderkey))
+                        +- *(3) ColumnarToRow
+                           +- FileScan parquet [o_orderkey,o_orderdate,o_orderpriority] Batched: true, DataFilters: [isnotnull(o_orderdate), (o_orderdate >= 1995-01-01), (o_orderdate <= 1995-12-31), isnot..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1995-01-01), LessThanOrEqual(o_orderdate,..., ReadSchema: struct<o_orderkey:bigint,o_orderdate:date,o_orderpriority:string>
+""" .
+:decision_rule a prov:SoftwareAgent .

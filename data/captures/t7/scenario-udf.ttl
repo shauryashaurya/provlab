@@ -1,0 +1,112 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:udf_baseline a prov:Plan, pl:PipelineVersion .
+:udf_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :udf_baseline ;
+  pl:appliesRule :rule_replace_row_udf_with_expression .
+:udf_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :udf_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:udf_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :udf_decide ;
+  pl:status """needs_approval""" ;
+  pl:reason """output_type_changes""" ;
+  pl:savedMedianMs 7890 ;
+  pl:savedMedianMsDefaults 7819.7 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :udf_candidate .
+:udf_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"l_returnflag\": \"string\", \"net\": \"double\"}""" .
+:udf_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"l_returnflag\": \"string\", \"net\": \"decimal(38,4)\"}""" .
+:udf_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :udf_base_output, :udf_cand_output .
+:udf_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :udf_difftest ;
+  pl:exactMatch false ;
+  pl:withinTolerance true ;
+  pl:tolerance 0.01 ;
+  pl:maxAbsDiff 0.00129 ;
+  pl:typeChanged true .
+:udf_base_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :udf_base_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 8474.7 ;
+  pl:minMs 8215.5 ;
+  pl:maxMs 8515.3 ;
+  pl:medianShuffleBytes 1824 ;
+  pl:exchanges 1 ;
+  pl:scans 1 ;
+  pl:sortMergeJoins 0 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 1 .
+:udf_base_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :udf_baseline .
+:udf_cand_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :udf_cand_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 584.7 ;
+  pl:minMs 556 ;
+  pl:maxMs 1086.8 ;
+  pl:medianShuffleBytes 2251 ;
+  pl:exchanges 1 ;
+  pl:scans 1 ;
+  pl:sortMergeJoins 0 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:udf_cand_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :udf_candidate .
+:udf_base_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :udf_base_collect_assoc .
+:udf_base_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :udf_baseline .
+:udf_base_output prov:wasGeneratedBy :udf_base_collect .
+:udf_cand_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :udf_cand_collect_assoc .
+:udf_cand_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :udf_candidate .
+:udf_cand_output prov:wasGeneratedBy :udf_cand_collect .
+:udf_base_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :udf_base_bench .
+:udf_cand_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :udf_cand_bench .
+:udf_decide prov:used :udf_evidence, :udf_base_measurement, :udf_cand_measurement .
+:udf_decision prov:wasDerivedFrom :udf_evidence .
+:udf_baseline pl:sourceCode """def udf_base(t):
+    return t['lineitem'].groupBy('l_returnflag').agg(F.sum(net_price('l_extendedprice', 'l_discount')).alias('net'))""" ;
+  pl:physicalPlan """*(3) HashAggregate(keys=[l_returnflag], functions=[sum(pythonUDF0)], output=[l_returnflag, net])
++- Exchange hashpartitioning(l_returnflag, 64), ENSURE_REQUIREMENTS, 
+   +- *(2) HashAggregate(keys=[l_returnflag], functions=[partial_sum(pythonUDF0)], output=[l_returnflag, sum])
+      +- *(2) Project [l_returnflag, pythonUDF0]
+         +- BatchEvalPython [net_price(l_extendedprice, l_discount)], [pythonUDF0]
+            +- *(1) ColumnarToRow
+               +- FileScan parquet [l_extendedprice,l_discount,l_returnflag] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_extendedprice:decimal(15,2),l_discount:decimal(15,2),l_returnflag:string>
+""" .
+:udf_candidate pl:sourceCode """def udf_cand(t):
+    return t['lineitem'].groupBy('l_returnflag').agg(F.sum(F.col('l_extendedprice') * (F.lit(1) - F.col('l_discount'))).alias('net'))""" ;
+  pl:physicalPlan """*(2) HashAggregate(keys=[l_returnflag], functions=[sum((l_extendedprice * (1 - l_discount)))], output=[l_returnflag, net])
++- Exchange hashpartitioning(l_returnflag, 64), ENSURE_REQUIREMENTS, 
+   +- *(1) HashAggregate(keys=[l_returnflag], functions=[partial_sum((l_extendedprice * (1 - l_discount)))], output=[l_returnflag, sum, isEmpty])
+      +- *(1) ColumnarToRow
+         +- FileScan parquet [l_extendedprice,l_discount,l_returnflag] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_extendedprice:decimal(15,2),l_discount:decimal(15,2),l_returnflag:string>
+""" .
+:decision_rule a prov:SoftwareAgent .

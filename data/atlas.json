@@ -1,0 +1,320 @@
+{
+ "levels": [
+  {
+   "id": "things",
+   "title": "Three kinds of thing",
+   "why": "Every provenance record is about things, things that happened, and those responsible.",
+   "groups": [
+    {
+     "q": "What can a record talk about?",
+     "terms": [
+      "Entity",
+      "Activity",
+      "Agent"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core",
+   "title": "The core relations",
+   "why": "Seven relations connect the three classes, and two properties place an activity in time. These nine properties are the starting point of PROV-O.",
+   "groups": [
+    {
+     "q": "How was it made?",
+     "terms": [
+      "wasGeneratedBy",
+      "used",
+      "wasInformedBy"
+     ]
+    },
+    {
+     "q": "What is it based on?",
+     "terms": [
+      "wasDerivedFrom"
+     ]
+    },
+    {
+     "q": "Who is responsible?",
+     "terms": [
+      "wasAttributedTo",
+      "wasAssociatedWith",
+      "actedOnBehalfOf"
+     ]
+    },
+    {
+     "q": "When did it run?",
+     "terms": [
+      "startedAtTime",
+      "endedAtTime"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kinds",
+   "title": "More specific things",
+   "why": "Subclasses say what sort of agent or entity you mean. Everything true of the parent class stays true. Location is a separate class, for where something is.",
+   "groups": [
+    {
+     "q": "What sort of agent?",
+     "terms": [
+      "Person",
+      "Organization",
+      "SoftwareAgent"
+     ]
+    },
+    {
+     "q": "What sort of entity?",
+     "terms": [
+      "Plan",
+      "Bundle",
+      "Collection",
+      "EmptyCollection"
+     ]
+    },
+    {
+     "q": "Where?",
+     "terms": [
+      "Location"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sharper",
+   "title": "Sharper relations",
+   "why": "These refine the core: a particular kind of derivation, the end of an entity's life, or two descriptions of the same thing.",
+   "groups": [
+    {
+     "q": "What kind of derivation?",
+     "terms": [
+      "wasRevisionOf",
+      "wasQuotedFrom",
+      "hadPrimarySource"
+     ]
+    },
+    {
+     "q": "When does a thing begin and end?",
+     "terms": [
+      "generatedAtTime",
+      "invalidatedAtTime",
+      "wasInvalidatedBy",
+      "wasStartedBy",
+      "wasEndedBy"
+     ]
+    },
+    {
+     "q": "Are these the same thing?",
+     "terms": [
+      "alternateOf",
+      "specializationOf",
+      "mentionOf",
+      "asInBundle"
+     ]
+    },
+    {
+     "q": "What does it contain, hold, or where is it?",
+     "terms": [
+      "hadMember",
+      "value",
+      "atLocation"
+     ]
+    },
+    {
+     "q": "The same relation, read forwards",
+     "terms": [
+      "generated",
+      "invalidated",
+      "influenced"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qualified",
+   "title": "Details about a relationship",
+   "why": "A plain statement cannot say when, in what role, or under which plan. Qualification turns the statement into a node that can.",
+   "groups": [
+    {
+     "q": "The general pattern",
+     "terms": [
+      "wasInfluencedBy",
+      "qualifiedInfluence",
+      "Influence",
+      "influencer",
+      "EntityInfluence",
+      "ActivityInfluence",
+      "AgentInfluence",
+      "entity",
+      "activity",
+      "agent",
+      "InstantaneousEvent"
+     ]
+    },
+    {
+     "q": "The node for each relationship",
+     "terms": [
+      "Usage",
+      "Generation",
+      "Invalidation",
+      "Start",
+      "End",
+      "Communication",
+      "Derivation",
+      "Revision",
+      "Quotation",
+      "PrimarySource",
+      "Association",
+      "Attribution",
+      "Delegation"
+     ]
+    },
+    {
+     "q": "The link to that node",
+     "terms": [
+      "qualifiedUsage",
+      "qualifiedGeneration",
+      "qualifiedInvalidation",
+      "qualifiedStart",
+      "qualifiedEnd",
+      "qualifiedCommunication",
+      "qualifiedDerivation",
+      "qualifiedRevision",
+      "qualifiedQuotation",
+      "qualifiedPrimarySource",
+      "qualifiedAssociation",
+      "qualifiedAttribution",
+      "qualifiedDelegation"
+     ]
+    },
+    {
+     "q": "What the node can record",
+     "terms": [
+      "atTime",
+      "hadRole",
+      "Role",
+      "hadPlan",
+      "hadActivity",
+      "hadUsage",
+      "hadGeneration"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dictionaries",
+   "title": "Dictionaries",
+   "why": "A dictionary is an entity whose members have keys. These terms record how one version was made from another by inserting or removing pairs.",
+   "groups": [
+    {
+     "q": "The structure",
+     "terms": [
+      "Dictionary",
+      "EmptyDictionary",
+      "KeyEntityPair",
+      "hadDictionaryMember",
+      "pairKey",
+      "pairEntity"
+     ]
+    },
+    {
+     "q": "Changing a dictionary",
+     "terms": [
+      "derivedByInsertionFrom",
+      "derivedByRemovalFrom",
+      "Insertion",
+      "Removal",
+      "qualifiedInsertion",
+      "qualifiedRemoval",
+      "dictionary",
+      "insertedKeyEntityPair",
+      "removedKey"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "access",
+   "title": "Finding provenance",
+   "why": "Terms for publishing provenance on the web and locating it from a resource.",
+   "groups": [
+    {
+     "q": "Links and services",
+     "terms": [
+      "has_provenance",
+      "has_query_service",
+      "has_anchor",
+      "pingback",
+      "provenanceUriTemplate",
+      "describesService",
+      "DirectQueryService",
+      "ServiceDescription"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "publishing",
+   "title": "Publishing workflows",
+   "why": "Named activities and roles for documents: creating, publishing, replacing, and holding rights.",
+   "groups": [
+    {
+     "q": "Activities",
+     "terms": [
+      "Create",
+      "Contribute",
+      "Modify",
+      "Replace",
+      "Submit",
+      "Accept",
+      "Publish",
+      "Copyright",
+      "RightsAssignment"
+     ]
+    },
+    {
+     "q": "Roles",
+     "terms": [
+      "Creator",
+      "Contributor",
+      "Publisher",
+      "RightsHolder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "annotations",
+   "title": "How the file documents itself",
+   "why": "Annotation properties carry the documentation you are reading. They add no logic for the reasoner.",
+   "groups": [
+    {
+     "q": "Describing a term",
+     "terms": [
+      "definition",
+      "editorsDefinition",
+      "editorialNote",
+      "category",
+      "component",
+      "todo"
+     ]
+    },
+    {
+     "q": "Linking terms and specifications",
+     "terms": [
+      "inverse",
+      "qualifiedForm",
+      "unqualifiedForm",
+      "sharesDefinitionWith",
+      "dm",
+      "n",
+      "constraints",
+      "aq",
+      "order"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_x_fuse_top a prov:Plan ; prov:wasRevisionOf :v_s7_reuse_qty .
+:v_s7_reuse_qty a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_x_fuse_top a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_fuse_top" ; prov:used :v_s7_reuse_qty, :v_x_fuse_top ; prov:wasAssociatedWith :z3 .
+:verdict_x_fuse_top a prov:Entity, pl:Verdict ; rdfs:label "x_fuse_top: refuted" ; pl:about :v_x_fuse_top ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_fuse_top ; prov:wasDerivedFrom :v_s7_reuse_qty, :v_x_fuse_top ;
+  pl:counterexample "{\"args\": {\"batch\": 1000, \"limit\": 0, \"tax_bp\": 20}, \"rows\": [{\"discount\": 0, \"pack\": -1, \"price\": -99, \"qty\": 2}, {\"discount\": 1000, \"pack\": -1, \"price\": 2, \"qty\": 1000}]}" ; pl:counterexampleRows 2 .
+:check_x_fuse_top_first_loop_writes_nothing_second_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "first loop writes nothing second reads: fails" ; prov:wasDerivedFrom :v_x_fuse_top ; pl:about :v_x_fuse_top ; pl:precondition :pre_first_loop_writes_nothing_second_reads ; pl:holds false .
+:check_x_fuse_top_second_loop_writes_nothing_first_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "second loop writes nothing first reads: holds" ; prov:wasDerivedFrom :v_x_fuse_top ; pl:about :v_x_fuse_top ; pl:precondition :pre_second_loop_writes_nothing_first_reads ; pl:holds true .
+:check_x_fuse_top_loops_do_not_write_same_variable a prov:Entity, pl:PreconditionCheck ; rdfs:label "loops do not write same variable: holds" ; prov:wasDerivedFrom :v_x_fuse_top ; pl:about :v_x_fuse_top ; pl:precondition :pre_loops_do_not_write_same_variable ; pl:holds true .

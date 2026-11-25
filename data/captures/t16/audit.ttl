@@ -1,0 +1,39 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:audit_run a prov:Activity, pl:AuditRun ; prov:wasAssociatedWith :auditor ;
+  prov:used :verdict_s1_dead ;
+  prov:used :verdict_s2_reuse ;
+  prov:used :verdict_s3_simplify ;
+  prov:used :verdict_s4_hoist ;
+  prov:used :verdict_s5_reorder ;
+  prov:used :verdict_s6_fuse ;
+  prov:used :verdict_s7_reuse_qty ;
+  prov:used :verdict_x_dead_guard ;
+  prov:used :verdict_x_text_reuse ;
+  prov:used :verdict_x_divide_first ;
+  prov:used :verdict_x_hoist_fee ;
+  prov:used :verdict_x_reorder_guard ;
+  prov:used :verdict_x_fuse_top ;
+  prov:used :verdict_x_float_assoc ;
+  prov:used :verdict_s_int_assoc .
+:audit_s1_dead a prov:Entity, pl:AuditResult ; pl:about :v_s1_dead ; pl:checksVerdict :verdict_s1_dead ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_s2_reuse a prov:Entity, pl:AuditResult ; pl:about :v_s2_reuse ; pl:checksVerdict :verdict_s2_reuse ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_s3_simplify a prov:Entity, pl:AuditResult ; pl:about :v_s3_simplify ; pl:checksVerdict :verdict_s3_simplify ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_s4_hoist a prov:Entity, pl:AuditResult ; pl:about :v_s4_hoist ; pl:checksVerdict :verdict_s4_hoist ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_s5_reorder a prov:Entity, pl:AuditResult ; pl:about :v_s5_reorder ; pl:checksVerdict :verdict_s5_reorder ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_s6_fuse a prov:Entity, pl:AuditResult ; pl:about :v_s6_fuse ; pl:checksVerdict :verdict_s6_fuse ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_s7_reuse_qty a prov:Entity, pl:AuditResult ; pl:about :v_s7_reuse_qty ; pl:checksVerdict :verdict_s7_reuse_qty ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_x_dead_guard a prov:Entity, pl:AuditResult ; pl:about :v_x_dead_guard ; pl:checksVerdict :verdict_x_dead_guard ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 1942 ; pl:counterexampleConfirmed true ; pl:parentOutcome "ZeroDivisionError" ; pl:candidateOutcome "(0, 0, 0, 0)" ; prov:wasGeneratedBy :audit_run .
+:audit_x_text_reuse a prov:Entity, pl:AuditResult ; pl:about :v_x_text_reuse ; pl:checksVerdict :verdict_x_text_reuse ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 78 ; pl:counterexampleConfirmed true ; pl:parentOutcome "(0, 1, 0, 0)" ; pl:candidateOutcome "(0, 0, 0, 0)" ; prov:wasGeneratedBy :audit_run .
+:audit_x_divide_first a prov:Entity, pl:AuditResult ; pl:about :v_x_divide_first ; pl:checksVerdict :verdict_x_divide_first ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 1035 ; pl:counterexampleConfirmed true ; pl:parentOutcome "(-688, 1, 12, 0)" ; pl:candidateOutcome "(-9500, 1, 12, 0)" ; prov:wasGeneratedBy :audit_run .
+:audit_x_hoist_fee a prov:Entity, pl:AuditResult ; pl:about :v_x_hoist_fee ; pl:checksVerdict :verdict_x_hoist_fee ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 125 ; pl:counterexampleConfirmed true ; pl:parentOutcome "(0, 0, 0, 0)" ; pl:candidateOutcome "ZeroDivisionError" ; prov:wasGeneratedBy :audit_run .
+:audit_x_reorder_guard a prov:Entity, pl:AuditResult ; pl:about :v_x_reorder_guard ; pl:checksVerdict :verdict_x_reorder_guard ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 151 ; pl:counterexampleConfirmed true ; pl:parentOutcome "(0, 0, 0, 0)" ; pl:candidateOutcome "ZeroDivisionError" ; prov:wasGeneratedBy :audit_run .
+:audit_x_fuse_top a prov:Entity, pl:AuditResult ; pl:about :v_x_fuse_top ; pl:checksVerdict :verdict_x_fuse_top ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 23 ; pl:counterexampleConfirmed true ; pl:parentOutcome "(-999995, 0, 1000, 2)" ; pl:candidateOutcome "(-999995, 0, 1000, 1)" ; prov:wasGeneratedBy :audit_run .
+:audit_x_float_assoc a prov:Entity, pl:AuditResult ; pl:about :v_x_float_assoc ; pl:checksVerdict :verdict_x_float_assoc ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 1168 ; pl:counterexampleConfirmed true ; pl:parentOutcome "8.909090961747044e-308" ; pl:candidateOutcome "8.909090961747042e-308" ; prov:wasGeneratedBy :audit_run .
+:audit_s_int_assoc a prov:Entity, pl:AuditResult ; pl:about :v_s_int_assoc ; pl:checksVerdict :verdict_s_int_assoc ; pl:agrees true ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_chain a prov:Entity, pl:AuditResult ; pl:about :v_s7_reuse_qty ; pl:comparedWith :v_base ; pl:trials 5000 ; pl:randomDifferences 0 ; prov:wasGeneratedBy :audit_run .
+:audit_iterator a prov:Entity, pl:AssumptionTest ; pl:breaks :assumption_rows_reiterable ; pl:about :v_s6_fuse ; pl:listParent "(1024, 1, 12, 1)" ; pl:listCandidate "(1024, 1, 12, 1)" ; pl:iteratorParent "(1024, 1, 0, 0)" ; pl:iteratorCandidate "(1024, 1, 12, 0)" ; pl:differsOnList false ; pl:differsOnIterator true ; prov:wasGeneratedBy :audit_run .

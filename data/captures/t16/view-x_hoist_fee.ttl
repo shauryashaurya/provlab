@@ -1,0 +1,14 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_x_hoist_fee a prov:Plan ; prov:wasRevisionOf :v_s4_hoist .
+:v_s4_hoist a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_x_hoist_fee a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_hoist_fee" ; prov:used :v_s4_hoist, :v_x_hoist_fee ; prov:wasAssociatedWith :z3 .
+:verdict_x_hoist_fee a prov:Entity, pl:Verdict ; rdfs:label "x_hoist_fee: refuted" ; pl:about :v_x_hoist_fee ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_hoist_fee ; prov:wasDerivedFrom :v_s4_hoist, :v_x_hoist_fee ;
+  pl:counterexample "{\"args\": {\"batch\": 0, \"limit\": 0, \"tax_bp\": 0}, \"rows\": []}" ; pl:counterexampleRows 0 .
+:check_x_hoist_fee_inputs_not_written_in_loop a prov:Entity, pl:PreconditionCheck ; rdfs:label "inputs not written in loop: holds" ; prov:wasDerivedFrom :v_x_hoist_fee ; pl:about :v_x_hoist_fee ; pl:precondition :pre_inputs_not_written_in_loop ; pl:holds true .
+:check_x_hoist_fee_hoisted_operation_cannot_raise a prov:Entity, pl:PreconditionCheck ; rdfs:label "hoisted operation cannot raise: fails" ; prov:wasDerivedFrom :v_x_hoist_fee ; pl:about :v_x_hoist_fee ; pl:precondition :pre_hoisted_operation_cannot_raise ; pl:holds false .

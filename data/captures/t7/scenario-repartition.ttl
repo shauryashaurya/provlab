@@ -1,0 +1,111 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:repartition_baseline a prov:Plan, pl:PipelineVersion .
+:repartition_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :repartition_baseline ;
+  pl:appliesRule :rule_remove_redundant_exchange .
+:repartition_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :repartition_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:repartition_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :repartition_decide ;
+  pl:status """accepted""" ;
+  pl:reason """exact_match""" ;
+  pl:savedMedianMs 7573.4 ;
+  pl:savedMedianMsDefaults 23005.7 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :repartition_candidate .
+:repartition_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 10000 ;
+  pl:schema """{\"l_suppkey\": \"bigint\", \"qty\": \"decimal(25,2)\"}""" .
+:repartition_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 10000 ;
+  pl:schema """{\"l_suppkey\": \"bigint\", \"qty\": \"decimal(25,2)\"}""" .
+:repartition_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :repartition_base_output, :repartition_cand_output .
+:repartition_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :repartition_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:repartition_base_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :repartition_base_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 9033.7 ;
+  pl:minMs 8779.6 ;
+  pl:maxMs 9185.5 ;
+  pl:medianShuffleBytes 58046163 ;
+  pl:exchanges 2 ;
+  pl:scans 1 ;
+  pl:sortMergeJoins 0 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:repartition_base_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :repartition_baseline .
+:repartition_cand_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :repartition_cand_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 1460.3 ;
+  pl:minMs 827.4 ;
+  pl:maxMs 1697.9 ;
+  pl:medianShuffleBytes 1139565 ;
+  pl:exchanges 1 ;
+  pl:scans 1 ;
+  pl:sortMergeJoins 0 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:repartition_cand_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :repartition_candidate .
+:repartition_base_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :repartition_base_collect_assoc .
+:repartition_base_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :repartition_baseline .
+:repartition_base_output prov:wasGeneratedBy :repartition_base_collect .
+:repartition_cand_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_lineitem ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :repartition_cand_collect_assoc .
+:repartition_cand_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :repartition_candidate .
+:repartition_cand_output prov:wasGeneratedBy :repartition_cand_collect .
+:repartition_base_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :repartition_base_bench .
+:repartition_cand_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :repartition_cand_bench .
+:repartition_decide prov:used :repartition_evidence, :repartition_base_measurement, :repartition_cand_measurement .
+:repartition_decision prov:wasDerivedFrom :repartition_evidence .
+:repartition_baseline pl:sourceCode """def repartition_base(t):
+    return t['lineitem'].repartition(64).groupBy('l_suppkey').agg(F.sum('l_quantity').alias('qty'))""" ;
+  pl:physicalPlan """*(3) HashAggregate(keys=[l_suppkey], functions=[sum(l_quantity)], output=[l_suppkey, qty])
++- Exchange hashpartitioning(l_suppkey, 64), ENSURE_REQUIREMENTS, 
+   +- *(2) HashAggregate(keys=[l_suppkey], functions=[partial_sum(l_quantity)], output=[l_suppkey, sum, isEmpty])
+      +- Exchange RoundRobinPartitioning(64), REPARTITION_BY_NUM, 
+         +- *(1) ColumnarToRow
+            +- FileScan parquet [l_suppkey,l_quantity] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_suppkey:bigint,l_quantity:decimal(15,2)>
+""" .
+:repartition_candidate pl:sourceCode """def repartition_cand(t):
+    return t['lineitem'].groupBy('l_suppkey').agg(F.sum('l_quantity').alias('qty'))""" ;
+  pl:physicalPlan """*(2) HashAggregate(keys=[l_suppkey], functions=[sum(l_quantity)], output=[l_suppkey, qty])
++- Exchange hashpartitioning(l_suppkey, 64), ENSURE_REQUIREMENTS, 
+   +- *(1) HashAggregate(keys=[l_suppkey], functions=[partial_sum(l_quantity)], output=[l_suppkey, sum, isEmpty])
+      +- *(1) ColumnarToRow
+         +- FileScan parquet [l_suppkey,l_quantity] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_suppkey:bigint,l_quantity:decimal(15,2)>
+""" .
+:decision_rule a prov:SoftwareAgent .

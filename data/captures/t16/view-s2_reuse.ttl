@@ -1,0 +1,31 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_s2_reuse a prov:Plan ; prov:wasRevisionOf :v_s1_dead .
+:v_s1_dead a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_s2_reuse a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s2_reuse" ; prov:used :v_s1_dead, :v_s2_reuse ; prov:wasAssociatedWith :z3 .
+:verdict_s2_reuse a prov:Entity, pl:Verdict ; rdfs:label "s2_reuse: proved" ; pl:about :v_s2_reuse ; pl:status "proved" ; prov:wasGeneratedBy :proof_s2_reuse ; prov:wasDerivedFrom :v_s1_dead, :v_s2_reuse ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s2_reuse_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop0_base_case .
+:ob_s2_reuse_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop0_inductive_step .
+:ob_s2_reuse_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop1_base_case .
+:ob_s2_reuse_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop1_inductive_step .
+:ob_s2_reuse_loop2_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop2 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop2_base_case .
+:ob_s2_reuse_loop2_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop2 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop2_inductive_step .
+:ob_s2_reuse_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_final_results_equal .
+:check_s2_reuse_same_operation_on_same_value_versions a prov:Entity, pl:PreconditionCheck ; rdfs:label "same operation on same value versions: holds" ; prov:wasDerivedFrom :v_s2_reuse ; pl:about :v_s2_reuse ; pl:precondition :pre_same_operation_on_same_value_versions ; pl:holds true .

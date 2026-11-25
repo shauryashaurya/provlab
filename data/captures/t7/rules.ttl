@@ -1,0 +1,19 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:rule_push_filter_before_join a prov:Entity, pl:RewriteRule ;
+  pl:precondition """predicate_references_only_the_input_it_moves_to""", """join_type_and_null_semantics_permit_rewrite""", """predicate_is_pure""" .
+:rule_remove_redundant_exchange a prov:Entity, pl:RewriteRule ;
+  pl:precondition """no_consumer_depends_on_the_removed_partitioning""", """operator_above_requires_its_own_distribution""" .
+:rule_merge_aggregates_over_same_input a prov:Entity, pl:RewriteRule ;
+  pl:precondition """same_input_and_filter""", """same_grouping_keys""", """grouping_keys_not_null_or_join_is_null_safe""" .
+:rule_broadcast_small_join_side a prov:Entity, pl:RewriteRule ;
+  pl:precondition """build_side_fits_in_driver_and_executor_memory""", """join_type_allows_broadcasting_that_side""" .
+:rule_repartition_on_high_cardinality_key a prov:Entity, pl:RewriteRule ;
+  pl:precondition """no_consumer_depends_on_the_old_partitioning""", """new_key_spreads_rows_evenly""" .
+:rule_replace_row_udf_with_expression a prov:Entity, pl:RewriteRule ;
+  pl:precondition """udf_is_pure""", """null_behavior_matches""", """numeric_type_change_is_approved""" .
+:rule_tune_shuffle_partitions a prov:Entity, pl:RewriteRule ;
+  pl:precondition """partition_count_suits_the_data_volume""" .

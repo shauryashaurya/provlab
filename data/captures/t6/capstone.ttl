@@ -1,0 +1,584 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:cap a prov:Plan, pl:PipelineVersion ;
+  rdfs:label "pipeline cap" ;
+  pl:function "top_customers" .
+:cap_op_orders_0 a prov:Plan, pl:Operation ;
+  rdfs:label "read orders L68" ;
+  pl:inPipeline :cap ;
+  pl:line 68 ;
+  pl:logicalOp "LogicalRelation" ;
+  pl:sourceText "orders = tables['orders']" ;
+  pl:executed true ;
+  pl:inputValue :tbl_orders .
+:cap_orders_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "orders v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:varName "orders" ;
+  pl:version 0 ;
+  pl:line 68 ;
+  pl:producedBy :cap_op_orders_0 ;
+  prov:wasDerivedFrom :tbl_orders .
+:cap_op_customer_0 a prov:Plan, pl:Operation ;
+  rdfs:label "read customer L69" ;
+  pl:inPipeline :cap ;
+  pl:line 69 ;
+  pl:logicalOp "LogicalRelation" ;
+  pl:sourceText "customer = tables['customer']" ;
+  pl:executed true ;
+  pl:inputValue :tbl_customer .
+:cap_customer_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "customer v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:varName "customer" ;
+  pl:version 0 ;
+  pl:line 69 ;
+  pl:producedBy :cap_op_customer_0 ;
+  prov:wasDerivedFrom :tbl_customer .
+:cap_op_open_orders_0 a prov:Plan, pl:Operation ;
+  rdfs:label "filter L70" ;
+  pl:inPipeline :cap ;
+  pl:line 70 ;
+  pl:method "filter" ;
+  pl:logicalOp "Filter" ;
+  pl:sourceText "open_orders = orders.filter(F.col('o_orderstatus') == 'O')" ;
+  pl:executed true ;
+  pl:inputValue :cap_orders_0 .
+:cap_open_orders_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "open_orders v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:varName "open_orders" ;
+  pl:version 0 ;
+  pl:line 70 ;
+  pl:producedBy :cap_op_open_orders_0 ;
+  prov:wasDerivedFrom :cap_orders_0 .
+:cap_op_joined_0 a prov:Plan, pl:Operation ;
+  rdfs:label "join L71" ;
+  pl:inPipeline :cap ;
+  pl:line 71 ;
+  pl:method "join" ;
+  pl:logicalOp "Join" ;
+  pl:sourceText "joined = open_orders.join(customer, F.col('o_custkey') == F.col('c_custkey'))" ;
+  pl:executed true ;
+  pl:inputValue :cap_customer_0, :cap_open_orders_0 .
+:cap_joined_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "joined v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:varName "joined" ;
+  pl:version 0 ;
+  pl:line 71 ;
+  pl:producedBy :cap_op_joined_0 ;
+  prov:wasDerivedFrom :cap_customer_0, :cap_open_orders_0 .
+:cap_op_spend_0 a prov:Plan, pl:Operation ;
+  rdfs:label "groupBy + agg L72" ;
+  pl:inPipeline :cap ;
+  pl:line 72 ;
+  pl:method "groupBy", "agg" ;
+  pl:logicalOp "Aggregate" ;
+  pl:sourceText "spend = joined.groupBy('c_custkey', 'c_mktsegment').agg(F.sum('o_totalprice').alias('open_value'))" ;
+  pl:executed true ;
+  pl:inputValue :cap_joined_0 .
+:cap_spend_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "spend v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:varName "spend" ;
+  pl:version 0 ;
+  pl:line 72 ;
+  pl:producedBy :cap_op_spend_0 ;
+  prov:wasDerivedFrom :cap_joined_0 .
+:cap_op_top_0 a prov:Plan, pl:Operation ;
+  rdfs:label "orderBy + limit L73" ;
+  pl:inPipeline :cap ;
+  pl:line 73 ;
+  pl:method "orderBy", "limit" ;
+  pl:logicalOp "GlobalLimit", "LocalLimit", "Sort" ;
+  pl:sourceText "top = spend.orderBy(F.col('open_value').desc(), F.col('c_custkey')).limit(10)" ;
+  pl:executed true ;
+  pl:inputValue :cap_spend_0 .
+:cap_top_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "top v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:varName "top" ;
+  pl:version 0 ;
+  pl:line 73 ;
+  pl:producedBy :cap_op_top_0 ;
+  prov:wasDerivedFrom :cap_spend_0 .
+:cap_output a prov:Entity, pl:OutputTable ;
+  rdfs:label "cap output" ;
+  pl:projection "G3" ;
+  pl:inPipeline :cap .
+:cap_out_c_custkey_dep0 a prov:Derivation ;
+  rdfs:label "VALUE" ;
+  prov:entity :col_customer_c_custkey ;
+  prov:hadRole :role_VALUE ;
+  pl:certainty "CONFIRMED" .
+:cap_out_c_custkey a prov:Entity, pl:OutputColumn ;
+  rdfs:label "cap.c_custkey" ;
+  pl:projection "G3" ;
+  pl:columnName "c_custkey" ;
+  pl:dataType "bigint" ;
+  pl:columnOf :cap_output ;
+  prov:wasDerivedFrom :col_customer_c_custkey ;
+  prov:qualifiedDerivation :cap_out_c_custkey_dep0 .
+:cap_out_c_mktsegment_dep0 a prov:Derivation ;
+  rdfs:label "VALUE" ;
+  prov:entity :col_customer_c_mktsegment ;
+  prov:hadRole :role_VALUE ;
+  pl:certainty "CONFIRMED" .
+:cap_out_c_mktsegment a prov:Entity, pl:OutputColumn ;
+  rdfs:label "cap.c_mktsegment" ;
+  pl:projection "G3" ;
+  pl:columnName "c_mktsegment" ;
+  pl:dataType "string" ;
+  pl:columnOf :cap_output ;
+  prov:wasDerivedFrom :col_customer_c_mktsegment ;
+  prov:qualifiedDerivation :cap_out_c_mktsegment_dep0 .
+:cap_out_open_value_dep0 a prov:Derivation ;
+  rdfs:label "AGGREGATE_INPUT" ;
+  prov:entity :col_orders_o_totalprice ;
+  prov:hadRole :role_AGGREGATE_INPUT ;
+  pl:certainty "CONFIRMED" .
+:cap_out_open_value a prov:Entity, pl:OutputColumn ;
+  rdfs:label "cap.open_value" ;
+  pl:projection "G3" ;
+  pl:columnName "open_value" ;
+  pl:dataType "decimal(25,2)" ;
+  pl:columnOf :cap_output ;
+  prov:wasDerivedFrom :col_orders_o_totalprice ;
+  prov:qualifiedDerivation :cap_out_open_value_dep0 .
+:cap_infl0 a prov:EntityInfluence ;
+  rdfs:label "GROUP_KEY" ;
+  prov:entity :col_customer_c_custkey ;
+  prov:hadRole :role_GROUP_KEY ;
+  pl:viaOperation "Aggregate" ;
+  pl:certainty "CONFIRMED" .
+:cap_infl1 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_customer_c_custkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:cap_infl2 a prov:EntityInfluence ;
+  rdfs:label "ORDERING" ;
+  prov:entity :col_customer_c_custkey ;
+  prov:hadRole :role_ORDERING ;
+  pl:viaOperation "Sort then Limit" ;
+  pl:certainty "CONFIRMED" .
+:cap_infl3 a prov:EntityInfluence ;
+  rdfs:label "GROUP_KEY" ;
+  prov:entity :col_customer_c_mktsegment ;
+  prov:hadRole :role_GROUP_KEY ;
+  pl:viaOperation "Aggregate" ;
+  pl:certainty "CONFIRMED" .
+:cap_infl4 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_orders_o_custkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:cap_infl5 a prov:EntityInfluence ;
+  rdfs:label "PREDICATE" ;
+  prov:entity :col_orders_o_orderstatus ;
+  prov:hadRole :role_PREDICATE ;
+  pl:viaOperation "Filter" ;
+  pl:certainty "CONFIRMED" .
+:cap_infl6 a prov:EntityInfluence ;
+  rdfs:label "ORDERING" ;
+  prov:entity :col_orders_o_totalprice ;
+  prov:hadRole :role_ORDERING ;
+  pl:viaOperation "Sort then Limit" ;
+  pl:certainty "CONFIRMED" .
+:cap_output prov:wasInfluencedBy :col_customer_c_custkey, :col_customer_c_mktsegment, :col_orders_o_custkey, :col_orders_o_orderstatus, :col_orders_o_totalprice ;
+  prov:qualifiedInfluence :cap_infl0, :cap_infl1, :cap_infl2, :cap_infl3, :cap_infl4, :cap_infl5, :cap_infl6 .
+:run_cap a prov:Activity, pl:Run ;
+  rdfs:label "Spark run cap" ;
+  pl:durationMs "1665.7"^^xsd:decimal ;
+  pl:jobs 2 ;
+  pl:stages 3 ;
+  pl:shuffleWriteBytes 9604627 ;
+  prov:used :cap, :tbl_customer, :tbl_orders ;
+  prov:wasAssociatedWith :spark .
+:cap_output prov:wasGeneratedBy :run_cap ;
+  pl:realizes :cap_top_0 .
+:count_cap a prov:Activity, pl:CountRun ;
+  rdfs:label "row counts cap" ;
+  prov:used :cap ;
+  prov:wasAssociatedWith :spark .
+:rc_cap_orders_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "orders v0: 1500000 rows" ;
+  pl:of :cap_orders_0 ;
+  pl:rows 1500000 ;
+  prov:wasGeneratedBy :count_cap .
+:rc_cap_customer_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "customer v0: 150000 rows" ;
+  pl:of :cap_customer_0 ;
+  pl:rows 150000 ;
+  prov:wasGeneratedBy :count_cap .
+:rc_cap_open_orders_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "open_orders v0: 732044 rows" ;
+  pl:of :cap_open_orders_0 ;
+  pl:rows 732044 ;
+  prov:wasGeneratedBy :count_cap .
+:rc_cap_joined_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "joined v0: 732044 rows" ;
+  pl:of :cap_joined_0 ;
+  pl:rows 732044 ;
+  prov:wasGeneratedBy :count_cap .
+:rc_cap_spend_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "spend v0: 99621 rows" ;
+  pl:of :cap_spend_0 ;
+  pl:rows 99621 ;
+  prov:wasGeneratedBy :count_cap .
+:rc_cap_top_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "top v0: 10 rows" ;
+  pl:of :cap_top_0 ;
+  pl:rows 10 ;
+  prov:wasGeneratedBy :count_cap .
+:g1_file a prov:Entity, pl:SourceFile ;
+  rdfs:label "pipeline.py" ;
+  pl:projection "G1" ;
+  pl:sha256 "7cffea6d047b5b39e164c37de20b7e12a89bc38a9144728612c193ecfd5ad57d" .
+:g1_cap_fn a prov:Entity, pl:Function ;
+  rdfs:label "top_customers" ;
+  pl:projection "G1" ;
+  pl:line 67 ;
+  pl:inFile :g1_file .
+:g1_cap_s68 a prov:Entity, pl:Statement ;
+  rdfs:label "L68: orders =" ;
+  pl:projection "G1" ;
+  pl:line 68 ;
+  pl:sourceText "orders = tables['orders']" ;
+  pl:inFunction :g1_cap_fn ;
+  pl:assigns :cap_orders_0 ;
+  pl:implementsOperator :g2_cap_n6 .
+:g1_cap_s69 a prov:Entity, pl:Statement ;
+  rdfs:label "L69: customer =" ;
+  pl:projection "G1" ;
+  pl:line 69 ;
+  pl:sourceText "customer = tables['customer']" ;
+  pl:inFunction :g1_cap_fn ;
+  pl:assigns :cap_customer_0 ;
+  pl:implementsOperator :g2_cap_n7 .
+:g1_cap_s70 a prov:Entity, pl:Statement ;
+  rdfs:label "L70: open_orders =" ;
+  pl:projection "G1" ;
+  pl:line 70 ;
+  pl:sourceText "open_orders = orders.filter(F.col('o_orderstatus') == 'O')" ;
+  pl:inFunction :g1_cap_fn ;
+  pl:assigns :cap_open_orders_0 ;
+  pl:implementsOperator :g2_cap_n5 .
+:g1_cap_s70_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "filter" ;
+  pl:projection "G1" ;
+  pl:method "filter" ;
+  pl:inStatement :g1_cap_s70 .
+:g1_cap_s71 a prov:Entity, pl:Statement ;
+  rdfs:label "L71: joined =" ;
+  pl:projection "G1" ;
+  pl:line 71 ;
+  pl:sourceText "joined = open_orders.join(customer, F.col('o_custkey') == F.col('c_custkey'))" ;
+  pl:inFunction :g1_cap_fn ;
+  pl:assigns :cap_joined_0 ;
+  pl:implementsOperator :g2_cap_n4 .
+:g1_cap_s71_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "join" ;
+  pl:projection "G1" ;
+  pl:method "join" ;
+  pl:inStatement :g1_cap_s71 .
+:g1_cap_s72 a prov:Entity, pl:Statement ;
+  rdfs:label "L72: spend =" ;
+  pl:projection "G1" ;
+  pl:line 72 ;
+  pl:sourceText "spend = joined.groupBy('c_custkey', 'c_mktsegment').agg(F.sum('o_totalprice').alias('open_value'))" ;
+  pl:inFunction :g1_cap_fn ;
+  pl:assigns :cap_spend_0 ;
+  pl:implementsOperator :g2_cap_n3 .
+:g1_cap_s72_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "groupBy" ;
+  pl:projection "G1" ;
+  pl:method "groupBy" ;
+  pl:inStatement :g1_cap_s72 .
+:g1_cap_s72_c1 a prov:Entity, pl:CallSite ;
+  rdfs:label "alias" ;
+  pl:projection "G1" ;
+  pl:method "alias" ;
+  pl:inStatement :g1_cap_s72 .
+:g1_cap_s72_c2 a prov:Entity, pl:CallSite ;
+  rdfs:label "agg" ;
+  pl:projection "G1" ;
+  pl:method "agg" ;
+  pl:inStatement :g1_cap_s72 .
+:g1_cap_s73 a prov:Entity, pl:Statement ;
+  rdfs:label "L73: top =" ;
+  pl:projection "G1" ;
+  pl:line 73 ;
+  pl:sourceText "top = spend.orderBy(F.col('open_value').desc(), F.col('c_custkey')).limit(10)" ;
+  pl:inFunction :g1_cap_fn ;
+  pl:assigns :cap_top_0 ;
+  pl:implementsOperator :g2_cap_n0, :g2_cap_n1, :g2_cap_n2 .
+:g1_cap_s73_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "desc" ;
+  pl:projection "G1" ;
+  pl:method "desc" ;
+  pl:inStatement :g1_cap_s73 .
+:g1_cap_s73_c1 a prov:Entity, pl:CallSite ;
+  rdfs:label "orderBy" ;
+  pl:projection "G1" ;
+  pl:method "orderBy" ;
+  pl:inStatement :g1_cap_s73 .
+:g1_cap_s73_c2 a prov:Entity, pl:CallSite ;
+  rdfs:label "limit" ;
+  pl:projection "G1" ;
+  pl:method "limit" ;
+  pl:inStatement :g1_cap_s73 .
+:g2_cap_n0 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "GlobalLimit" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "GlobalLimit" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_cap_n1 .
+:g2_cap_n1 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "LocalLimit" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "LocalLimit" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_cap_n2 .
+:g2_cap_n2 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Sort" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "Sort" ;
+  pl:readsColumn "c_custkey", "open_value" ;
+  pl:expressionKind "SortOrder" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_cap_n3 .
+:g2_cap_n3 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Aggregate" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "Aggregate" ;
+  pl:readsColumn "c_custkey", "c_mktsegment", "o_totalprice" ;
+  pl:expressionKind "AggregateExpression", "Sum" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_cap_n4 .
+:g2_cap_n4 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Join" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "Join" ;
+  pl:readsColumn "c_custkey", "o_custkey" ;
+  pl:expressionKind "EqualTo" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_cap_n5, :g2_cap_n7 .
+:g2_cap_n5 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Filter" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "Filter" ;
+  pl:readsColumn "o_orderstatus" ;
+  pl:expressionKind "EqualTo", "Literal" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_cap_n6 .
+:g2_cap_n6 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "LogicalRelation orders" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "LogicalRelation" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :tbl_orders .
+:g2_cap_n7 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "LogicalRelation customer" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cap ;
+  pl:kind "LogicalRelation" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :tbl_customer .
+:g4_cap_p0 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "TakeOrderedAndProject" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "TakeOrderedAndProjectExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_cap_n0, :g2_cap_n1, :g2_cap_n2 ;
+  prov:wasDerivedFrom :g4_cap_p1 .
+:g4_cap_p1 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "HashAggregate" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "HashAggregateExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_cap_n3 ;
+  prov:wasDerivedFrom :g4_cap_p2 .
+:g4_cap_p2 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "ShuffleExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "ShuffleExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_cap_p3 .
+:g4_cap_p3 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "HashAggregate" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "HashAggregateExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_cap_n3 ;
+  prov:wasDerivedFrom :g4_cap_p4 .
+:g4_cap_p4 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "ProjectExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_cap_p5 .
+:g4_cap_p5 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "BroadcastHashJoin" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "BroadcastHashJoinExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_cap_n4 ;
+  prov:wasDerivedFrom :g4_cap_p6, :g4_cap_p9 .
+:g4_cap_p6 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "ProjectExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_cap_p7 .
+:g4_cap_p7 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Filter" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "FilterExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_cap_n5 ;
+  prov:wasDerivedFrom :g4_cap_p8 .
+:g4_cap_p8 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "FileSourceScan" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "FileSourceScanExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_cap_n5, :g2_cap_n6 .
+:g4_cap_p9 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "BroadcastExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "BroadcastExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_cap_p10 .
+:g4_cap_p10 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Filter" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "FilterExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_cap_p11 .
+:g4_cap_p11 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "FileSourceScan" ;
+  pl:projection "G4" ;
+  pl:inPipeline :cap ;
+  pl:kind "FileSourceScanExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_cap_n7 .
+:g6_cap_durationMs a prov:Entity, pl:Measurement ;
+  rdfs:label "durationMs: 1665.7" ;
+  pl:projection "G6" ;
+  pl:scope "whole run" ;
+  pl:metric "durationMs" ;
+  pl:value "1665.7"^^xsd:decimal ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_shuffleWriteBytes a prov:Entity, pl:Measurement ;
+  rdfs:label "shuffleWriteBytes: 9604627" ;
+  pl:projection "G6" ;
+  pl:scope "whole run" ;
+  pl:metric "shuffleWriteBytes" ;
+  pl:value "9604627"^^xsd:decimal ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows16 a prov:Entity, pl:Measurement ;
+  rdfs:label "Scan parquet: 150,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "150000"^^xsd:decimal ;
+  pl:operatorName "Scan parquet" ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows14 a prov:Entity, pl:Measurement ;
+  rdfs:label "Filter: 150,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "150000"^^xsd:decimal ;
+  pl:operatorName "Filter" ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows12 a prov:Entity, pl:Measurement ;
+  rdfs:label "BroadcastExchange: 150,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "150000"^^xsd:decimal ;
+  pl:operatorName "BroadcastExchange" ;
+  pl:measures :g4_cap_p9 ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows11 a prov:Entity, pl:Measurement ;
+  rdfs:label "Scan parquet: 1,500,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "1500000"^^xsd:decimal ;
+  pl:operatorName "Scan parquet" ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows9 a prov:Entity, pl:Measurement ;
+  rdfs:label "Filter: 732,044 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "732044"^^xsd:decimal ;
+  pl:operatorName "Filter" ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows7 a prov:Entity, pl:Measurement ;
+  rdfs:label "BroadcastHashJoin: 732,044 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "732044"^^xsd:decimal ;
+  pl:operatorName "BroadcastHashJoin" ;
+  pl:measures :g4_cap_p5 ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows5 a prov:Entity, pl:Measurement ;
+  rdfs:label "HashAggregate: 456,391 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "456391"^^xsd:decimal ;
+  pl:operatorName "HashAggregate" ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_rows2 a prov:Entity, pl:Measurement ;
+  rdfs:label "HashAggregate: 99,621 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "99621"^^xsd:decimal ;
+  pl:operatorName "HashAggregate" ;
+  prov:wasGeneratedBy :run_cap .
+:g6_cap_shuffle3 a prov:Entity, pl:Measurement ;
+  rdfs:label "Exchange: 9.2 MiB" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "shuffle bytes written" ;
+  pl:valueText "9.2 MiB" ;
+  pl:operatorName "Exchange" ;
+  prov:wasGeneratedBy :run_cap .

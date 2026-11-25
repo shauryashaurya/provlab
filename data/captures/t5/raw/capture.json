@@ -1,0 +1,5149 @@
+{
+ "manifest": {
+  "spark": "4.3.0",
+  "polars": "2.1.0",
+  "python": "3.11.14",
+  "java": "21.0.9",
+  "generator": "tpchgen-cli 4.0.0",
+  "scaleFactor": "1",
+  "master": "local[8]",
+  "conf": {
+   "spark.sql.adaptive.enabled": "false",
+   "spark.sql.autoBroadcastJoinThreshold": "10485760",
+   "spark.sql.shuffle.partitions": "64",
+   "spark.ui.port": "4053",
+   "spark.driver.memory": "8g",
+   "spark.ui.showConsoleProgress": "false"
+  },
+  "inputs": {
+   "lineitem": {
+    "sha256": "e48f1ecdb0c0353b274f2311855d8a81f6c5d503e68f93b72f92096ba1ed1863",
+    "rows": 6001215,
+    "columns": {
+     "l_orderkey": "bigint",
+     "l_partkey": "bigint",
+     "l_suppkey": "bigint",
+     "l_linenumber": "int",
+     "l_quantity": "decimal(15,2)",
+     "l_extendedprice": "decimal(15,2)",
+     "l_discount": "decimal(15,2)",
+     "l_tax": "decimal(15,2)",
+     "l_returnflag": "string",
+     "l_linestatus": "string",
+     "l_shipdate": "date",
+     "l_commitdate": "date",
+     "l_receiptdate": "date",
+     "l_shipinstruct": "string",
+     "l_shipmode": "string",
+     "l_comment": "string"
+    }
+   },
+   "orders": {
+    "sha256": "aca56cd0122f61cc470e2dc228ef5dcf93c5b161dbfbf90f0e544037270abbc6",
+    "rows": 1500000,
+    "columns": {
+     "o_orderkey": "bigint",
+     "o_custkey": "bigint",
+     "o_orderstatus": "string",
+     "o_totalprice": "decimal(15,2)",
+     "o_orderdate": "date",
+     "o_orderpriority": "string",
+     "o_clerk": "string",
+     "o_shippriority": "int",
+     "o_comment": "string"
+    }
+   },
+   "customer": {
+    "sha256": "d0aa6cc1de7bc48f4e5598281f4e6a11048636cdf5952346c4c905754674f9f5",
+    "rows": 150000,
+    "columns": {
+     "c_custkey": "bigint",
+     "c_name": "string",
+     "c_address": "string",
+     "c_nationkey": "bigint",
+     "c_phone": "string",
+     "c_acctbal": "decimal(15,2)",
+     "c_mktsegment": "string",
+     "c_comment": "string"
+    }
+   }
+  },
+  "code": {
+   "pipeline.py": "7cffea6d047b5b39e164c37de20b7e12a89bc38a9144728612c193ecfd5ad57d",
+   "run.py": "4fc3ba4925b2cd907ad5f10621c91b142913b358a614c2b201f597ddb37ad38b",
+   "plans.py": "107b88f1b8fee20f52cf8c01e89c92199f0313a2917fa001652c4aa414caae66"
+  }
+ },
+ "versions": {
+  "v1": {
+   "function": "revenue_v1",
+   "functionLine": 13,
+   "steps": [
+    {
+     "line": 14,
+     "target": "orders",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "orders",
+     "text": "orders = tables['orders']",
+     "branch": null,
+     "executed": true,
+     "rows": 1500000,
+     "columns": 9,
+     "logicalIndexes": [
+      6
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 15,
+     "target": "lineitem",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "lineitem",
+     "text": "lineitem = tables['lineitem']",
+     "branch": null,
+     "executed": true,
+     "rows": 6001215,
+     "columns": 16,
+     "logicalIndexes": [
+      8
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 16,
+     "target": "customer",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "customer",
+     "text": "customer = tables['customer']",
+     "branch": null,
+     "executed": true,
+     "rows": 150000,
+     "columns": 8,
+     "logicalIndexes": [
+      9
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 17,
+     "target": "valid",
+     "version": 0,
+     "methods": [
+      "filter"
+     ],
+     "inputs": [
+      "orders"
+     ],
+     "table": null,
+     "text": "valid = orders.filter(F.col('o_orderstatus') == 'F')",
+     "branch": null,
+     "executed": true,
+     "rows": 729413,
+     "columns": 9,
+     "logicalIndexes": [
+      5
+     ],
+     "logicalOps": [
+      "Filter"
+     ]
+    },
+    {
+     "line": 18,
+     "target": "lines",
+     "version": 0,
+     "methods": [
+      "cast",
+      "cast",
+      "withColumn"
+     ],
+     "inputs": [
+      "lineitem"
+     ],
+     "table": null,
+     "text": "lines = lineitem.withColumn('net', F.col('l_extendedprice').cast('float') * (1 - F.col('l_discount').cast('float')))",
+     "branch": null,
+     "executed": true,
+     "rows": 6001215,
+     "columns": 17,
+     "logicalIndexes": [
+      7
+     ],
+     "logicalOps": [
+      "Project"
+     ]
+    },
+    {
+     "line": 19,
+     "target": "joined",
+     "version": 0,
+     "methods": [
+      "join"
+     ],
+     "inputs": [
+      "lines",
+      "valid"
+     ],
+     "table": null,
+     "text": "joined = valid.join(lines, F.col('o_orderkey') == F.col('l_orderkey'))",
+     "branch": null,
+     "executed": true,
+     "rows": 2901744,
+     "columns": 26,
+     "logicalIndexes": [
+      4
+     ],
+     "logicalOps": [
+      "Join"
+     ]
+    },
+    {
+     "line": 20,
+     "target": "joined",
+     "version": 1,
+     "methods": [
+      "join"
+     ],
+     "inputs": [
+      "customer",
+      "joined"
+     ],
+     "table": null,
+     "text": "joined = joined.join(customer, F.col('o_custkey') == F.col('c_custkey'))",
+     "branch": null,
+     "executed": true,
+     "rows": 2901744,
+     "columns": 34,
+     "logicalIndexes": [
+      3
+     ],
+     "logicalOps": [
+      "Join"
+     ]
+    },
+    {
+     "line": 21,
+     "target": "joined",
+     "version": 2,
+     "methods": [
+      "withColumn"
+     ],
+     "inputs": [
+      "joined"
+     ],
+     "table": null,
+     "text": "joined = joined.withColumn('band', size_band(F.col('l_quantity')))",
+     "branch": null,
+     "executed": true,
+     "rows": 2901744,
+     "columns": 35,
+     "logicalIndexes": [
+      2
+     ],
+     "logicalOps": [
+      "Project"
+     ]
+    },
+    {
+     "line": 22,
+     "target": "revenue",
+     "version": 0,
+     "methods": [
+      "groupBy",
+      "alias",
+      "alias",
+      "alias",
+      "agg"
+     ],
+     "inputs": [
+      "joined"
+     ],
+     "table": null,
+     "text": "revenue = joined.groupBy('c_mktsegment', 'band').agg(F.sum('net').alias('total'), F.count('*').alias('line_count'), F.countDistinct('o_orderkey').alias('order_count'))",
+     "branch": null,
+     "executed": true,
+     "rows": 10,
+     "columns": 5,
+     "logicalIndexes": [
+      1
+     ],
+     "logicalOps": [
+      "Aggregate"
+     ]
+    },
+    {
+     "line": 23,
+     "target": "ranked",
+     "version": 0,
+     "methods": [
+      "desc",
+      "orderBy"
+     ],
+     "inputs": [
+      "revenue"
+     ],
+     "table": null,
+     "text": "ranked = revenue.orderBy(F.col('total').desc())",
+     "branch": null,
+     "executed": true,
+     "rows": 10,
+     "columns": 5,
+     "logicalIndexes": [
+      0
+     ],
+     "logicalOps": [
+      "Sort"
+     ]
+    }
+   ],
+   "columns": [
+    {
+     "name": "c_mktsegment",
+     "type": "string",
+     "deps": [
+      {
+       "source": "customer.c_mktsegment",
+       "role": "VALUE",
+       "may": false
+      }
+     ]
+    },
+    {
+     "name": "band",
+     "type": "string",
+     "deps": [
+      {
+       "source": "lineitem.l_quantity",
+       "role": "VALUE",
+       "may": true
+      }
+     ]
+    },
+    {
+     "name": "total",
+     "type": "double",
+     "deps": [
+      {
+       "source": "lineitem.l_discount",
+       "role": "AGGREGATE_INPUT",
+       "may": false
+      },
+      {
+       "source": "lineitem.l_extendedprice",
+       "role": "AGGREGATE_INPUT",
+       "may": false
+      }
+     ]
+    },
+    {
+     "name": "line_count",
+     "type": "bigint",
+     "deps": []
+    },
+    {
+     "name": "order_count",
+     "type": "bigint",
+     "deps": [
+      {
+       "source": "orders.o_orderkey",
+       "role": "CARDINALITY",
+       "may": false
+      }
+     ]
+    }
+   ],
+   "influences": [
+    {
+     "source": "customer.c_custkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "customer.c_mktsegment",
+     "role": "GROUP_KEY",
+     "op": "Aggregate",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_discount",
+     "role": "ORDERING",
+     "op": "Sort",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_extendedprice",
+     "role": "ORDERING",
+     "op": "Sort",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_orderkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_quantity",
+     "role": "GROUP_KEY",
+     "op": "Aggregate",
+     "may": true
+    },
+    {
+     "source": "orders.o_custkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "orders.o_orderkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "orders.o_orderstatus",
+     "role": "PREDICATE",
+     "op": "Filter",
+     "may": false
+    }
+   ],
+   "output": [
+    {
+     "c_mktsegment": "BUILDING",
+     "band": "bulk",
+     "total": "14079116363.360657",
+     "line_count": "247062",
+     "order_count": "118889"
+    },
+    {
+     "c_mktsegment": "HOUSEHOLD",
+     "band": "bulk",
+     "total": "13885442817.72027",
+     "line_count": "243632",
+     "order_count": "117287"
+    },
+    {
+     "c_mktsegment": "MACHINERY",
+     "band": "bulk",
+     "total": "13859483359.313892",
+     "line_count": "243206",
+     "order_count": "117010"
+    },
+    {
+     "c_mktsegment": "FURNITURE",
+     "band": "bulk",
+     "total": "13852411700.521544",
+     "line_count": "243210",
+     "order_count": "117007"
+    },
+    {
+     "c_mktsegment": "AUTOMOBILE",
+     "band": "bulk",
+     "total": "13842328943.849348",
+     "line_count": "242769",
+     "order_count": "116851"
+    },
+    {
+     "c_mktsegment": "BUILDING",
+     "band": "regular",
+     "total": "7272253891.31423",
+     "line_count": "339696",
+     "order_count": "132155"
+    },
+    {
+     "c_mktsegment": "MACHINERY",
+     "band": "regular",
+     "total": "7199843664.394602",
+     "line_count": "336833",
+     "order_count": "130540"
+    },
+    {
+     "c_mktsegment": "HOUSEHOLD",
+     "band": "regular",
+     "total": "7184139690.044065",
+     "line_count": "336241",
+     "order_count": "130474"
+    },
+    {
+     "c_mktsegment": "FURNITURE",
+     "band": "regular",
+     "total": "7170626892.804673",
+     "line_count": "335408",
+     "order_count": "130096"
+    },
+    {
+     "c_mktsegment": "AUTOMOBILE",
+     "band": "regular",
+     "total": "7137916801.309019",
+     "line_count": "333687",
+     "order_count": "129649"
+    }
+   ],
+   "run": {
+    "ms": 63457.8,
+    "jobs": 3,
+    "stages": 12,
+    "shuffleWriteBytes": 130935439,
+    "operators": [
+     {
+      "nodeId": 39,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n36 ms (7 ms, 10 ms, 10 ms (stage 44.0: task 552))",
+       "metadata time": "0 ms",
+       "size of files read": "13.3 MiB",
+       "number of output rows": "150,000"
+      }
+     },
+     {
+      "nodeId": 38,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "150,000",
+       "number of input batches": "40"
+      }
+     },
+     {
+      "nodeId": 37,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "150,000"
+      }
+     },
+     {
+      "nodeId": 36,
+      "name": "WholeStageCodegen (5)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n66 ms (7 ms, 18 ms, 25 ms (stage 44.0: task 554))"
+      }
+     },
+     {
+      "nodeId": 35,
+      "name": "BroadcastExchange",
+      "metrics": {
+       "time to broadcast": "20 ms",
+       "time to build": "54 ms",
+       "time to collect": "62 ms",
+       "number of output rows": "150,000",
+       "data size": "65.1 MiB"
+      }
+     },
+     {
+      "nodeId": 34,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n480 ms (41 ms, 58 ms, 82 ms (stage 46.0: task 568))",
+       "metadata time": "0 ms",
+       "size of files read": "220.9 MiB",
+       "number of output rows": "6,001,215"
+      }
+     },
+     {
+      "nodeId": 33,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "6,001,215",
+       "number of input batches": "1,484"
+      }
+     },
+     {
+      "nodeId": 32,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "6,001,215"
+      }
+     },
+     {
+      "nodeId": 31,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 30,
+      "name": "WholeStageCodegen (3)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n4.2 s (415 ms, 549 ms, 584 ms (stage 46.0: task 567))"
+      }
+     },
+     {
+      "nodeId": 29,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "6,001,215",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "6,001,215",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n87.9 MiB (1381.9 KiB, 1406.3 KiB, 1430.0 KiB (stage 47.0: task 604))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "512",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n183.1 MiB (20.7 MiB, 24.2 MiB, 24.2 MiB (stage 46.0: task 568))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n7.9 s (849 ms, 1.0 s, 1.1 s (stage 46.0: task 568))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 47.0: task 576))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n87.9 MiB (9.9 MiB, 11.6 MiB, 11.6 MiB (stage 46.0: task 569))"
+      }
+     },
+     {
+      "nodeId": 28,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n83 ms (1 ms, 1 ms, 13 ms (stage 47.0: task 577))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.2 GiB (36.0 MiB, 36.0 MiB, 36.0 MiB (stage 47.0: task 576))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 47.0: task 576))"
+      }
+     },
+     {
+      "nodeId": 27,
+      "name": "WholeStageCodegen (4)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n1.5 m (1.0 s, 2.6 s, 6.6 s (stage 47.0: task 629))"
+      }
+     },
+     {
+      "nodeId": 26,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n223 ms (21 ms, 28 ms, 33 ms (stage 45.0: task 559))",
+       "metadata time": "0 ms",
+       "size of files read": "60.5 MiB",
+       "number of output rows": "1,500,000"
+      }
+     },
+     {
+      "nodeId": 25,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "1,500,000",
+       "number of input batches": "368"
+      }
+     },
+     {
+      "nodeId": 24,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "729,413"
+      }
+     },
+     {
+      "nodeId": 23,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 22,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n769 ms (75 ms, 96 ms, 122 ms (stage 45.0: task 559))"
+      }
+     },
+     {
+      "nodeId": 21,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "729,413",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "729,413",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n7.9 MiB (122.9 KiB, 126.0 KiB, 127.5 KiB (stage 47.0: task 604))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "512",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n16.7 MiB (1071.0 KiB, 2.1 MiB, 3.1 MiB (stage 45.0: task 559))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n5.8 s (434 ms, 789 ms, 827 ms (stage 45.0: task 562))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 47.0: task 576))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n7.9 MiB (510.1 KiB, 1006.0 KiB, 1494.8 KiB (stage 45.0: task 559))"
+      }
+     },
+     {
+      "nodeId": 20,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 47.0: task 576))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.5 MiB, 32.5 MiB, 32.5 MiB (stage 47.0: task 576))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 47.0: task 576))"
+      }
+     },
+     {
+      "nodeId": 19,
+      "name": "WholeStageCodegen (2)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n4.0 m (1.0 s, 4.1 s, 6.7 s (stage 47.0: task 605))"
+      }
+     },
+     {
+      "nodeId": 18,
+      "name": "SortMergeJoin",
+      "metrics": {
+       "number of output rows": "2,901,744",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 47.0: task 578))"
+      }
+     },
+     {
+      "nodeId": 17,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 16,
+      "name": "BroadcastHashJoin",
+      "metrics": {
+       "number of output rows": "2,901,744"
+      }
+     },
+     {
+      "nodeId": 15,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 14,
+      "name": "WholeStageCodegen (6)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n7.9 m (2.0 s, 8.2 s, 13.4 s (stage 47.0: task 605))"
+      }
+     },
+     {
+      "nodeId": 13,
+      "name": "BatchEvalPython",
+      "metrics": {
+       "time to run Python workers": "total (min, med, max (stageId: taskId))\n4.0 m (1.0 s, 4.1 s, 6.7 s (stage 47.0: task 605))",
+       "number of batches cut at the byte limit": "0",
+       "data returned from Python workers": "total (min, med, max (stageId: taskId))\n6.3 MiB (99.1 KiB, 101.5 KiB, 103.1 KiB (stage 47.0: task 591))",
+       "estimated pickled input size in bytes": "0.0 B",
+       "time to execute Python code": "total (min, med, max (stageId: taskId))\n4.4 s (59 ms, 67 ms, 120 ms (stage 47.0: task 576))",
+       "time to start Python workers": "total (min, med, max (stageId: taskId))\n3.7 m (779 ms, 3.9 s, 6.5 s (stage 47.0: task 605))",
+       "peak pickled batch size in bytes": "total (min, med, max (stageId: taskId))\n187.3 KiB (2.9 KiB, 2.9 KiB, 2.9 KiB (stage 47.0: task 617))",
+       "time to initialize Python workers": "total (min, med, max (stageId: taskId))\n10.0 s (148 ms, 154 ms, 188 ms (stage 47.0: task 576))",
+       "data sent to Python workers": "total (min, med, max (stageId: taskId))\n82.8 MiB (1294.0 KiB, 1325.4 KiB, 1346.0 KiB (stage 47.0: task 591))",
+       "number of output rows": "2,901,744"
+      }
+     },
+     {
+      "nodeId": 12,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 11,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n3.0 m (239 ms, 3.1 s, 5.7 s (stage 47.0: task 604))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.2 MiB, 32.2 MiB, 32.2 MiB (stage 47.0: task 578))",
+       "number of output rows": "1,239,958",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 47.0: task 578))"
+      }
+     },
+     {
+      "nodeId": 10,
+      "name": "WholeStageCodegen (7)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n3.1 m (262 ms, 3.2 s, 5.7 s (stage 47.0: task 604))"
+      }
+     },
+     {
+      "nodeId": 9,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "1,239,958",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "1,239,958",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n29.1 MiB (458.9 KiB, 465.7 KiB, 474.6 KiB (stage 48.0: task 690))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "4,096",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n83.2 MiB (1302.7 KiB, 1334.0 KiB, 1355.0 KiB (stage 47.0: task 604))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n47.8 s (582 ms, 730 ms, 1.1 s (stage 47.0: task 608))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 48.0: task 637))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n29.1 MiB (456.5 KiB, 466.3 KiB, 473.9 KiB (stage 47.0: task 604))"
+      }
+     },
+     {
+      "nodeId": 8,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n6.8 s (11 ms, 17 ms, 718 ms (stage 48.0: task 641))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.2 MiB, 32.2 MiB, 32.2 MiB (stage 48.0: task 637))",
+       "number of output rows": "1,239,958",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 48.0: task 637))"
+      }
+     },
+     {
+      "nodeId": 7,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n7.9 s (17 ms, 22 ms, 813 ms (stage 48.0: task 636))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n16.0 MiB (256.0 KiB, 256.0 KiB, 256.0 KiB (stage 48.0: task 637))",
+       "number of output rows": "640",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "0"
+      }
+     },
+     {
+      "nodeId": 6,
+      "name": "WholeStageCodegen (8)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n8.6 s (23 ms, 32 ms, 841 ms (stage 48.0: task 637))"
+      }
+     },
+     {
+      "nodeId": 5,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "640",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "1,280",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n126.7 KiB (6.6 KiB, 6.8 KiB, 9.6 KiB (stage 54.0: task 768))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "1,152",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n44.0 KiB (704.0 B, 704.0 B, 704.0 B (stage 48.0: task 637))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n5.1 s (62 ms, 79 ms, 98 ms (stage 48.0: task 643))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 54.0: task 770))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n63.3 KiB (1004.0 B, 1014.0 B, 1020.0 B (stage 48.0: task 653))"
+      }
+     },
+     {
+      "nodeId": 4,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n5.8 s (0 ms, 0 ms, 723 ms (stage 49.0: task 705))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n608.0 MiB (256.0 KiB, 256.0 KiB, 32.2 MiB (stage 54.0: task 770))",
+       "number of output rows": "20",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 54.0: task 770))"
+      }
+     },
+     {
+      "nodeId": 3,
+      "name": "WholeStageCodegen (9)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n6.0 s (0 ms, 1 ms, 731 ms (stage 49.0: task 700))"
+      }
+     },
+     {
+      "nodeId": 2,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "10",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "10",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n1090.0 B (105.0 B, 110.0 B, 110.0 B (stage 55.0: task 831))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "10",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n704.0 B (64.0 B, 72.0 B, 136.0 B (stage 54.0: task 768))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n127 ms (10 ms, 13 ms, 19 ms (stage 54.0: task 768))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 55.0: task 831))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "10",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n1090.0 B (105.0 B, 110.0 B, 215.0 B (stage 54.0: task 768))"
+      }
+     },
+     {
+      "nodeId": 1,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 55.0: task 831))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n320.6 MiB (32.1 MiB, 32.1 MiB, 32.1 MiB (stage 55.0: task 831))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 55.0: task 831))"
+      }
+     },
+     {
+      "nodeId": 0,
+      "name": "WholeStageCodegen (10)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n161 ms (2 ms, 18 ms, 24 ms (stage 55.0: task 828))"
+      }
+     }
+    ]
+   },
+   "logical": [
+    {
+     "index": 0,
+     "kind": "Sort",
+     "table": null,
+     "parent": null,
+     "udf": false,
+     "columns": [
+      "total"
+     ],
+     "expressions": [
+      "SortOrder"
+     ]
+    },
+    {
+     "index": 1,
+     "kind": "Aggregate",
+     "table": null,
+     "parent": 0,
+     "udf": false,
+     "columns": [
+      "band",
+      "c_mktsegment",
+      "net",
+      "o_orderkey"
+     ],
+     "expressions": [
+      "AggregateExpression",
+      "Count",
+      "Literal",
+      "Sum"
+     ]
+    },
+    {
+     "index": 2,
+     "kind": "Project",
+     "table": null,
+     "parent": 1,
+     "udf": true,
+     "columns": [
+      "l_quantity"
+     ],
+     "expressions": [
+      "PythonUDF"
+     ]
+    },
+    {
+     "index": 3,
+     "kind": "Join",
+     "table": null,
+     "parent": 2,
+     "udf": false,
+     "columns": [
+      "c_custkey",
+      "o_custkey"
+     ],
+     "expressions": [
+      "EqualTo"
+     ]
+    },
+    {
+     "index": 4,
+     "kind": "Join",
+     "table": null,
+     "parent": 3,
+     "udf": false,
+     "columns": [
+      "l_orderkey",
+      "o_orderkey"
+     ],
+     "expressions": [
+      "EqualTo"
+     ]
+    },
+    {
+     "index": 5,
+     "kind": "Filter",
+     "table": null,
+     "parent": 4,
+     "udf": false,
+     "columns": [
+      "o_orderstatus"
+     ],
+     "expressions": [
+      "EqualTo",
+      "Literal"
+     ]
+    },
+    {
+     "index": 6,
+     "kind": "LogicalRelation",
+     "table": "orders",
+     "parent": 5,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    },
+    {
+     "index": 7,
+     "kind": "Project",
+     "table": null,
+     "parent": 4,
+     "udf": false,
+     "columns": [
+      "l_discount",
+      "l_extendedprice"
+     ],
+     "expressions": [
+      "Cast",
+      "Literal",
+      "Multiply",
+      "Subtract"
+     ]
+    },
+    {
+     "index": 8,
+     "kind": "LogicalRelation",
+     "table": "lineitem",
+     "parent": 7,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    },
+    {
+     "index": 9,
+     "kind": "LogicalRelation",
+     "table": "customer",
+     "parent": 3,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    }
+   ],
+   "physical": [
+    {
+     "index": 0,
+     "kind": "SortExec",
+     "parent": null
+    },
+    {
+     "index": 1,
+     "kind": "ShuffleExchangeExec",
+     "parent": 0
+    },
+    {
+     "index": 2,
+     "kind": "HashAggregateExec",
+     "parent": 1
+    },
+    {
+     "index": 3,
+     "kind": "ShuffleExchangeExec",
+     "parent": 2
+    },
+    {
+     "index": 4,
+     "kind": "HashAggregateExec",
+     "parent": 3
+    },
+    {
+     "index": 5,
+     "kind": "HashAggregateExec",
+     "parent": 4
+    },
+    {
+     "index": 6,
+     "kind": "ShuffleExchangeExec",
+     "parent": 5
+    },
+    {
+     "index": 7,
+     "kind": "HashAggregateExec",
+     "parent": 6
+    },
+    {
+     "index": 8,
+     "kind": "ProjectExec",
+     "parent": 7
+    },
+    {
+     "index": 9,
+     "kind": "BatchEvalPythonExec",
+     "parent": 8
+    },
+    {
+     "index": 10,
+     "kind": "ProjectExec",
+     "parent": 9
+    },
+    {
+     "index": 11,
+     "kind": "BroadcastHashJoinExec",
+     "parent": 10
+    },
+    {
+     "index": 12,
+     "kind": "ProjectExec",
+     "parent": 11
+    },
+    {
+     "index": 13,
+     "kind": "SortMergeJoinExec",
+     "parent": 12
+    },
+    {
+     "index": 14,
+     "kind": "SortExec",
+     "parent": 13
+    },
+    {
+     "index": 15,
+     "kind": "ShuffleExchangeExec",
+     "parent": 14
+    },
+    {
+     "index": 16,
+     "kind": "ProjectExec",
+     "parent": 15
+    },
+    {
+     "index": 17,
+     "kind": "FilterExec",
+     "parent": 16
+    },
+    {
+     "index": 18,
+     "kind": "FileSourceScanExec",
+     "parent": 17
+    },
+    {
+     "index": 19,
+     "kind": "SortExec",
+     "parent": 13
+    },
+    {
+     "index": 20,
+     "kind": "ShuffleExchangeExec",
+     "parent": 19
+    },
+    {
+     "index": 21,
+     "kind": "ProjectExec",
+     "parent": 20
+    },
+    {
+     "index": 22,
+     "kind": "FilterExec",
+     "parent": 21
+    },
+    {
+     "index": 23,
+     "kind": "FileSourceScanExec",
+     "parent": 22
+    },
+    {
+     "index": 24,
+     "kind": "BroadcastExchangeExec",
+     "parent": 11
+    },
+    {
+     "index": 25,
+     "kind": "FilterExec",
+     "parent": 24
+    },
+    {
+     "index": 26,
+     "kind": "FileSourceScanExec",
+     "parent": 25
+    }
+   ],
+   "lowering": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     5,
+     17
+    ],
+    [
+     5,
+     18
+    ],
+    [
+     6,
+     18
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     8,
+     23
+    ],
+    [
+     9,
+     26
+    ]
+   ]
+  },
+  "v2": {
+   "function": "revenue_v2",
+   "functionLine": 27,
+   "steps": [
+    {
+     "line": 28,
+     "target": "orders",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "orders",
+     "text": "orders = tables['orders']",
+     "branch": null,
+     "executed": true,
+     "rows": 1500000,
+     "columns": 9,
+     "logicalIndexes": [
+      6
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 29,
+     "target": "lineitem",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "lineitem",
+     "text": "lineitem = tables['lineitem']",
+     "branch": null,
+     "executed": true,
+     "rows": 6001215,
+     "columns": 16,
+     "logicalIndexes": [
+      8
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 30,
+     "target": "customer",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "customer",
+     "text": "customer = tables['customer']",
+     "branch": null,
+     "executed": true,
+     "rows": 150000,
+     "columns": 8,
+     "logicalIndexes": [
+      9
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 31,
+     "target": "valid",
+     "version": 0,
+     "methods": [
+      "isin",
+      "filter"
+     ],
+     "inputs": [
+      "orders"
+     ],
+     "table": null,
+     "text": "valid = orders.filter(F.col('o_orderstatus').isin('F', 'P'))",
+     "branch": null,
+     "executed": true,
+     "rows": 767956,
+     "columns": 9,
+     "logicalIndexes": [
+      5
+     ],
+     "logicalOps": [
+      "Filter"
+     ]
+    },
+    {
+     "line": 32,
+     "target": "lines",
+     "version": 0,
+     "methods": [
+      "cast",
+      "cast",
+      "withColumn"
+     ],
+     "inputs": [
+      "lineitem"
+     ],
+     "table": null,
+     "text": "lines = lineitem.withColumn('net', F.col('l_extendedprice').cast('float') * (1 - F.col('l_discount').cast('float')))",
+     "branch": null,
+     "executed": true,
+     "rows": 6001215,
+     "columns": 17,
+     "logicalIndexes": [
+      7
+     ],
+     "logicalOps": [
+      "Project"
+     ]
+    },
+    {
+     "line": 33,
+     "target": "joined",
+     "version": 0,
+     "methods": [
+      "join"
+     ],
+     "inputs": [
+      "lines",
+      "valid"
+     ],
+     "table": null,
+     "text": "joined = valid.join(lines, F.col('o_orderkey') == F.col('l_orderkey'))",
+     "branch": null,
+     "executed": true,
+     "rows": 3090096,
+     "columns": 26,
+     "logicalIndexes": [
+      4
+     ],
+     "logicalOps": [
+      "Join"
+     ]
+    },
+    {
+     "line": 34,
+     "target": "joined",
+     "version": 1,
+     "methods": [
+      "join"
+     ],
+     "inputs": [
+      "customer",
+      "joined"
+     ],
+     "table": null,
+     "text": "joined = joined.join(customer, F.col('o_custkey') == F.col('c_custkey'))",
+     "branch": null,
+     "executed": true,
+     "rows": 3090096,
+     "columns": 34,
+     "logicalIndexes": [
+      3
+     ],
+     "logicalOps": [
+      "Join"
+     ]
+    },
+    {
+     "line": 35,
+     "target": "joined",
+     "version": 2,
+     "methods": [
+      "withColumn"
+     ],
+     "inputs": [
+      "joined"
+     ],
+     "table": null,
+     "text": "joined = joined.withColumn('band', size_band(F.col('l_quantity')))",
+     "branch": null,
+     "executed": true,
+     "rows": 3090096,
+     "columns": 35,
+     "logicalIndexes": [
+      2
+     ],
+     "logicalOps": [
+      "Project"
+     ]
+    },
+    {
+     "line": 36,
+     "target": "revenue",
+     "version": 0,
+     "methods": [
+      "groupBy",
+      "alias",
+      "alias",
+      "alias",
+      "agg"
+     ],
+     "inputs": [
+      "joined"
+     ],
+     "table": null,
+     "text": "revenue = joined.groupBy('c_mktsegment', 'band').agg(F.sum('net').alias('total'), F.count('*').alias('line_count'), F.countDistinct('o_orderkey').alias('order_count'))",
+     "branch": null,
+     "executed": true,
+     "rows": 10,
+     "columns": 5,
+     "logicalIndexes": [
+      1
+     ],
+     "logicalOps": [
+      "Aggregate"
+     ]
+    },
+    {
+     "line": 37,
+     "target": "ranked",
+     "version": 0,
+     "methods": [
+      "desc",
+      "orderBy"
+     ],
+     "inputs": [
+      "revenue"
+     ],
+     "table": null,
+     "text": "ranked = revenue.orderBy(F.col('total').desc())",
+     "branch": null,
+     "executed": true,
+     "rows": 10,
+     "columns": 5,
+     "logicalIndexes": [
+      0
+     ],
+     "logicalOps": [
+      "Sort"
+     ]
+    }
+   ],
+   "columns": [
+    {
+     "name": "c_mktsegment",
+     "type": "string",
+     "deps": [
+      {
+       "source": "customer.c_mktsegment",
+       "role": "VALUE",
+       "may": false
+      }
+     ]
+    },
+    {
+     "name": "band",
+     "type": "string",
+     "deps": [
+      {
+       "source": "lineitem.l_quantity",
+       "role": "VALUE",
+       "may": true
+      }
+     ]
+    },
+    {
+     "name": "total",
+     "type": "double",
+     "deps": [
+      {
+       "source": "lineitem.l_discount",
+       "role": "AGGREGATE_INPUT",
+       "may": false
+      },
+      {
+       "source": "lineitem.l_extendedprice",
+       "role": "AGGREGATE_INPUT",
+       "may": false
+      }
+     ]
+    },
+    {
+     "name": "line_count",
+     "type": "bigint",
+     "deps": []
+    },
+    {
+     "name": "order_count",
+     "type": "bigint",
+     "deps": [
+      {
+       "source": "orders.o_orderkey",
+       "role": "CARDINALITY",
+       "may": false
+      }
+     ]
+    }
+   ],
+   "influences": [
+    {
+     "source": "customer.c_custkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "customer.c_mktsegment",
+     "role": "GROUP_KEY",
+     "op": "Aggregate",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_discount",
+     "role": "ORDERING",
+     "op": "Sort",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_extendedprice",
+     "role": "ORDERING",
+     "op": "Sort",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_orderkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_quantity",
+     "role": "GROUP_KEY",
+     "op": "Aggregate",
+     "may": true
+    },
+    {
+     "source": "orders.o_custkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "orders.o_orderkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "orders.o_orderstatus",
+     "role": "PREDICATE",
+     "op": "Filter",
+     "may": false
+    }
+   ],
+   "output": [
+    {
+     "c_mktsegment": "BUILDING",
+     "band": "bulk",
+     "total": "14986332735.27724",
+     "line_count": "262942",
+     "order_count": "125837"
+    },
+    {
+     "c_mktsegment": "HOUSEHOLD",
+     "band": "bulk",
+     "total": "14795350264.938013",
+     "line_count": "259595",
+     "order_count": "124299"
+    },
+    {
+     "c_mktsegment": "MACHINERY",
+     "band": "bulk",
+     "total": "14756708207.405025",
+     "line_count": "258958",
+     "order_count": "123877"
+    },
+    {
+     "c_mktsegment": "FURNITURE",
+     "band": "bulk",
+     "total": "14748598547.275906",
+     "line_count": "258934",
+     "order_count": "123871"
+    },
+    {
+     "c_mktsegment": "AUTOMOBILE",
+     "band": "bulk",
+     "total": "14736582608.677063",
+     "line_count": "258491",
+     "order_count": "123663"
+    },
+    {
+     "c_mktsegment": "BUILDING",
+     "band": "regular",
+     "total": "7739651850.719502",
+     "line_count": "361552",
+     "order_count": "139601"
+    },
+    {
+     "c_mktsegment": "MACHINERY",
+     "band": "regular",
+     "total": "7661205175.437858",
+     "line_count": "358503",
+     "order_count": "137963"
+    },
+    {
+     "c_mktsegment": "HOUSEHOLD",
+     "band": "regular",
+     "total": "7655182006.687724",
+     "line_count": "358331",
+     "order_count": "137952"
+    },
+    {
+     "c_mktsegment": "FURNITURE",
+     "band": "regular",
+     "total": "7634797388.994768",
+     "line_count": "357270",
+     "order_count": "137502"
+    },
+    {
+     "c_mktsegment": "AUTOMOBILE",
+     "band": "regular",
+     "total": "7605166247.369791",
+     "line_count": "355520",
+     "order_count": "137045"
+    }
+   ],
+   "run": {
+    "ms": 63444.1,
+    "jobs": 3,
+    "stages": 12,
+    "shuffleWriteBytes": 133038292,
+    "operators": [
+     {
+      "nodeId": 39,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n20 ms (4 ms, 5 ms, 6 ms (stage 91.0: task 1366))",
+       "metadata time": "0 ms",
+       "size of files read": "13.3 MiB",
+       "number of output rows": "150,000"
+      }
+     },
+     {
+      "nodeId": 38,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "150,000",
+       "number of input batches": "40"
+      }
+     },
+     {
+      "nodeId": 37,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "150,000"
+      }
+     },
+     {
+      "nodeId": 36,
+      "name": "WholeStageCodegen (5)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n35 ms (4 ms, 9 ms, 13 ms (stage 91.0: task 1366))"
+      }
+     },
+     {
+      "nodeId": 35,
+      "name": "BroadcastExchange",
+      "metrics": {
+       "time to broadcast": "10 ms",
+       "time to build": "28 ms",
+       "time to collect": "35 ms",
+       "number of output rows": "150,000",
+       "data size": "65.1 MiB"
+      }
+     },
+     {
+      "nodeId": 34,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n281 ms (32 ms, 35 ms, 41 ms (stage 92.0: task 1373))",
+       "metadata time": "0 ms",
+       "size of files read": "220.9 MiB",
+       "number of output rows": "6,001,215"
+      }
+     },
+     {
+      "nodeId": 33,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "6,001,215",
+       "number of input batches": "1,484"
+      }
+     },
+     {
+      "nodeId": 32,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "6,001,215"
+      }
+     },
+     {
+      "nodeId": 31,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 30,
+      "name": "WholeStageCodegen (3)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n2.6 s (289 ms, 332 ms, 351 ms (stage 92.0: task 1372))"
+      }
+     },
+     {
+      "nodeId": 29,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "6,001,215",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "6,001,215",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n87.9 MiB (1381.9 KiB, 1406.3 KiB, 1430.0 KiB (stage 94.0: task 1416))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "512",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n183.1 MiB (20.7 MiB, 24.2 MiB, 24.2 MiB (stage 92.0: task 1372))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n6.5 s (683 ms, 846 ms, 895 ms (stage 92.0: task 1372))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 94.0: task 1384))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n87.9 MiB (9.9 MiB, 11.6 MiB, 11.6 MiB (stage 92.0: task 1373))"
+      }
+     },
+     {
+      "nodeId": 28,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n71 ms (1 ms, 1 ms, 3 ms (stage 94.0: task 1443))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.2 GiB (36.0 MiB, 36.0 MiB, 36.0 MiB (stage 94.0: task 1385))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 94.0: task 1385))"
+      }
+     },
+     {
+      "nodeId": 27,
+      "name": "WholeStageCodegen (4)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n1.7 m (1.0 s, 3.5 s, 6.8 s (stage 94.0: task 1441))"
+      }
+     },
+     {
+      "nodeId": 26,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n83 ms (9 ms, 10 ms, 15 ms (stage 93.0: task 1379))",
+       "metadata time": "0 ms",
+       "size of files read": "60.5 MiB",
+       "number of output rows": "1,500,000"
+      }
+     },
+     {
+      "nodeId": 25,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "1,500,000",
+       "number of input batches": "368"
+      }
+     },
+     {
+      "nodeId": 24,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "767,956"
+      }
+     },
+     {
+      "nodeId": 23,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 22,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n429 ms (42 ms, 49 ms, 72 ms (stage 93.0: task 1382))"
+      }
+     },
+     {
+      "nodeId": 21,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "767,956",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "767,956",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n8.3 MiB (128.8 KiB, 132.4 KiB, 134.2 KiB (stage 94.0: task 1416))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "512",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n17.6 MiB (1126.1 KiB, 2.2 MiB, 3.3 MiB (stage 93.0: task 1379))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n4.4 s (506 ms, 562 ms, 606 ms (stage 93.0: task 1382))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 94.0: task 1384))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n8.3 MiB (534.2 KiB, 1058.9 KiB, 1566.9 KiB (stage 93.0: task 1379))"
+      }
+     },
+     {
+      "nodeId": 20,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 94.0: task 1385))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.5 MiB, 32.5 MiB, 32.5 MiB (stage 94.0: task 1385))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 94.0: task 1385))"
+      }
+     },
+     {
+      "nodeId": 19,
+      "name": "WholeStageCodegen (2)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n4.1 m (984 ms, 4.2 s, 6.8 s (stage 94.0: task 1433))"
+      }
+     },
+     {
+      "nodeId": 18,
+      "name": "SortMergeJoin",
+      "metrics": {
+       "number of output rows": "3,090,096",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 94.0: task 1390))"
+      }
+     },
+     {
+      "nodeId": 17,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 16,
+      "name": "BroadcastHashJoin",
+      "metrics": {
+       "number of output rows": "3,090,096"
+      }
+     },
+     {
+      "nodeId": 15,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 14,
+      "name": "WholeStageCodegen (6)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n8.1 m (2.0 s, 8.3 s, 13.7 s (stage 94.0: task 1433))"
+      }
+     },
+     {
+      "nodeId": 13,
+      "name": "BatchEvalPython",
+      "metrics": {
+       "time to run Python workers": "total (min, med, max (stageId: taskId))\n4.1 m (994 ms, 4.2 s, 6.8 s (stage 94.0: task 1401))",
+       "number of batches cut at the byte limit": "0",
+       "data returned from Python workers": "total (min, med, max (stageId: taskId))\n6.7 MiB (105.4 KiB, 108.1 KiB, 109.6 KiB (stage 94.0: task 1416))",
+       "estimated pickled input size in bytes": "0.0 B",
+       "time to execute Python code": "total (min, med, max (stageId: taskId))\n4.7 s (65 ms, 72 ms, 84 ms (stage 94.0: task 1401))",
+       "time to start Python workers": "total (min, med, max (stageId: taskId))\n3.8 m (774 ms, 3.9 s, 6.6 s (stage 94.0: task 1401))",
+       "peak pickled batch size in bytes": "total (min, med, max (stageId: taskId))\n187.3 KiB (2.9 KiB, 2.9 KiB, 2.9 KiB (stage 94.0: task 1413))",
+       "time to initialize Python workers": "total (min, med, max (stageId: taskId))\n10.1 s (148 ms, 156 ms, 175 ms (stage 94.0: task 1433))",
+       "data sent to Python workers": "total (min, med, max (stageId: taskId))\n88.1 MiB (1375.9 KiB, 1411.8 KiB, 1431.9 KiB (stage 94.0: task 1416))",
+       "number of output rows": "3,090,096"
+      }
+     },
+     {
+      "nodeId": 12,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 11,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n3.1 m (247 ms, 3.2 s, 5.8 s (stage 94.0: task 1408))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.2 MiB, 32.2 MiB, 32.2 MiB (stage 94.0: task 1390))",
+       "number of output rows": "1,311,610",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 94.0: task 1390))"
+      }
+     },
+     {
+      "nodeId": 10,
+      "name": "WholeStageCodegen (7)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n3.1 m (265 ms, 3.3 s, 5.9 s (stage 94.0: task 1408))"
+      }
+     },
+     {
+      "nodeId": 9,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "1,311,610",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "1,311,610",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n30.7 MiB (483.9 KiB, 491.4 KiB, 499.6 KiB (stage 95.0: task 1502))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "4,096",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n88.0 MiB (1375.1 KiB, 1411.9 KiB, 1432.8 KiB (stage 94.0: task 1416))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n43.8 s (542 ms, 689 ms, 816 ms (stage 94.0: task 1419))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 95.0: task 1448))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n30.7 MiB (481.0 KiB, 491.9 KiB, 499.6 KiB (stage 94.0: task 1416))"
+      }
+     },
+     {
+      "nodeId": 8,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n6.9 s (11 ms, 19 ms, 738 ms (stage 95.0: task 1453))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.2 MiB, 32.2 MiB, 32.2 MiB (stage 95.0: task 1448))",
+       "number of output rows": "1,311,610",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 95.0: task 1448))"
+      }
+     },
+     {
+      "nodeId": 7,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n7.2 s (14 ms, 24 ms, 746 ms (stage 95.0: task 1453))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n16.0 MiB (256.0 KiB, 256.0 KiB, 256.0 KiB (stage 95.0: task 1448))",
+       "number of output rows": "640",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "0"
+      }
+     },
+     {
+      "nodeId": 6,
+      "name": "WholeStageCodegen (8)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n7.8 s (21 ms, 33 ms, 762 ms (stage 95.0: task 1453))"
+      }
+     },
+     {
+      "nodeId": 5,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "640",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "1,280",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n125.9 KiB (6.6 KiB, 6.7 KiB, 9.6 KiB (stage 101.0: task 1580))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "1,152",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n44.0 KiB (704.0 B, 704.0 B, 704.0 B (stage 95.0: task 1448))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n5.7 s (70 ms, 88 ms, 134 ms (stage 95.0: task 1450))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 101.0: task 1579))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n62.9 KiB (1002.0 B, 1007.0 B, 1014.0 B (stage 95.0: task 1474))"
+      }
+     },
+     {
+      "nodeId": 4,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n7.8 s (0 ms, 0 ms, 968 ms (stage 96.0: task 1519))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n608.0 MiB (256.0 KiB, 256.0 KiB, 32.2 MiB (stage 101.0: task 1579))",
+       "number of output rows": "20",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 101.0: task 1579))"
+      }
+     },
+     {
+      "nodeId": 3,
+      "name": "WholeStageCodegen (9)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n7.9 s (0 ms, 1 ms, 969 ms (stage 96.0: task 1519))"
+      }
+     },
+     {
+      "nodeId": 2,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "10",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "10",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n1092.0 B (105.0 B, 110.0 B, 110.0 B (stage 102.0: task 1646))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "10",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n704.0 B (64.0 B, 72.0 B, 136.0 B (stage 101.0: task 1580))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n136 ms (10 ms, 14 ms, 21 ms (stage 101.0: task 1580))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 102.0: task 1646))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "10",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n1092.0 B (105.0 B, 110.0 B, 217.0 B (stage 101.0: task 1580))"
+      }
+     },
+     {
+      "nodeId": 1,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 102.0: task 1646))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n320.6 MiB (32.1 MiB, 32.1 MiB, 32.1 MiB (stage 102.0: task 1646))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 102.0: task 1646))"
+      }
+     },
+     {
+      "nodeId": 0,
+      "name": "WholeStageCodegen (10)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n24 ms (1 ms, 2 ms, 6 ms (stage 102.0: task 1644))"
+      }
+     }
+    ]
+   },
+   "logical": [
+    {
+     "index": 0,
+     "kind": "Sort",
+     "table": null,
+     "parent": null,
+     "udf": false,
+     "columns": [
+      "total"
+     ],
+     "expressions": [
+      "SortOrder"
+     ]
+    },
+    {
+     "index": 1,
+     "kind": "Aggregate",
+     "table": null,
+     "parent": 0,
+     "udf": false,
+     "columns": [
+      "band",
+      "c_mktsegment",
+      "net",
+      "o_orderkey"
+     ],
+     "expressions": [
+      "AggregateExpression",
+      "Count",
+      "Literal",
+      "Sum"
+     ]
+    },
+    {
+     "index": 2,
+     "kind": "Project",
+     "table": null,
+     "parent": 1,
+     "udf": true,
+     "columns": [
+      "l_quantity"
+     ],
+     "expressions": [
+      "PythonUDF"
+     ]
+    },
+    {
+     "index": 3,
+     "kind": "Join",
+     "table": null,
+     "parent": 2,
+     "udf": false,
+     "columns": [
+      "c_custkey",
+      "o_custkey"
+     ],
+     "expressions": [
+      "EqualTo"
+     ]
+    },
+    {
+     "index": 4,
+     "kind": "Join",
+     "table": null,
+     "parent": 3,
+     "udf": false,
+     "columns": [
+      "l_orderkey",
+      "o_orderkey"
+     ],
+     "expressions": [
+      "EqualTo"
+     ]
+    },
+    {
+     "index": 5,
+     "kind": "Filter",
+     "table": null,
+     "parent": 4,
+     "udf": false,
+     "columns": [
+      "o_orderstatus"
+     ],
+     "expressions": [
+      "In",
+      "Literal"
+     ]
+    },
+    {
+     "index": 6,
+     "kind": "LogicalRelation",
+     "table": "orders",
+     "parent": 5,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    },
+    {
+     "index": 7,
+     "kind": "Project",
+     "table": null,
+     "parent": 4,
+     "udf": false,
+     "columns": [
+      "l_discount",
+      "l_extendedprice"
+     ],
+     "expressions": [
+      "Cast",
+      "Literal",
+      "Multiply",
+      "Subtract"
+     ]
+    },
+    {
+     "index": 8,
+     "kind": "LogicalRelation",
+     "table": "lineitem",
+     "parent": 7,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    },
+    {
+     "index": 9,
+     "kind": "LogicalRelation",
+     "table": "customer",
+     "parent": 3,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    }
+   ],
+   "physical": [
+    {
+     "index": 0,
+     "kind": "SortExec",
+     "parent": null
+    },
+    {
+     "index": 1,
+     "kind": "ShuffleExchangeExec",
+     "parent": 0
+    },
+    {
+     "index": 2,
+     "kind": "HashAggregateExec",
+     "parent": 1
+    },
+    {
+     "index": 3,
+     "kind": "ShuffleExchangeExec",
+     "parent": 2
+    },
+    {
+     "index": 4,
+     "kind": "HashAggregateExec",
+     "parent": 3
+    },
+    {
+     "index": 5,
+     "kind": "HashAggregateExec",
+     "parent": 4
+    },
+    {
+     "index": 6,
+     "kind": "ShuffleExchangeExec",
+     "parent": 5
+    },
+    {
+     "index": 7,
+     "kind": "HashAggregateExec",
+     "parent": 6
+    },
+    {
+     "index": 8,
+     "kind": "ProjectExec",
+     "parent": 7
+    },
+    {
+     "index": 9,
+     "kind": "BatchEvalPythonExec",
+     "parent": 8
+    },
+    {
+     "index": 10,
+     "kind": "ProjectExec",
+     "parent": 9
+    },
+    {
+     "index": 11,
+     "kind": "BroadcastHashJoinExec",
+     "parent": 10
+    },
+    {
+     "index": 12,
+     "kind": "ProjectExec",
+     "parent": 11
+    },
+    {
+     "index": 13,
+     "kind": "SortMergeJoinExec",
+     "parent": 12
+    },
+    {
+     "index": 14,
+     "kind": "SortExec",
+     "parent": 13
+    },
+    {
+     "index": 15,
+     "kind": "ShuffleExchangeExec",
+     "parent": 14
+    },
+    {
+     "index": 16,
+     "kind": "ProjectExec",
+     "parent": 15
+    },
+    {
+     "index": 17,
+     "kind": "FilterExec",
+     "parent": 16
+    },
+    {
+     "index": 18,
+     "kind": "FileSourceScanExec",
+     "parent": 17
+    },
+    {
+     "index": 19,
+     "kind": "SortExec",
+     "parent": 13
+    },
+    {
+     "index": 20,
+     "kind": "ShuffleExchangeExec",
+     "parent": 19
+    },
+    {
+     "index": 21,
+     "kind": "ProjectExec",
+     "parent": 20
+    },
+    {
+     "index": 22,
+     "kind": "FilterExec",
+     "parent": 21
+    },
+    {
+     "index": 23,
+     "kind": "FileSourceScanExec",
+     "parent": 22
+    },
+    {
+     "index": 24,
+     "kind": "BroadcastExchangeExec",
+     "parent": 11
+    },
+    {
+     "index": 25,
+     "kind": "FilterExec",
+     "parent": 24
+    },
+    {
+     "index": 26,
+     "kind": "FileSourceScanExec",
+     "parent": 25
+    }
+   ],
+   "lowering": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     5,
+     17
+    ],
+    [
+     5,
+     18
+    ],
+    [
+     6,
+     18
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     8,
+     23
+    ],
+    [
+     9,
+     26
+    ]
+   ]
+  },
+  "v3": {
+   "function": "revenue_v3",
+   "functionLine": 41,
+   "steps": [
+    {
+     "line": 42,
+     "target": "orders",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "orders",
+     "text": "orders = tables['orders']",
+     "branch": null,
+     "executed": true,
+     "rows": 1500000,
+     "columns": 9,
+     "logicalIndexes": [
+      6
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 43,
+     "target": "lineitem",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "lineitem",
+     "text": "lineitem = tables['lineitem']",
+     "branch": null,
+     "executed": true,
+     "rows": 6001215,
+     "columns": 16,
+     "logicalIndexes": [
+      8
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 44,
+     "target": "customer",
+     "version": 0,
+     "methods": [],
+     "inputs": [],
+     "table": "customer",
+     "text": "customer = tables['customer']",
+     "branch": null,
+     "executed": true,
+     "rows": 150000,
+     "columns": 8,
+     "logicalIndexes": [
+      9
+     ],
+     "logicalOps": [
+      "LogicalRelation"
+     ]
+    },
+    {
+     "line": 45,
+     "target": "valid",
+     "version": 0,
+     "methods": [
+      "filter"
+     ],
+     "inputs": [
+      "orders"
+     ],
+     "table": null,
+     "text": "valid = orders.filter(F.col('o_orderstatus') == 'F')",
+     "branch": null,
+     "executed": true,
+     "rows": 729413,
+     "columns": 9,
+     "logicalIndexes": [
+      5
+     ],
+     "logicalOps": [
+      "Filter"
+     ]
+    },
+    {
+     "line": 46,
+     "target": "lines",
+     "version": 0,
+     "methods": [
+      "withColumn"
+     ],
+     "inputs": [
+      "lineitem"
+     ],
+     "table": null,
+     "text": "lines = lineitem.withColumn('net', F.col('l_extendedprice') * (1 - F.col('l_discount')))",
+     "branch": null,
+     "executed": true,
+     "rows": 6001215,
+     "columns": 17,
+     "logicalIndexes": [
+      7
+     ],
+     "logicalOps": [
+      "Project"
+     ]
+    },
+    {
+     "line": 47,
+     "target": "joined",
+     "version": 0,
+     "methods": [
+      "join"
+     ],
+     "inputs": [
+      "lines",
+      "valid"
+     ],
+     "table": null,
+     "text": "joined = valid.join(lines, F.col('o_orderkey') == F.col('l_orderkey'))",
+     "branch": null,
+     "executed": true,
+     "rows": 2901744,
+     "columns": 26,
+     "logicalIndexes": [
+      4
+     ],
+     "logicalOps": [
+      "Join"
+     ]
+    },
+    {
+     "line": 48,
+     "target": "joined",
+     "version": 1,
+     "methods": [
+      "join"
+     ],
+     "inputs": [
+      "customer",
+      "joined"
+     ],
+     "table": null,
+     "text": "joined = joined.join(customer, F.col('o_custkey') == F.col('c_custkey'))",
+     "branch": null,
+     "executed": true,
+     "rows": 2901744,
+     "columns": 34,
+     "logicalIndexes": [
+      3
+     ],
+     "logicalOps": [
+      "Join"
+     ]
+    },
+    {
+     "line": 49,
+     "target": "joined",
+     "version": 2,
+     "methods": [
+      "withColumn"
+     ],
+     "inputs": [
+      "joined"
+     ],
+     "table": null,
+     "text": "joined = joined.withColumn('band', size_band(F.col('l_quantity')))",
+     "branch": null,
+     "executed": true,
+     "rows": 2901744,
+     "columns": 35,
+     "logicalIndexes": [
+      2
+     ],
+     "logicalOps": [
+      "Project"
+     ]
+    },
+    {
+     "line": 50,
+     "target": "revenue",
+     "version": 0,
+     "methods": [
+      "groupBy",
+      "alias",
+      "alias",
+      "alias",
+      "agg"
+     ],
+     "inputs": [
+      "joined"
+     ],
+     "table": null,
+     "text": "revenue = joined.groupBy('c_mktsegment', 'band').agg(F.sum('net').alias('total'), F.count('*').alias('line_count'), F.countDistinct('o_orderkey').alias('order_count'))",
+     "branch": null,
+     "executed": true,
+     "rows": 10,
+     "columns": 5,
+     "logicalIndexes": [
+      1
+     ],
+     "logicalOps": [
+      "Aggregate"
+     ]
+    },
+    {
+     "line": 51,
+     "target": "ranked",
+     "version": 0,
+     "methods": [
+      "desc",
+      "orderBy"
+     ],
+     "inputs": [
+      "revenue"
+     ],
+     "table": null,
+     "text": "ranked = revenue.orderBy(F.col('total').desc())",
+     "branch": null,
+     "executed": true,
+     "rows": 10,
+     "columns": 5,
+     "logicalIndexes": [
+      0
+     ],
+     "logicalOps": [
+      "Sort"
+     ]
+    }
+   ],
+   "columns": [
+    {
+     "name": "c_mktsegment",
+     "type": "string",
+     "deps": [
+      {
+       "source": "customer.c_mktsegment",
+       "role": "VALUE",
+       "may": false
+      }
+     ]
+    },
+    {
+     "name": "band",
+     "type": "string",
+     "deps": [
+      {
+       "source": "lineitem.l_quantity",
+       "role": "VALUE",
+       "may": true
+      }
+     ]
+    },
+    {
+     "name": "total",
+     "type": "decimal(38,4)",
+     "deps": [
+      {
+       "source": "lineitem.l_discount",
+       "role": "AGGREGATE_INPUT",
+       "may": false
+      },
+      {
+       "source": "lineitem.l_extendedprice",
+       "role": "AGGREGATE_INPUT",
+       "may": false
+      }
+     ]
+    },
+    {
+     "name": "line_count",
+     "type": "bigint",
+     "deps": []
+    },
+    {
+     "name": "order_count",
+     "type": "bigint",
+     "deps": [
+      {
+       "source": "orders.o_orderkey",
+       "role": "CARDINALITY",
+       "may": false
+      }
+     ]
+    }
+   ],
+   "influences": [
+    {
+     "source": "customer.c_custkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "customer.c_mktsegment",
+     "role": "GROUP_KEY",
+     "op": "Aggregate",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_discount",
+     "role": "ORDERING",
+     "op": "Sort",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_extendedprice",
+     "role": "ORDERING",
+     "op": "Sort",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_orderkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "lineitem.l_quantity",
+     "role": "GROUP_KEY",
+     "op": "Aggregate",
+     "may": true
+    },
+    {
+     "source": "orders.o_custkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "orders.o_orderkey",
+     "role": "JOIN_KEY",
+     "op": "Join",
+     "may": false
+    },
+    {
+     "source": "orders.o_orderstatus",
+     "role": "PREDICATE",
+     "op": "Filter",
+     "may": false
+    }
+   ],
+   "output": [
+    {
+     "c_mktsegment": "BUILDING",
+     "band": "bulk",
+     "total": "14079116363.1501",
+     "line_count": "247062",
+     "order_count": "118889"
+    },
+    {
+     "c_mktsegment": "HOUSEHOLD",
+     "band": "bulk",
+     "total": "13885442816.7009",
+     "line_count": "243632",
+     "order_count": "117287"
+    },
+    {
+     "c_mktsegment": "MACHINERY",
+     "band": "bulk",
+     "total": "13859483359.4114",
+     "line_count": "243206",
+     "order_count": "117010"
+    },
+    {
+     "c_mktsegment": "FURNITURE",
+     "band": "bulk",
+     "total": "13852411700.5293",
+     "line_count": "243210",
+     "order_count": "117007"
+    },
+    {
+     "c_mktsegment": "AUTOMOBILE",
+     "band": "bulk",
+     "total": "13842328943.1398",
+     "line_count": "242769",
+     "order_count": "116851"
+    },
+    {
+     "c_mktsegment": "BUILDING",
+     "band": "regular",
+     "total": "7272253892.3909",
+     "line_count": "339696",
+     "order_count": "132155"
+    },
+    {
+     "c_mktsegment": "MACHINERY",
+     "band": "regular",
+     "total": "7199843664.4897",
+     "line_count": "336833",
+     "order_count": "130540"
+    },
+    {
+     "c_mktsegment": "HOUSEHOLD",
+     "band": "regular",
+     "total": "7184139691.3247",
+     "line_count": "336241",
+     "order_count": "130474"
+    },
+    {
+     "c_mktsegment": "FURNITURE",
+     "band": "regular",
+     "total": "7170626893.7655",
+     "line_count": "335408",
+     "order_count": "130096"
+    },
+    {
+     "c_mktsegment": "AUTOMOBILE",
+     "band": "regular",
+     "total": "7137916802.2327",
+     "line_count": "333687",
+     "order_count": "129649"
+    }
+   ],
+   "run": {
+    "ms": 64745.7,
+    "jobs": 3,
+    "stages": 12,
+    "shuffleWriteBytes": 137248116,
+    "operators": [
+     {
+      "nodeId": 39,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n32 ms (6 ms, 8 ms, 10 ms (stage 138.0: task 2178))",
+       "metadata time": "0 ms",
+       "size of files read": "13.3 MiB",
+       "number of output rows": "150,000"
+      }
+     },
+     {
+      "nodeId": 38,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "150,000",
+       "number of input batches": "40"
+      }
+     },
+     {
+      "nodeId": 37,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "150,000"
+      }
+     },
+     {
+      "nodeId": 36,
+      "name": "WholeStageCodegen (5)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n58 ms (6 ms, 15 ms, 23 ms (stage 138.0: task 2178))"
+      }
+     },
+     {
+      "nodeId": 35,
+      "name": "BroadcastExchange",
+      "metrics": {
+       "time to broadcast": "17 ms",
+       "time to build": "54 ms",
+       "time to collect": "64 ms",
+       "number of output rows": "150,000",
+       "data size": "65.1 MiB"
+      }
+     },
+     {
+      "nodeId": 34,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n454 ms (49 ms, 57 ms, 71 ms (stage 139.0: task 2180))",
+       "metadata time": "0 ms",
+       "size of files read": "220.9 MiB",
+       "number of output rows": "6,001,215"
+      }
+     },
+     {
+      "nodeId": 33,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "6,001,215",
+       "number of input batches": "1,484"
+      }
+     },
+     {
+      "nodeId": 32,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "6,001,215"
+      }
+     },
+     {
+      "nodeId": 31,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 30,
+      "name": "WholeStageCodegen (3)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n11.0 s (1.2 s, 1.4 s, 1.4 s (stage 139.0: task 2180))"
+      }
+     },
+     {
+      "nodeId": 29,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "6,001,215",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "6,001,215",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n86.7 MiB (1364.1 KiB, 1388.1 KiB, 1412.3 KiB (stage 141.0: task 2228))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "512",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n274.7 MiB (31.1 MiB, 36.3 MiB, 36.3 MiB (stage 139.0: task 2184))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n6.6 s (741 ms, 814 ms, 1.0 s (stage 139.0: task 2182))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 141.0: task 2199))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n86.7 MiB (9.8 MiB, 11.4 MiB, 11.5 MiB (stage 139.0: task 2184))"
+      }
+     },
+     {
+      "nodeId": 28,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n67 ms (1 ms, 1 ms, 2 ms (stage 141.0: task 2200))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.2 GiB (36.0 MiB, 36.0 MiB, 36.0 MiB (stage 141.0: task 2199))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 141.0: task 2199))"
+      }
+     },
+     {
+      "nodeId": 27,
+      "name": "WholeStageCodegen (4)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n1.5 m (1.0 s, 3.4 s, 6.7 s (stage 141.0: task 2198))"
+      }
+     },
+     {
+      "nodeId": 26,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "1",
+       "scan time": "total (min, med, max (stageId: taskId))\n110 ms (8 ms, 13 ms, 19 ms (stage 140.0: task 2188))",
+       "metadata time": "0 ms",
+       "size of files read": "60.5 MiB",
+       "number of output rows": "1,500,000"
+      }
+     },
+     {
+      "nodeId": 25,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "1,500,000",
+       "number of input batches": "368"
+      }
+     },
+     {
+      "nodeId": 24,
+      "name": "Filter",
+      "metrics": {
+       "number of output rows": "729,413"
+      }
+     },
+     {
+      "nodeId": 23,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 22,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n453 ms (35 ms, 59 ms, 73 ms (stage 140.0: task 2191))"
+      }
+     },
+     {
+      "nodeId": 21,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "729,413",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "729,413",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n7.9 MiB (122.9 KiB, 126.0 KiB, 127.5 KiB (stage 141.0: task 2228))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "512",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n16.7 MiB (1071.0 KiB, 2.1 MiB, 3.1 MiB (stage 140.0: task 2191))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n5.6 s (425 ms, 749 ms, 799 ms (stage 140.0: task 2193))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 141.0: task 2199))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n7.9 MiB (510.1 KiB, 1006.0 KiB, 1494.8 KiB (stage 140.0: task 2191))"
+      }
+     },
+     {
+      "nodeId": 20,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 141.0: task 2199))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.5 MiB, 32.5 MiB, 32.5 MiB (stage 141.0: task 2199))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 141.0: task 2199))"
+      }
+     },
+     {
+      "nodeId": 19,
+      "name": "WholeStageCodegen (2)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n4.0 m (1.0 s, 4.2 s, 6.7 s (stage 141.0: task 2198))"
+      }
+     },
+     {
+      "nodeId": 18,
+      "name": "SortMergeJoin",
+      "metrics": {
+       "number of output rows": "2,901,744",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 141.0: task 2199))"
+      }
+     },
+     {
+      "nodeId": 17,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 16,
+      "name": "BroadcastHashJoin",
+      "metrics": {
+       "number of output rows": "2,901,744"
+      }
+     },
+     {
+      "nodeId": 15,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 14,
+      "name": "WholeStageCodegen (6)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n8.0 m (2.0 s, 8.3 s, 13.4 s (stage 141.0: task 2198))"
+      }
+     },
+     {
+      "nodeId": 13,
+      "name": "BatchEvalPython",
+      "metrics": {
+       "time to run Python workers": "total (min, med, max (stageId: taskId))\n4.0 m (1.0 s, 4.2 s, 6.7 s (stage 141.0: task 2198))",
+       "number of batches cut at the byte limit": "0",
+       "data returned from Python workers": "total (min, med, max (stageId: taskId))\n6.3 MiB (99.1 KiB, 101.5 KiB, 103.1 KiB (stage 141.0: task 2215))",
+       "estimated pickled input size in bytes": "0.0 B",
+       "time to execute Python code": "total (min, med, max (stageId: taskId))\n4.7 s (63 ms, 71 ms, 133 ms (stage 141.0: task 2203))",
+       "time to start Python workers": "total (min, med, max (stageId: taskId))\n3.8 m (783 ms, 3.9 s, 6.5 s (stage 141.0: task 2198))",
+       "peak pickled batch size in bytes": "total (min, med, max (stageId: taskId))\n187.3 KiB (2.9 KiB, 2.9 KiB, 2.9 KiB (stage 141.0: task 2238))",
+       "time to initialize Python workers": "total (min, med, max (stageId: taskId))\n10.0 s (148 ms, 153 ms, 273 ms (stage 141.0: task 2203))",
+       "data sent to Python workers": "total (min, med, max (stageId: taskId))\n82.8 MiB (1294.0 KiB, 1325.4 KiB, 1346.0 KiB (stage 141.0: task 2215))",
+       "number of output rows": "2,901,744"
+      }
+     },
+     {
+      "nodeId": 12,
+      "name": "Project",
+      "metrics": {}
+     },
+     {
+      "nodeId": 11,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n3.0 m (244 ms, 3.2 s, 5.7 s (stage 141.0: task 2220))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.1 GiB (33.0 MiB, 33.0 MiB, 33.0 MiB (stage 141.0: task 2199))",
+       "number of output rows": "1,239,958",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1.5, 1.5, 1.5 (stage 141.0: task 2199))"
+      }
+     },
+     {
+      "nodeId": 10,
+      "name": "WholeStageCodegen (7)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n3.1 m (271 ms, 3.2 s, 5.7 s (stage 141.0: task 2220))"
+      }
+     },
+     {
+      "nodeId": 9,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "1,239,958",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "1,239,958",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n36.2 MiB (572.1 KiB, 579.6 KiB, 591.2 KiB (stage 142.0: task 2314))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "4,096",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n111.6 MiB (1747.3 KiB, 1788.8 KiB, 1816.9 KiB (stage 141.0: task 2228))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n47.6 s (618 ms, 750 ms, 1.1 s (stage 141.0: task 2228))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 142.0: task 2260))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n36.2 MiB (568.7 KiB, 580.4 KiB, 590.0 KiB (stage 141.0: task 2228))"
+      }
+     },
+     {
+      "nodeId": 8,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n7.2 s (13 ms, 22 ms, 738 ms (stage 142.0: task 2264))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.1 GiB (33.0 MiB, 33.0 MiB, 33.0 MiB (stage 142.0: task 2264))",
+       "number of output rows": "1,239,958",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1.5, 1.5, 1.5 (stage 142.0: task 2264))"
+      }
+     },
+     {
+      "nodeId": 7,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n8.3 s (19 ms, 32 ms, 804 ms (stage 142.0: task 2266))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.2 MiB, 32.2 MiB, 32.2 MiB (stage 142.0: task 2264))",
+       "number of output rows": "640",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 142.0: task 2264))"
+      }
+     },
+     {
+      "nodeId": 6,
+      "name": "WholeStageCodegen (8)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n9.0 s (24 ms, 40 ms, 846 ms (stage 142.0: task 2261))"
+      }
+     },
+     {
+      "nodeId": 5,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "640",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "1,280",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n154.1 KiB (7.9 KiB, 8.2 KiB, 11.4 KiB (stage 143.0: task 2328))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "1,152",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n59.0 KiB (944.0 B, 944.0 B, 944.0 B (stage 142.0: task 2264))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n5.6 s (67 ms, 84 ms, 117 ms (stage 142.0: task 2304))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 143.0: task 2331))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "64",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n77.0 KiB (1224.0 B, 1232.0 B, 1238.0 B (stage 142.0: task 2272))"
+      }
+     },
+     {
+      "nodeId": 4,
+      "name": "HashAggregate",
+      "metrics": {
+       "spill size": "0.0 B",
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n6.1 s (0 ms, 0 ms, 759 ms (stage 143.0: task 2326))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n608.0 MiB (256.0 KiB, 256.0 KiB, 32.2 MiB (stage 143.0: task 2331))",
+       "number of output rows": "20",
+       "number of sort fallback tasks": "0",
+       "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 143.0: task 2331))"
+      }
+     },
+     {
+      "nodeId": 3,
+      "name": "WholeStageCodegen (9)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n6.3 s (0 ms, 1 ms, 765 ms (stage 143.0: task 2329))"
+      }
+     },
+     {
+      "nodeId": 2,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "10",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "10",
+       "local bytes read": "total (min, med, max (stageId: taskId))\n1250.0 B (119.0 B, 126.0 B, 127.0 B (stage 149.0: task 2458))",
+       "merged fetch fallback count": "0",
+       "local blocks read": "10",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n864.0 B (80.0 B, 88.0 B, 168.0 B (stage 148.0: task 2392))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n162 ms (10 ms, 16 ms, 28 ms (stage 148.0: task 2395))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 149.0: task 2458))",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "10",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n1250.0 B (121.0 B, 126.0 B, 245.0 B (stage 148.0: task 2392))"
+      }
+     },
+     {
+      "nodeId": 1,
+      "name": "Sort",
+      "metrics": {
+       "sort time": "total (min, med, max (stageId: taskId))\n6 ms (0 ms, 1 ms, 1 ms (stage 149.0: task 2458))",
+       "peak memory": "total (min, med, max (stageId: taskId))\n320.6 MiB (32.1 MiB, 32.1 MiB, 32.1 MiB (stage 149.0: task 2458))",
+       "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 149.0: task 2458))"
+      }
+     },
+     {
+      "nodeId": 0,
+      "name": "WholeStageCodegen (10)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n181 ms (2 ms, 20 ms, 28 ms (stage 149.0: task 2456))"
+      }
+     }
+    ]
+   },
+   "logical": [
+    {
+     "index": 0,
+     "kind": "Sort",
+     "table": null,
+     "parent": null,
+     "udf": false,
+     "columns": [
+      "total"
+     ],
+     "expressions": [
+      "SortOrder"
+     ]
+    },
+    {
+     "index": 1,
+     "kind": "Aggregate",
+     "table": null,
+     "parent": 0,
+     "udf": false,
+     "columns": [
+      "band",
+      "c_mktsegment",
+      "net",
+      "o_orderkey"
+     ],
+     "expressions": [
+      "AggregateExpression",
+      "Count",
+      "Literal",
+      "Sum"
+     ]
+    },
+    {
+     "index": 2,
+     "kind": "Project",
+     "table": null,
+     "parent": 1,
+     "udf": true,
+     "columns": [
+      "l_quantity"
+     ],
+     "expressions": [
+      "PythonUDF"
+     ]
+    },
+    {
+     "index": 3,
+     "kind": "Join",
+     "table": null,
+     "parent": 2,
+     "udf": false,
+     "columns": [
+      "c_custkey",
+      "o_custkey"
+     ],
+     "expressions": [
+      "EqualTo"
+     ]
+    },
+    {
+     "index": 4,
+     "kind": "Join",
+     "table": null,
+     "parent": 3,
+     "udf": false,
+     "columns": [
+      "l_orderkey",
+      "o_orderkey"
+     ],
+     "expressions": [
+      "EqualTo"
+     ]
+    },
+    {
+     "index": 5,
+     "kind": "Filter",
+     "table": null,
+     "parent": 4,
+     "udf": false,
+     "columns": [
+      "o_orderstatus"
+     ],
+     "expressions": [
+      "EqualTo",
+      "Literal"
+     ]
+    },
+    {
+     "index": 6,
+     "kind": "LogicalRelation",
+     "table": "orders",
+     "parent": 5,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    },
+    {
+     "index": 7,
+     "kind": "Project",
+     "table": null,
+     "parent": 4,
+     "udf": false,
+     "columns": [
+      "l_discount",
+      "l_extendedprice"
+     ],
+     "expressions": [
+      "Cast",
+      "Literal",
+      "Multiply",
+      "Subtract"
+     ]
+    },
+    {
+     "index": 8,
+     "kind": "LogicalRelation",
+     "table": "lineitem",
+     "parent": 7,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    },
+    {
+     "index": 9,
+     "kind": "LogicalRelation",
+     "table": "customer",
+     "parent": 3,
+     "udf": false,
+     "columns": [],
+     "expressions": []
+    }
+   ],
+   "physical": [
+    {
+     "index": 0,
+     "kind": "SortExec",
+     "parent": null
+    },
+    {
+     "index": 1,
+     "kind": "ShuffleExchangeExec",
+     "parent": 0
+    },
+    {
+     "index": 2,
+     "kind": "HashAggregateExec",
+     "parent": 1
+    },
+    {
+     "index": 3,
+     "kind": "ShuffleExchangeExec",
+     "parent": 2
+    },
+    {
+     "index": 4,
+     "kind": "HashAggregateExec",
+     "parent": 3
+    },
+    {
+     "index": 5,
+     "kind": "HashAggregateExec",
+     "parent": 4
+    },
+    {
+     "index": 6,
+     "kind": "ShuffleExchangeExec",
+     "parent": 5
+    },
+    {
+     "index": 7,
+     "kind": "HashAggregateExec",
+     "parent": 6
+    },
+    {
+     "index": 8,
+     "kind": "ProjectExec",
+     "parent": 7
+    },
+    {
+     "index": 9,
+     "kind": "BatchEvalPythonExec",
+     "parent": 8
+    },
+    {
+     "index": 10,
+     "kind": "ProjectExec",
+     "parent": 9
+    },
+    {
+     "index": 11,
+     "kind": "BroadcastHashJoinExec",
+     "parent": 10
+    },
+    {
+     "index": 12,
+     "kind": "ProjectExec",
+     "parent": 11
+    },
+    {
+     "index": 13,
+     "kind": "SortMergeJoinExec",
+     "parent": 12
+    },
+    {
+     "index": 14,
+     "kind": "SortExec",
+     "parent": 13
+    },
+    {
+     "index": 15,
+     "kind": "ShuffleExchangeExec",
+     "parent": 14
+    },
+    {
+     "index": 16,
+     "kind": "ProjectExec",
+     "parent": 15
+    },
+    {
+     "index": 17,
+     "kind": "FilterExec",
+     "parent": 16
+    },
+    {
+     "index": 18,
+     "kind": "FileSourceScanExec",
+     "parent": 17
+    },
+    {
+     "index": 19,
+     "kind": "SortExec",
+     "parent": 13
+    },
+    {
+     "index": 20,
+     "kind": "ShuffleExchangeExec",
+     "parent": 19
+    },
+    {
+     "index": 21,
+     "kind": "ProjectExec",
+     "parent": 20
+    },
+    {
+     "index": 22,
+     "kind": "FilterExec",
+     "parent": 21
+    },
+    {
+     "index": 23,
+     "kind": "FileSourceScanExec",
+     "parent": 22
+    },
+    {
+     "index": 24,
+     "kind": "BroadcastExchangeExec",
+     "parent": 11
+    },
+    {
+     "index": 25,
+     "kind": "FilterExec",
+     "parent": 24
+    },
+    {
+     "index": 26,
+     "kind": "FileSourceScanExec",
+     "parent": 25
+    }
+   ],
+   "lowering": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     5,
+     17
+    ],
+    [
+     5,
+     18
+    ],
+    [
+     6,
+     18
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     8,
+     23
+    ],
+    [
+     9,
+     26
+    ]
+   ]
+  }
+ },
+ "capstone": {
+  "function": "top_customers",
+  "functionLine": 67,
+  "steps": [
+   {
+    "line": 68,
+    "target": "orders",
+    "version": 0,
+    "methods": [],
+    "inputs": [],
+    "table": "orders",
+    "text": "orders = tables['orders']",
+    "branch": null,
+    "executed": true,
+    "rows": 1500000,
+    "columns": 9,
+    "logicalIndexes": [
+     6
+    ],
+    "logicalOps": [
+     "LogicalRelation"
+    ]
+   },
+   {
+    "line": 69,
+    "target": "customer",
+    "version": 0,
+    "methods": [],
+    "inputs": [],
+    "table": "customer",
+    "text": "customer = tables['customer']",
+    "branch": null,
+    "executed": true,
+    "rows": 150000,
+    "columns": 8,
+    "logicalIndexes": [
+     7
+    ],
+    "logicalOps": [
+     "LogicalRelation"
+    ]
+   },
+   {
+    "line": 70,
+    "target": "open_orders",
+    "version": 0,
+    "methods": [
+     "filter"
+    ],
+    "inputs": [
+     "orders"
+    ],
+    "table": null,
+    "text": "open_orders = orders.filter(F.col('o_orderstatus') == 'O')",
+    "branch": null,
+    "executed": true,
+    "rows": 732044,
+    "columns": 9,
+    "logicalIndexes": [
+     5
+    ],
+    "logicalOps": [
+     "Filter"
+    ]
+   },
+   {
+    "line": 71,
+    "target": "joined",
+    "version": 0,
+    "methods": [
+     "join"
+    ],
+    "inputs": [
+     "customer",
+     "open_orders"
+    ],
+    "table": null,
+    "text": "joined = open_orders.join(customer, F.col('o_custkey') == F.col('c_custkey'))",
+    "branch": null,
+    "executed": true,
+    "rows": 732044,
+    "columns": 17,
+    "logicalIndexes": [
+     4
+    ],
+    "logicalOps": [
+     "Join"
+    ]
+   },
+   {
+    "line": 72,
+    "target": "spend",
+    "version": 0,
+    "methods": [
+     "groupBy",
+     "alias",
+     "agg"
+    ],
+    "inputs": [
+     "joined"
+    ],
+    "table": null,
+    "text": "spend = joined.groupBy('c_custkey', 'c_mktsegment').agg(F.sum('o_totalprice').alias('open_value'))",
+    "branch": null,
+    "executed": true,
+    "rows": 99621,
+    "columns": 3,
+    "logicalIndexes": [
+     3
+    ],
+    "logicalOps": [
+     "Aggregate"
+    ]
+   },
+   {
+    "line": 73,
+    "target": "top",
+    "version": 0,
+    "methods": [
+     "desc",
+     "orderBy",
+     "limit"
+    ],
+    "inputs": [
+     "spend"
+    ],
+    "table": null,
+    "text": "top = spend.orderBy(F.col('open_value').desc(), F.col('c_custkey')).limit(10)",
+    "branch": null,
+    "executed": true,
+    "rows": 10,
+    "columns": 3,
+    "logicalIndexes": [
+     0,
+     1,
+     2
+    ],
+    "logicalOps": [
+     "GlobalLimit",
+     "LocalLimit",
+     "Sort"
+    ]
+   }
+  ],
+  "columns": [
+   {
+    "name": "c_custkey",
+    "type": "bigint",
+    "deps": [
+     {
+      "source": "customer.c_custkey",
+      "role": "VALUE",
+      "may": false
+     }
+    ]
+   },
+   {
+    "name": "c_mktsegment",
+    "type": "string",
+    "deps": [
+     {
+      "source": "customer.c_mktsegment",
+      "role": "VALUE",
+      "may": false
+     }
+    ]
+   },
+   {
+    "name": "open_value",
+    "type": "decimal(25,2)",
+    "deps": [
+     {
+      "source": "orders.o_totalprice",
+      "role": "AGGREGATE_INPUT",
+      "may": false
+     }
+    ]
+   }
+  ],
+  "influences": [
+   {
+    "source": "customer.c_custkey",
+    "role": "GROUP_KEY",
+    "op": "Aggregate",
+    "may": false
+   },
+   {
+    "source": "customer.c_custkey",
+    "role": "JOIN_KEY",
+    "op": "Join",
+    "may": false
+   },
+   {
+    "source": "customer.c_custkey",
+    "role": "ORDERING",
+    "op": "Sort then Limit",
+    "may": false
+   },
+   {
+    "source": "customer.c_mktsegment",
+    "role": "GROUP_KEY",
+    "op": "Aggregate",
+    "may": false
+   },
+   {
+    "source": "orders.o_custkey",
+    "role": "JOIN_KEY",
+    "op": "Join",
+    "may": false
+   },
+   {
+    "source": "orders.o_orderstatus",
+    "role": "PREDICATE",
+    "op": "Filter",
+    "may": false
+   },
+   {
+    "source": "orders.o_totalprice",
+    "role": "ORDERING",
+    "op": "Sort then Limit",
+    "may": false
+   }
+  ],
+  "output": [
+   {
+    "c_custkey": "95257",
+    "c_mktsegment": "HOUSEHOLD",
+    "open_value": "4278816.22"
+   },
+   {
+    "c_custkey": "132817",
+    "c_mktsegment": "FURNITURE",
+    "open_value": "4222963.98"
+   },
+   {
+    "c_custkey": "92662",
+    "c_mktsegment": "MACHINERY",
+    "open_value": "4043937.40"
+   },
+   {
+    "c_custkey": "85003",
+    "c_mktsegment": "HOUSEHOLD",
+    "open_value": "3982794.54"
+   },
+   {
+    "c_custkey": "6316",
+    "c_mktsegment": "HOUSEHOLD",
+    "open_value": "3931369.44"
+   },
+   {
+    "c_custkey": "87115",
+    "c_mktsegment": "AUTOMOBILE",
+    "open_value": "3896484.44"
+   },
+   {
+    "c_custkey": "24877",
+    "c_mktsegment": "MACHINERY",
+    "open_value": "3887172.56"
+   },
+   {
+    "c_custkey": "135691",
+    "c_mktsegment": "AUTOMOBILE",
+    "open_value": "3886985.50"
+   },
+   {
+    "c_custkey": "136084",
+    "c_mktsegment": "FURNITURE",
+    "open_value": "3871936.86"
+   },
+   {
+    "c_custkey": "69538",
+    "c_mktsegment": "FURNITURE",
+    "open_value": "3847643.22"
+   }
+  ],
+  "run": {
+   "ms": 1665.7,
+   "jobs": 2,
+   "stages": 3,
+   "shuffleWriteBytes": 9604627,
+   "operators": [
+    {
+     "nodeId": 16,
+     "name": "Scan parquet",
+     "metrics": {
+      "number of files read": "1",
+      "scan time": "total (min, med, max (stageId: taskId))\n30 ms (6 ms, 8 ms, 8 ms (stage 167.0: task 2652))",
+      "metadata time": "0 ms",
+      "size of files read": "13.3 MiB",
+      "number of output rows": "150,000"
+     }
+    },
+    {
+     "nodeId": 15,
+     "name": "ColumnarToRow",
+     "metrics": {
+      "number of output rows": "150,000",
+      "number of input batches": "40"
+     }
+    },
+    {
+     "nodeId": 14,
+     "name": "Filter",
+     "metrics": {
+      "number of output rows": "150,000"
+     }
+    },
+    {
+     "nodeId": 13,
+     "name": "WholeStageCodegen (1)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n57 ms (6 ms, 16 ms, 19 ms (stage 167.0: task 2654))"
+     }
+    },
+    {
+     "nodeId": 12,
+     "name": "BroadcastExchange",
+     "metrics": {
+      "time to broadcast": "13 ms",
+      "time to build": "41 ms",
+      "time to collect": "61 ms",
+      "number of output rows": "150,000",
+      "data size": "65.1 MiB"
+     }
+    },
+    {
+     "nodeId": 11,
+     "name": "Scan parquet",
+     "metrics": {
+      "number of files read": "1",
+      "scan time": "total (min, med, max (stageId: taskId))\n226 ms (23 ms, 29 ms, 33 ms (stage 168.0: task 2661))",
+      "metadata time": "0 ms",
+      "size of files read": "60.5 MiB",
+      "number of output rows": "1,500,000"
+     }
+    },
+    {
+     "nodeId": 10,
+     "name": "ColumnarToRow",
+     "metrics": {
+      "number of output rows": "1,500,000",
+      "number of input batches": "368"
+     }
+    },
+    {
+     "nodeId": 9,
+     "name": "Filter",
+     "metrics": {
+      "number of output rows": "732,044"
+     }
+    },
+    {
+     "nodeId": 8,
+     "name": "Project",
+     "metrics": {}
+    },
+    {
+     "nodeId": 7,
+     "name": "BroadcastHashJoin",
+     "metrics": {
+      "number of output rows": "732,044"
+     }
+    },
+    {
+     "nodeId": 6,
+     "name": "Project",
+     "metrics": {}
+    },
+    {
+     "nodeId": 5,
+     "name": "HashAggregate",
+     "metrics": {
+      "spill size": "0.0 B",
+      "time in aggregation build": "total (min, med, max (stageId: taskId))\n2.7 s (272 ms, 345 ms, 388 ms (stage 168.0: task 2659))",
+      "peak memory": "total (min, med, max (stageId: taskId))\n274.0 MiB (34.0 MiB, 34.0 MiB, 36.0 MiB (stage 168.0: task 2659))",
+      "number of output rows": "456,391",
+      "number of sort fallback tasks": "0",
+      "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1.4, 1.5, 1.5 (stage 168.0: task 2663))"
+     }
+    },
+    {
+     "nodeId": 4,
+     "name": "WholeStageCodegen (2)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n3.4 s (316 ms, 433 ms, 470 ms (stage 168.0: task 2659))"
+     }
+    },
+    {
+     "nodeId": 3,
+     "name": "Exchange",
+     "metrics": {
+      "shuffle records written": "456,391",
+      "remote merged reqs duration": "0 ms",
+      "remote merged blocks fetched": "0",
+      "records read": "456,391",
+      "local bytes read": "total (min, med, max (stageId: taskId))\n9.2 MiB (138.0 KiB, 146.9 KiB, 155.0 KiB (stage 169.0: task 2664))",
+      "merged fetch fallback count": "0",
+      "local blocks read": "512",
+      "remote merged chunks fetched": "0",
+      "remote blocks read": "0",
+      "data size": "total (min, med, max (stageId: taskId))\n30.6 MiB (2.4 MiB, 3.9 MiB, 4.8 MiB (stage 168.0: task 2659))",
+      "local merged bytes read": "0.0 B",
+      "local merged chunks fetched": "0",
+      "shuffle write time": "total (min, med, max (stageId: taskId))\n5.2 s (606 ms, 659 ms, 688 ms (stage 168.0: task 2658))",
+      "remote merged bytes read": "0.0 B",
+      "local merged blocks fetched": "0",
+      "corrupt merged block chunks": "0",
+      "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 169.0: task 2671))",
+      "remote bytes read": "0.0 B",
+      "number of partitions": "64",
+      "remote reqs duration": "0 ms",
+      "remote bytes read to disk": "0.0 B",
+      "shuffle bytes written": "total (min, med, max (stageId: taskId))\n9.2 MiB (754.7 KiB, 1193.7 KiB, 1463.7 KiB (stage 168.0: task 2659))"
+     }
+    },
+    {
+     "nodeId": 2,
+     "name": "HashAggregate",
+     "metrics": {
+      "spill size": "0.0 B",
+      "time in aggregation build": "total (min, med, max (stageId: taskId))\n1.4 s (4 ms, 9 ms, 108 ms (stage 169.0: task 2671))",
+      "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.2 MiB, 32.2 MiB, 32.2 MiB (stage 169.0: task 2671))",
+      "number of output rows": "99,621",
+      "number of sort fallback tasks": "0",
+      "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 169.0: task 2671))"
+     }
+    },
+    {
+     "nodeId": 1,
+     "name": "WholeStageCodegen (3)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n1.6 s (5 ms, 11 ms, 119 ms (stage 169.0: task 2665))"
+     }
+    },
+    {
+     "nodeId": 0,
+     "name": "TakeOrderedAndProject",
+     "metrics": {}
+    }
+   ]
+  },
+  "logical": [
+   {
+    "index": 0,
+    "kind": "GlobalLimit",
+    "table": null,
+    "parent": null,
+    "udf": false,
+    "columns": [],
+    "expressions": []
+   },
+   {
+    "index": 1,
+    "kind": "LocalLimit",
+    "table": null,
+    "parent": 0,
+    "udf": false,
+    "columns": [],
+    "expressions": []
+   },
+   {
+    "index": 2,
+    "kind": "Sort",
+    "table": null,
+    "parent": 1,
+    "udf": false,
+    "columns": [
+     "c_custkey",
+     "open_value"
+    ],
+    "expressions": [
+     "SortOrder"
+    ]
+   },
+   {
+    "index": 3,
+    "kind": "Aggregate",
+    "table": null,
+    "parent": 2,
+    "udf": false,
+    "columns": [
+     "c_custkey",
+     "c_mktsegment",
+     "o_totalprice"
+    ],
+    "expressions": [
+     "AggregateExpression",
+     "Sum"
+    ]
+   },
+   {
+    "index": 4,
+    "kind": "Join",
+    "table": null,
+    "parent": 3,
+    "udf": false,
+    "columns": [
+     "c_custkey",
+     "o_custkey"
+    ],
+    "expressions": [
+     "EqualTo"
+    ]
+   },
+   {
+    "index": 5,
+    "kind": "Filter",
+    "table": null,
+    "parent": 4,
+    "udf": false,
+    "columns": [
+     "o_orderstatus"
+    ],
+    "expressions": [
+     "EqualTo",
+     "Literal"
+    ]
+   },
+   {
+    "index": 6,
+    "kind": "LogicalRelation",
+    "table": "orders",
+    "parent": 5,
+    "udf": false,
+    "columns": [],
+    "expressions": []
+   },
+   {
+    "index": 7,
+    "kind": "LogicalRelation",
+    "table": "customer",
+    "parent": 4,
+    "udf": false,
+    "columns": [],
+    "expressions": []
+   }
+  ],
+  "physical": [
+   {
+    "index": 0,
+    "kind": "TakeOrderedAndProjectExec",
+    "parent": null
+   },
+   {
+    "index": 1,
+    "kind": "HashAggregateExec",
+    "parent": 0
+   },
+   {
+    "index": 2,
+    "kind": "ShuffleExchangeExec",
+    "parent": 1
+   },
+   {
+    "index": 3,
+    "kind": "HashAggregateExec",
+    "parent": 2
+   },
+   {
+    "index": 4,
+    "kind": "ProjectExec",
+    "parent": 3
+   },
+   {
+    "index": 5,
+    "kind": "BroadcastHashJoinExec",
+    "parent": 4
+   },
+   {
+    "index": 6,
+    "kind": "ProjectExec",
+    "parent": 5
+   },
+   {
+    "index": 7,
+    "kind": "FilterExec",
+    "parent": 6
+   },
+   {
+    "index": 8,
+    "kind": "FileSourceScanExec",
+    "parent": 7
+   },
+   {
+    "index": 9,
+    "kind": "BroadcastExchangeExec",
+    "parent": 5
+   },
+   {
+    "index": 10,
+    "kind": "FilterExec",
+    "parent": 9
+   },
+   {
+    "index": 11,
+    "kind": "FileSourceScanExec",
+    "parent": 10
+   }
+  ],
+  "lowering": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    7
+   ],
+   [
+    5,
+    8
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    7,
+    11
+   ]
+  ]
+ },
+ "conditional": {
+  "function": "revenue_conditional",
+  "functionLine": 55,
+  "steps": [
+   {
+    "line": 56,
+    "target": "orders",
+    "version": 0,
+    "methods": [],
+    "inputs": [],
+    "table": "orders",
+    "text": "orders = tables['orders']",
+    "branch": null,
+    "executed": true,
+    "rows": 1500000,
+    "columns": 9,
+    "logicalIndexes": [
+     3
+    ],
+    "logicalOps": [
+     "LogicalRelation"
+    ]
+   },
+   {
+    "line": 57,
+    "target": "lineitem",
+    "version": 0,
+    "methods": [],
+    "inputs": [],
+    "table": "lineitem",
+    "text": "lineitem = tables['lineitem']",
+    "branch": null,
+    "executed": true,
+    "rows": 6001215,
+    "columns": 16,
+    "logicalIndexes": [
+     4
+    ],
+    "logicalOps": [
+     "LogicalRelation"
+    ]
+   },
+   {
+    "line": 58,
+    "target": "valid",
+    "version": 0,
+    "methods": [
+     "filter"
+    ],
+    "inputs": [
+     "orders"
+    ],
+    "table": null,
+    "text": "valid = orders.filter(F.col('o_orderstatus') == 'F')",
+    "branch": null,
+    "executed": true,
+    "rows": 729413,
+    "columns": 9,
+    "logicalIndexes": [
+     2
+    ],
+    "logicalOps": [
+     "Filter"
+    ]
+   },
+   {
+    "line": 59,
+    "target": "lines",
+    "version": 0,
+    "methods": [],
+    "inputs": [
+     "lineitem"
+    ],
+    "table": null,
+    "text": "lines = lineitem",
+    "branch": null,
+    "executed": true,
+    "rows": 6001215,
+    "columns": 16,
+    "logicalIndexes": [],
+    "logicalOps": []
+   },
+   {
+    "line": 61,
+    "target": "lines",
+    "version": 1,
+    "methods": [
+     "filter"
+    ],
+    "inputs": [
+     "lines"
+    ],
+    "table": null,
+    "text": "lines = lines.filter(F.col('l_returnflag') != 'R')",
+    "branch": "exclude_returns",
+    "executed": false,
+    "logicalIndexes": [],
+    "logicalOps": []
+   },
+   {
+    "line": 62,
+    "target": "joined",
+    "version": 0,
+    "methods": [
+     "join"
+    ],
+    "inputs": [
+     "lines",
+     "valid"
+    ],
+    "table": null,
+    "text": "joined = valid.join(lines, F.col('o_orderkey') == F.col('l_orderkey'))",
+    "branch": null,
+    "executed": true,
+    "rows": 2901744,
+    "columns": 25,
+    "logicalIndexes": [
+     1
+    ],
+    "logicalOps": [
+     "Join"
+    ]
+   },
+   {
+    "line": 63,
+    "target": "revenue",
+    "version": 0,
+    "methods": [
+     "groupBy",
+     "alias",
+     "agg"
+    ],
+    "inputs": [
+     "joined"
+    ],
+    "table": null,
+    "text": "revenue = joined.groupBy('o_orderpriority').agg(F.sum(F.col('l_extendedprice') * (1 - F.col('l_discount'))).alias('total'))",
+    "branch": null,
+    "executed": true,
+    "rows": 5,
+    "columns": 2,
+    "logicalIndexes": [
+     0
+    ],
+    "logicalOps": [
+     "Aggregate"
+    ]
+   }
+  ],
+  "columns": [
+   {
+    "name": "o_orderpriority",
+    "type": "string",
+    "deps": [
+     {
+      "source": "orders.o_orderpriority",
+      "role": "VALUE",
+      "may": false
+     }
+    ]
+   },
+   {
+    "name": "total",
+    "type": "decimal(38,4)",
+    "deps": [
+     {
+      "source": "lineitem.l_discount",
+      "role": "AGGREGATE_INPUT",
+      "may": false
+     },
+     {
+      "source": "lineitem.l_extendedprice",
+      "role": "AGGREGATE_INPUT",
+      "may": false
+     }
+    ]
+   }
+  ],
+  "influences": [
+   {
+    "source": "lineitem.l_orderkey",
+    "role": "JOIN_KEY",
+    "op": "Join",
+    "may": false
+   },
+   {
+    "source": "orders.o_orderkey",
+    "role": "JOIN_KEY",
+    "op": "Join",
+    "may": false
+   },
+   {
+    "source": "orders.o_orderpriority",
+    "role": "GROUP_KEY",
+    "op": "Aggregate",
+    "may": false
+   },
+   {
+    "source": "orders.o_orderstatus",
+    "role": "PREDICATE",
+    "op": "Filter",
+    "may": false
+   }
+  ],
+  "output": [
+   {
+    "o_orderpriority": "5-LOW",
+    "total": "21150545883.1399"
+   },
+   {
+    "o_orderpriority": "1-URGENT",
+    "total": "21141331084.7522"
+   },
+   {
+    "o_orderpriority": "3-MEDIUM",
+    "total": "20940596773.2610"
+   },
+   {
+    "o_orderpriority": "4-NOT SPECIFIED",
+    "total": "21097836336.5869"
+   },
+   {
+    "o_orderpriority": "2-HIGH",
+    "total": "21153254049.3950"
+   }
+  ],
+  "run": {
+   "ms": 4468.1,
+   "jobs": 1,
+   "stages": 4,
+   "shuffleWriteBytes": 82087592,
+   "operators": [
+    {
+     "nodeId": 21,
+     "name": "Scan parquet",
+     "metrics": {
+      "number of files read": "1",
+      "scan time": "total (min, med, max (stageId: taskId))\n325 ms (33 ms, 46 ms, 48 ms (stage 187.0: task 2935))",
+      "metadata time": "0 ms",
+      "size of files read": "220.9 MiB",
+      "number of output rows": "6,001,215"
+     }
+    },
+    {
+     "nodeId": 20,
+     "name": "ColumnarToRow",
+     "metrics": {
+      "number of output rows": "6,001,215",
+      "number of input batches": "1,484"
+     }
+    },
+    {
+     "nodeId": 19,
+     "name": "Filter",
+     "metrics": {
+      "number of output rows": "6,001,215"
+     }
+    },
+    {
+     "nodeId": 18,
+     "name": "WholeStageCodegen (3)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n2.6 s (272 ms, 357 ms, 375 ms (stage 187.0: task 2937))"
+     }
+    },
+    {
+     "nodeId": 17,
+     "name": "Exchange",
+     "metrics": {
+      "shuffle records written": "6,001,215",
+      "remote merged reqs duration": "0 ms",
+      "remote merged blocks fetched": "0",
+      "records read": "6,001,215",
+      "local bytes read": "total (min, med, max (stageId: taskId))\n71.5 MiB (1125.5 KiB, 1145.0 KiB, 1164.0 KiB (stage 188.0: task 2974))",
+      "merged fetch fallback count": "0",
+      "local blocks read": "512",
+      "remote merged chunks fetched": "0",
+      "remote blocks read": "0",
+      "data size": "total (min, med, max (stageId: taskId))\n183.1 MiB (20.7 MiB, 24.2 MiB, 24.2 MiB (stage 187.0: task 2938))",
+      "local merged bytes read": "0.0 B",
+      "local merged chunks fetched": "0",
+      "shuffle write time": "total (min, med, max (stageId: taskId))\n5.8 s (658 ms, 707 ms, 808 ms (stage 187.0: task 2941))",
+      "remote merged bytes read": "0.0 B",
+      "local merged blocks fetched": "0",
+      "corrupt merged block chunks": "0",
+      "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 188.0: task 2945))",
+      "remote bytes read": "0.0 B",
+      "number of partitions": "64",
+      "remote reqs duration": "0 ms",
+      "remote bytes read to disk": "0.0 B",
+      "shuffle bytes written": "total (min, med, max (stageId: taskId))\n71.5 MiB (8.1 MiB, 9.4 MiB, 9.6 MiB (stage 187.0: task 2934))"
+     }
+    },
+    {
+     "nodeId": 16,
+     "name": "Sort",
+     "metrics": {
+      "sort time": "total (min, med, max (stageId: taskId))\n72 ms (1 ms, 1 ms, 3 ms (stage 188.0: task 2942))",
+      "peak memory": "total (min, med, max (stageId: taskId))\n2.2 GiB (36.0 MiB, 36.0 MiB, 36.0 MiB (stage 188.0: task 2945))",
+      "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 188.0: task 2945))"
+     }
+    },
+    {
+     "nodeId": 15,
+     "name": "WholeStageCodegen (4)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n3.4 s (42 ms, 62 ms, 433 ms (stage 188.0: task 2949))"
+     }
+    },
+    {
+     "nodeId": 14,
+     "name": "Scan parquet",
+     "metrics": {
+      "number of files read": "1",
+      "scan time": "total (min, med, max (stageId: taskId))\n155 ms (16 ms, 20 ms, 21 ms (stage 186.0: task 2928))",
+      "metadata time": "0 ms",
+      "size of files read": "60.5 MiB",
+      "number of output rows": "1,500,000"
+     }
+    },
+    {
+     "nodeId": 13,
+     "name": "ColumnarToRow",
+     "metrics": {
+      "number of output rows": "1,500,000",
+      "number of input batches": "368"
+     }
+    },
+    {
+     "nodeId": 12,
+     "name": "Filter",
+     "metrics": {
+      "number of output rows": "729,413"
+     }
+    },
+    {
+     "nodeId": 11,
+     "name": "Project",
+     "metrics": {}
+    },
+    {
+     "nodeId": 10,
+     "name": "WholeStageCodegen (1)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n767 ms (72 ms, 101 ms, 118 ms (stage 186.0: task 2929))"
+     }
+    },
+    {
+     "nodeId": 9,
+     "name": "Exchange",
+     "metrics": {
+      "shuffle records written": "729,413",
+      "remote merged reqs duration": "0 ms",
+      "remote merged blocks fetched": "0",
+      "records read": "729,413",
+      "local bytes read": "total (min, med, max (stageId: taskId))\n6.7 MiB (105.2 KiB, 107.6 KiB, 109.4 KiB (stage 188.0: task 2961))",
+      "merged fetch fallback count": "0",
+      "local blocks read": "512",
+      "remote merged chunks fetched": "0",
+      "remote blocks read": "0",
+      "data size": "total (min, med, max (stageId: taskId))\n23.4 MiB (1499.0 KiB, 2.9 MiB, 4.4 MiB (stage 186.0: task 2929))",
+      "local merged bytes read": "0.0 B",
+      "local merged chunks fetched": "0",
+      "shuffle write time": "total (min, med, max (stageId: taskId))\n4.9 s (137 ms, 659 ms, 916 ms (stage 186.0: task 2932))",
+      "remote merged bytes read": "0.0 B",
+      "local merged blocks fetched": "0",
+      "corrupt merged block chunks": "0",
+      "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 188.0: task 2945))",
+      "remote bytes read": "0.0 B",
+      "number of partitions": "64",
+      "remote reqs duration": "0 ms",
+      "remote bytes read to disk": "0.0 B",
+      "shuffle bytes written": "total (min, med, max (stageId: taskId))\n6.7 MiB (429.2 KiB, 858.9 KiB, 1286.9 KiB (stage 186.0: task 2929))"
+     }
+    },
+    {
+     "nodeId": 8,
+     "name": "Sort",
+     "metrics": {
+      "sort time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 188.0: task 2945))",
+      "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.5 MiB, 32.5 MiB, 32.5 MiB (stage 188.0: task 2945))",
+      "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 188.0: task 2945))"
+     }
+    },
+    {
+     "nodeId": 7,
+     "name": "WholeStageCodegen (2)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n7.0 s (43 ms, 66 ms, 439 ms (stage 188.0: task 2949))"
+     }
+    },
+    {
+     "nodeId": 6,
+     "name": "SortMergeJoin",
+     "metrics": {
+      "number of output rows": "2,901,744",
+      "spill size": "total (min, med, max (stageId: taskId))\n0.0 B (0.0 B, 0.0 B, 0.0 B (stage 188.0: task 2945))"
+     }
+    },
+    {
+     "nodeId": 5,
+     "name": "Project",
+     "metrics": {}
+    },
+    {
+     "nodeId": 4,
+     "name": "HashAggregate",
+     "metrics": {
+      "spill size": "0.0 B",
+      "time in aggregation build": "total (min, med, max (stageId: taskId))\n6.2 s (40 ms, 61 ms, 366 ms (stage 188.0: task 2943))",
+      "peak memory": "total (min, med, max (stageId: taskId))\n2.0 GiB (32.2 MiB, 32.2 MiB, 32.2 MiB (stage 188.0: task 2945))",
+      "number of output rows": "320",
+      "number of sort fallback tasks": "0",
+      "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 188.0: task 2945))"
+     }
+    },
+    {
+     "nodeId": 3,
+     "name": "WholeStageCodegen (5)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n7.0 s (45 ms, 69 ms, 423 ms (stage 188.0: task 2946))"
+     }
+    },
+    {
+     "nodeId": 2,
+     "name": "Exchange",
+     "metrics": {
+      "shuffle records written": "320",
+      "remote merged reqs duration": "0 ms",
+      "remote merged blocks fetched": "0",
+      "records read": "320",
+      "local bytes read": "total (min, med, max (stageId: taskId))\n29.9 KiB (5.7 KiB, 5.9 KiB, 6.4 KiB (stage 189.0: task 3009))",
+      "merged fetch fallback count": "0",
+      "local blocks read": "320",
+      "remote merged chunks fetched": "0",
+      "remote blocks read": "0",
+      "data size": "total (min, med, max (stageId: taskId))\n18.0 KiB (288.0 B, 288.0 B, 288.0 B (stage 188.0: task 2945))",
+      "local merged bytes read": "0.0 B",
+      "local merged chunks fetched": "0",
+      "shuffle write time": "total (min, med, max (stageId: taskId))\n3.3 s (36 ms, 50 ms, 66 ms (stage 188.0: task 2974))",
+      "remote merged bytes read": "0.0 B",
+      "local merged blocks fetched": "0",
+      "corrupt merged block chunks": "0",
+      "fetch wait time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 189.0: task 3013))",
+      "remote bytes read": "0.0 B",
+      "number of partitions": "64",
+      "remote reqs duration": "0 ms",
+      "remote bytes read to disk": "0.0 B",
+      "shuffle bytes written": "total (min, med, max (stageId: taskId))\n29.9 KiB (479.0 B, 479.0 B, 479.0 B (stage 188.0: task 2945))"
+     }
+    },
+    {
+     "nodeId": 1,
+     "name": "HashAggregate",
+     "metrics": {
+      "spill size": "0.0 B",
+      "time in aggregation build": "total (min, med, max (stageId: taskId))\n4.0 s (0 ms, 0 ms, 794 ms (stage 189.0: task 3006))",
+      "peak memory": "total (min, med, max (stageId: taskId))\n176.0 MiB (256.0 KiB, 256.0 KiB, 32.2 MiB (stage 189.0: task 3007))",
+      "number of output rows": "5",
+      "number of sort fallback tasks": "0",
+      "avg hash probes per key": "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 189.0: task 3007))"
+     }
+    },
+    {
+     "nodeId": 0,
+     "name": "WholeStageCodegen (6)",
+     "metrics": {
+      "duration": "total (min, med, max (stageId: taskId))\n4.0 s (0 ms, 0 ms, 794 ms (stage 189.0: task 3009))"
+     }
+    }
+   ]
+  },
+  "logical": [
+   {
+    "index": 0,
+    "kind": "Aggregate",
+    "table": null,
+    "parent": null,
+    "udf": false,
+    "columns": [
+     "l_discount",
+     "l_extendedprice",
+     "o_orderpriority"
+    ],
+    "expressions": [
+     "AggregateExpression",
+     "Cast",
+     "Literal",
+     "Multiply",
+     "Subtract",
+     "Sum"
+    ]
+   },
+   {
+    "index": 1,
+    "kind": "Join",
+    "table": null,
+    "parent": 0,
+    "udf": false,
+    "columns": [
+     "l_orderkey",
+     "o_orderkey"
+    ],
+    "expressions": [
+     "EqualTo"
+    ]
+   },
+   {
+    "index": 2,
+    "kind": "Filter",
+    "table": null,
+    "parent": 1,
+    "udf": false,
+    "columns": [
+     "o_orderstatus"
+    ],
+    "expressions": [
+     "EqualTo",
+     "Literal"
+    ]
+   },
+   {
+    "index": 3,
+    "kind": "LogicalRelation",
+    "table": "orders",
+    "parent": 2,
+    "udf": false,
+    "columns": [],
+    "expressions": []
+   },
+   {
+    "index": 4,
+    "kind": "LogicalRelation",
+    "table": "lineitem",
+    "parent": 1,
+    "udf": false,
+    "columns": [],
+    "expressions": []
+   }
+  ],
+  "physical": [
+   {
+    "index": 0,
+    "kind": "HashAggregateExec",
+    "parent": null
+   },
+   {
+    "index": 1,
+    "kind": "ShuffleExchangeExec",
+    "parent": 0
+   },
+   {
+    "index": 2,
+    "kind": "HashAggregateExec",
+    "parent": 1
+   },
+   {
+    "index": 3,
+    "kind": "ProjectExec",
+    "parent": 2
+   },
+   {
+    "index": 4,
+    "kind": "SortMergeJoinExec",
+    "parent": 3
+   },
+   {
+    "index": 5,
+    "kind": "SortExec",
+    "parent": 4
+   },
+   {
+    "index": 6,
+    "kind": "ShuffleExchangeExec",
+    "parent": 5
+   },
+   {
+    "index": 7,
+    "kind": "ProjectExec",
+    "parent": 6
+   },
+   {
+    "index": 8,
+    "kind": "FilterExec",
+    "parent": 7
+   },
+   {
+    "index": 9,
+    "kind": "FileSourceScanExec",
+    "parent": 8
+   },
+   {
+    "index": 10,
+    "kind": "SortExec",
+    "parent": 4
+   },
+   {
+    "index": 11,
+    "kind": "ShuffleExchangeExec",
+    "parent": 10
+   },
+   {
+    "index": 12,
+    "kind": "FilterExec",
+    "parent": 11
+   },
+   {
+    "index": 13,
+    "kind": "FileSourceScanExec",
+    "parent": 12
+   }
+  ],
+  "lowering": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    3,
+    9
+   ],
+   [
+    4,
+    13
+   ]
+  ]
+ },
+ "engines": {
+  "perGroup": [
+   {
+    "group": "1-URGENT",
+    "spark": "21141331084.7522",
+    "polars": "21141331085.67",
+    "absDiff": "0.9178"
+   },
+   {
+    "group": "2-HIGH",
+    "spark": "21153254049.395",
+    "polars": "21153254045.79",
+    "absDiff": "3.605"
+   },
+   {
+    "group": "3-MEDIUM",
+    "spark": "20940596773.261",
+    "polars": "20940596774.79",
+    "absDiff": "1.529"
+   },
+   {
+    "group": "4-NOT SPECIFIED",
+    "spark": "21097836336.5869",
+    "polars": "21097836336.41",
+    "absDiff": "0.1769"
+   },
+   {
+    "group": "5-LOW",
+    "spark": "21150545883.1399",
+    "polars": "21150545882.01",
+    "absDiff": "1.1299"
+   }
+  ],
+  "totalTypes": {
+   "spark": "decimal(38,4)",
+   "polars": "Decimal(precision=38, scale=2)"
+  },
+  "maxAbsDiffPolars": "3.605",
+  "linesEqualPolars": true,
+  "engines": {
+   "spark_dataframe": {
+    "ops": [
+     "aggregate:o_orderpriority:l_discount,l_extendedprice",
+     "filter:o_orderstatus",
+     "join:l_orderkey,o_orderkey",
+     "read:lineitem",
+     "read:orders"
+    ],
+    "version": "4.3.0"
+   },
+   "spark_sql": {
+    "ops": [
+     "aggregate:o_orderpriority:l_discount,l_extendedprice",
+     "filter:o_orderstatus",
+     "join:l_orderkey,o_orderkey",
+     "read:lineitem",
+     "read:orders"
+    ],
+    "version": "4.3.0"
+   },
+   "polars": {
+    "ops": [
+     "aggregate:o_orderpriority:l_discount,l_extendedprice",
+     "filter:o_orderstatus",
+     "join:l_orderkey,o_orderkey",
+     "read:lineitem",
+     "read:orders"
+    ],
+    "version": "2.1.0",
+    "plan": "AGGREGATE[maintain_order: false]\n  [(col(\"l_extendedprice\") * (1 - col(\"l_discount\"))).sum().alias(\"total\"), len().alias(\"line_count\")] BY [col(\"o_orderpriority\")]\n  FROM\n  INNER JOIN:\n  LEFT PLAN ON: [col(\"o_orderkey\")]\n    FILTER col(\"o_orderstatus\") == \"F\"\n    FROM\n      Parquet SCAN [DATA/orders.parquet]\n      PROJECT */9 COLUMNS\n      ESTIMATED ROWS: 1500000\n  RIGHT PLAN ON: [col(\"l_orderkey\")]\n    Parquet SCAN [DATA/lineitem.parquet]\n    PROJECT */16 COLUMNS\n    ESTIMATED ROWS: 6001215\n  END INNER JOIN"
+   }
+  },
+  "sameSemantics": false,
+  "dfEqualsSql": true,
+  "dfEqualsPolars": false,
+  "groups": 5,
+  "output": [
+   [
+    "1-URGENT",
+    "21141331084.7522",
+    581258
+   ],
+   [
+    "2-HIGH",
+    "21153254049.395",
+    581949
+   ],
+   [
+    "3-MEDIUM",
+    "20940596773.261",
+    576373
+   ],
+   [
+    "4-NOT SPECIFIED",
+    "21097836336.5869",
+    580642
+   ],
+   [
+    "5-LOW",
+    "21150545883.1399",
+    581522
+   ]
+  ]
+ },
+ "impact": {
+  "groups": [
+   {
+    "segment": "AUTOMOBILE",
+    "band": "bulk",
+    "floatTotal": "13842328943.849348",
+    "decimalTotal": "13842328943.1398",
+    "absDiff": "0.709548",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "AUTOMOBILE",
+    "band": "regular",
+    "floatTotal": "7137916801.309019",
+    "decimalTotal": "7137916802.2327",
+    "absDiff": "0.923681",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "BUILDING",
+    "band": "bulk",
+    "floatTotal": "14079116363.360657",
+    "decimalTotal": "14079116363.1501",
+    "absDiff": "0.210557",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "BUILDING",
+    "band": "regular",
+    "floatTotal": "7272253891.31423",
+    "decimalTotal": "7272253892.3909",
+    "absDiff": "1.07667",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "FURNITURE",
+    "band": "bulk",
+    "floatTotal": "13852411700.521544",
+    "decimalTotal": "13852411700.5293",
+    "absDiff": "0.007756",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "FURNITURE",
+    "band": "regular",
+    "floatTotal": "7170626892.804673",
+    "decimalTotal": "7170626893.7655",
+    "absDiff": "0.960827",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "HOUSEHOLD",
+    "band": "bulk",
+    "floatTotal": "13885442817.72027",
+    "decimalTotal": "13885442816.7009",
+    "absDiff": "1.01937",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "HOUSEHOLD",
+    "band": "regular",
+    "floatTotal": "7184139690.044065",
+    "decimalTotal": "7184139691.3247",
+    "absDiff": "1.280635",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "MACHINERY",
+    "band": "bulk",
+    "floatTotal": "13859483359.313892",
+    "decimalTotal": "13859483359.4114",
+    "absDiff": "0.097508",
+    "lineCountSame": true,
+    "orderCountSame": true
+   },
+   {
+    "segment": "MACHINERY",
+    "band": "regular",
+    "floatTotal": "7199843664.394602",
+    "decimalTotal": "7199843664.4897",
+    "absDiff": "0.095098",
+    "lineCountSame": true,
+    "orderCountSame": true
+   }
+  ],
+  "rankingSame": true,
+  "maxAbsDiff": "1.280635",
+  "groupsDiffering": 10
+ },
+ "audit": {
+  "segment": "BUILDING",
+  "band": "bulk",
+  "reported": "14079116363.1501",
+  "recomputed": "14079116363.1501",
+  "matches": true,
+  "lines": 247062,
+  "orders": 118889,
+  "customers": 19965,
+  "reportedLines": "247062",
+  "reportedOrders": "118889"
+ },
+ "fanout": {
+  "orders": 729413,
+  "joinedRows": 2901744,
+  "sumOverJoined": "547261718211.68",
+  "sumOverOrders": "109702414613.69"
+ },
+ "meaning": {
+  "includedTotal": "105483564127.1350",
+  "returnedTotal": "52492084049.0958",
+  "returnedLines": 1444482,
+  "returnedPercent": "49.76"
+ }
+}

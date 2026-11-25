@@ -1,0 +1,110 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:pushdown_valid_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"o_orderpriority\": \"string\", \"revenue\": \"decimal(25,2)\"}""" .
+:pushdown_valid_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"o_orderpriority\": \"string\", \"revenue\": \"decimal(25,2)\"}""" .
+:pushdown_valid_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :pushdown_valid_base_output, :pushdown_valid_cand_output .
+:pushdown_valid_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :pushdown_valid_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:pushdown_invalid_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"customers\": \"bigint\"}""" .
+:pushdown_invalid_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"customers\": \"bigint\"}""" .
+:pushdown_invalid_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :pushdown_invalid_base_output, :pushdown_invalid_cand_output .
+:pushdown_invalid_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :pushdown_invalid_difftest ;
+  pl:exactMatch false ;
+  pl:withinTolerance false ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 20177 ;
+  pl:typeChanged false .
+:repartition_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 10000 ;
+  pl:schema """{\"l_suppkey\": \"bigint\", \"qty\": \"decimal(25,2)\"}""" .
+:repartition_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 10000 ;
+  pl:schema """{\"l_suppkey\": \"bigint\", \"qty\": \"decimal(25,2)\"}""" .
+:repartition_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :repartition_base_output, :repartition_cand_output .
+:repartition_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :repartition_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:repeated_scan_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 4 ;
+  pl:schema """{\"l_linestatus\": \"string\", \"l_returnflag\": \"string\", \"price\": \"decimal(25,2)\", \"qty\": \"decimal(25,2)\"}""" .
+:repeated_scan_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 4 ;
+  pl:schema """{\"l_linestatus\": \"string\", \"l_returnflag\": \"string\", \"price\": \"decimal(25,2)\", \"qty\": \"decimal(25,2)\"}""" .
+:repeated_scan_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :repeated_scan_base_output, :repeated_scan_cand_output .
+:repeated_scan_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :repeated_scan_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:join_strategy_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"total\": \"decimal(25,2)\"}""" .
+:join_strategy_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"total\": \"decimal(25,2)\"}""" .
+:join_strategy_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :join_strategy_base_output, :join_strategy_cand_output .
+:join_strategy_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :join_strategy_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:skew_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"hashed\": \"bigint\", \"o_orderstatus\": \"string\"}""" .
+:skew_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"hashed\": \"bigint\", \"o_orderstatus\": \"string\"}""" .
+:skew_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :skew_base_output, :skew_cand_output .
+:skew_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :skew_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:udf_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"l_returnflag\": \"string\", \"net\": \"double\"}""" .
+:udf_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 3 ;
+  pl:schema """{\"l_returnflag\": \"string\", \"net\": \"decimal(38,4)\"}""" .
+:udf_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :udf_base_output, :udf_cand_output .
+:udf_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :udf_difftest ;
+  pl:exactMatch false ;
+  pl:withinTolerance true ;
+  pl:tolerance 0.01 ;
+  pl:maxAbsDiff 0.00129 ;
+  pl:typeChanged true .

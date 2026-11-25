@@ -1,0 +1,13 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_x_float_assoc a prov:Plan ; prov:wasRevisionOf :v_float_base .
+:v_float_base a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_x_float_assoc a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_float_assoc" ; prov:used :v_float_base, :v_x_float_assoc ; prov:wasAssociatedWith :z3 .
+:verdict_x_float_assoc a prov:Entity, pl:Verdict ; rdfs:label "x_float_assoc: refuted" ; pl:about :v_x_float_assoc ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_float_assoc ; prov:wasDerivedFrom :v_float_base, :v_x_float_assoc ;
+  pl:counterexample "{\"args\": {\"a\": 8.872593063750681e-308, \"b\": -1.650556431997033e-308, \"c\": 1.6870543299933943e-308}, \"rows\": []}" ; pl:counterexampleRows 0 .
+:check_x_float_assoc_addition_is_associative_for_type a prov:Entity, pl:PreconditionCheck ; rdfs:label "addition is associative for type: fails" ; prov:wasDerivedFrom :v_x_float_assoc ; pl:about :v_x_float_assoc ; pl:precondition :pre_addition_is_associative_for_type ; pl:holds false .

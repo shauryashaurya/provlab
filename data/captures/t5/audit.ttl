@@ -1,0 +1,22 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:audit_query a prov:Activity, pl:AuditQuery ;
+  rdfs:label "independent SQL recomputation" ;
+  prov:used :tbl_orders, :tbl_lineitem, :tbl_customer ;
+  prov:wasAssociatedWith :spark .
+:audit_value a prov:Entity, pl:ValueAudit ;
+  rdfs:label "audit of BUILDING bulk" ;
+  pl:segment "BUILDING" ;
+  pl:band "bulk" ;
+  pl:reported "14079116363.1501"^^xsd:decimal ;
+  pl:recomputed "14079116363.1501"^^xsd:decimal ;
+  pl:matches true ;
+  pl:contributingLines 247062 ;
+  pl:contributingOrders 118889 ;
+  pl:contributingCustomers 19965 ;
+  prov:wasGeneratedBy :audit_query ;
+  prov:wasDerivedFrom :v3_output .

@@ -1,0 +1,31 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:diff_v1_v2 a prov:Entity, pl:RevisionDiff ;
+  rdfs:label "diff v1 to v2" ;
+  pl:fromVersion :v1 ;
+  pl:toVersion :v2 ;
+  pl:changedStatements 1 ;
+  pl:changedStatement "valid = orders.filter(F.col('o_orderstatus').isin('F', 'P'))" ;
+  pl:lineageEdgesAdded 0 ;
+  pl:lineageEdgesRemoved 0 ;
+  pl:stepsWithDifferentRows 4 ;
+  pl:outputGroupsChanged 10 ;
+  pl:lineCountGroupsChanged 10 ;
+  prov:wasDerivedFrom :v1, :v2 .
+:diff_v1_v3 a prov:Entity, pl:RevisionDiff ;
+  rdfs:label "diff v1 to v3" ;
+  pl:fromVersion :v1 ;
+  pl:toVersion :v3 ;
+  pl:changedStatements 1 ;
+  pl:changedStatement "lines = lineitem.withColumn('net', F.col('l_extendedprice') * (1 - F.col('l_discount')))" ;
+  pl:lineageEdgesAdded 0 ;
+  pl:lineageEdgesRemoved 0 ;
+  pl:typeChange "total: double to decimal(38,4)" ;
+  pl:stepsWithDifferentRows 0 ;
+  pl:outputGroupsChanged 10 ;
+  pl:lineCountGroupsChanged 0 ;
+  prov:wasDerivedFrom :v1, :v3 .

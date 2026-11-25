@@ -1,0 +1,16 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:spark a prov:SoftwareAgent ;
+  pl:version """4.3.0""" .
+:tpch_lineitem a prov:Entity, pl:InputTable ;
+  pl:rows 6001215 ;
+  pl:sha256 """e48f1ecdb0c0353b274f2311855d8a81f6c5d503e68f93b72f92096ba1ed1863""" .
+:tpch_orders a prov:Entity, pl:InputTable ;
+  pl:rows 1500000 ;
+  pl:sha256 """aca56cd0122f61cc470e2dc228ef5dcf93c5b161dbfbf90f0e544037270abbc6""" .
+:tpch_customer a prov:Entity, pl:InputTable ;
+  pl:rows 150000 ;
+  pl:sha256 """d0aa6cc1de7bc48f4e5598281f4e6a11048636cdf5952346c4c905754674f9f5""" .

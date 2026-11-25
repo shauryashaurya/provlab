@@ -1,0 +1,42 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:tbl_orders a prov:Entity, pl:Table ;
+  rdfs:label "orders" .
+:v1_orders_0 a prov:Entity ;
+  rdfs:label "orders v0: 1,500,000 rows" ;
+  prov:wasDerivedFrom :tbl_orders .
+:tbl_lineitem a prov:Entity, pl:Table ;
+  rdfs:label "lineitem" .
+:v1_lineitem_0 a prov:Entity ;
+  rdfs:label "lineitem v0: 6,001,215 rows" ;
+  prov:wasDerivedFrom :tbl_lineitem .
+:tbl_customer a prov:Entity, pl:Table ;
+  rdfs:label "customer" .
+:v1_customer_0 a prov:Entity ;
+  rdfs:label "customer v0: 150,000 rows" ;
+  prov:wasDerivedFrom :tbl_customer .
+:v1_valid_0 a prov:Entity ;
+  rdfs:label "valid v0: 729,413 rows" ;
+  prov:wasDerivedFrom :v1_orders_0 .
+:v1_lines_0 a prov:Entity ;
+  rdfs:label "lines v0: 6,001,215 rows" ;
+  prov:wasDerivedFrom :v1_lineitem_0 .
+:v1_joined_0 a prov:Entity ;
+  rdfs:label "joined v0: 2,901,744 rows" ;
+  prov:wasDerivedFrom :v1_lines_0, :v1_valid_0 .
+:v1_joined_1 a prov:Entity ;
+  rdfs:label "joined v1: 2,901,744 rows" ;
+  prov:wasDerivedFrom :v1_customer_0, :v1_joined_0 .
+:v1_joined_2 a prov:Entity ;
+  rdfs:label "joined v2: 2,901,744 rows" ;
+  prov:wasDerivedFrom :v1_joined_1 .
+:v1_revenue_0 a prov:Entity ;
+  rdfs:label "revenue v0: 10 rows" ;
+  prov:wasDerivedFrom :v1_joined_2 .
+:v1_ranked_0 a prov:Entity ;
+  rdfs:label "ranked v0: 10 rows" ;
+  prov:wasDerivedFrom :v1_revenue_0 .

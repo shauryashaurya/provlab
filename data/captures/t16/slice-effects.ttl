@@ -1,0 +1,54 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:base_batch_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "batch" ; pl:inProgram :v_base ; pl:varName "batch" ; pl:version 0 ; pl:line 1 .
+:base_premium_0 a prov:Entity, pl:Value ; rdfs:label "premium v0" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 0 ; pl:line 3 ;
+  prov:wasGeneratedBy :base_op1 .
+:base_r_0 a prov:Entity, pl:Value ; rdfs:label "r v0" ; pl:inProgram :v_base ; pl:varName "r" ; pl:version 0 ; pl:line 6 .
+:base_premium_1 a prov:Entity, pl:Value ; rdfs:label "premium v1" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 1 ; pl:line 6 ;
+  prov:wasGeneratedBy :base_op6 ;
+  prov:wasDerivedFrom :base_premium_0 ;
+  pl:loopBackFrom :base_premium_3 .
+:base_fee_0 a prov:Entity, pl:Value ; rdfs:label "fee v0" ; pl:inProgram :v_base ; pl:varName "fee" ; pl:version 0 ; pl:line 8 ;
+  prov:wasGeneratedBy :base_op8 ;
+  prov:wasDerivedFrom :base_batch_0 .
+:base_price_0 a prov:Entity, pl:Value ; rdfs:label "price v0" ; pl:inProgram :v_base ; pl:varName "price" ; pl:version 0 ; pl:line 10 ;
+  prov:wasDerivedFrom :base_r_0 .
+:base_t_0 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L13" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 0 ; pl:line 13 ;
+  prov:wasGeneratedBy :base_op13 ;
+  prov:wasDerivedFrom :base_r_0 .
+:base_check_0 a prov:Entity, pl:Value ; rdfs:label "check v0" ; pl:inProgram :v_base ; pl:varName "check" ; pl:version 0 ; pl:line 13 ;
+  prov:wasGeneratedBy :base_op14 ;
+  prov:wasDerivedFrom :base_price_0 ;
+  prov:wasDerivedFrom :base_t_0 .
+:base_premium_2 a prov:Entity, pl:Value ; rdfs:label "premium v2" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 2 ; pl:line 20 ;
+  prov:wasGeneratedBy :base_op33 ;
+  prov:wasDerivedFrom :base_premium_1 .
+:base_premium_3 a prov:Entity, pl:Value ; rdfs:label "premium v3" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 3 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op34 ;
+  prov:wasDerivedFrom :base_premium_1 ;
+  prov:wasDerivedFrom :base_premium_2 .
+:base_op1 a prov:Activity, pl:Operation ; rdfs:label "const L3" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 3 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op6 a prov:Activity, pl:Operation ; rdfs:label "phi L6" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 6 ; pl:canonical "phi(base_premium_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_premium_0 .
+:base_op8 a prov:Activity, pl:Operation ; rdfs:label "// L8" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 8 ; pl:canonical "floordiv(const:1000,base_batch_0)" ; pl:mayRaise true ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_batch_0 .
+:base_op13 a prov:Activity, pl:Operation ; rdfs:label "read pack L13" ; pl:inProgram :v_base ; pl:op "field:pack" ; pl:line 13 ; pl:canonical "field:pack(base_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_r_0 .
+:base_op14 a prov:Activity, pl:Operation ; rdfs:label "// L13" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 13 ; pl:canonical "floordiv(base_price_0,base_t_0)" ; pl:mayRaise true ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_price_0 ;
+  prov:used :base_t_0 .
+:base_op33 a prov:Activity, pl:Operation ; rdfs:label "+ L20" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 20 ; pl:canonical "add(base_premium_1,const:1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_premium_1 .
+:base_op34 a prov:Activity, pl:Operation ; rdfs:label "merge L19" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 19 ; pl:canonical "merge(base_premium_1,base_premium_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_premium_1 ;
+  prov:used :base_premium_2 .

@@ -1,0 +1,130 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:pushdown_invalid_baseline a prov:Plan, pl:PipelineVersion .
+:pushdown_invalid_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :pushdown_invalid_baseline ;
+  pl:appliesRule :rule_push_filter_before_join .
+:pushdown_invalid_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :pushdown_invalid_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:pushdown_invalid_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :pushdown_invalid_decide ;
+  pl:status """rejected""" ;
+  pl:reason """output_differs""" ;
+  pl:savedMedianMs 1269.6 ;
+  pl:savedMedianMsDefaults 4539.8 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :pushdown_invalid_candidate .
+:pushdown_invalid_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"customers\": \"bigint\"}""" .
+:pushdown_invalid_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"customers\": \"bigint\"}""" .
+:pushdown_invalid_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :pushdown_invalid_base_output, :pushdown_invalid_cand_output .
+:pushdown_invalid_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :pushdown_invalid_difftest ;
+  pl:exactMatch false ;
+  pl:withinTolerance false ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 20177 ;
+  pl:typeChanged false .
+:pushdown_invalid_base_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_customer, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_invalid_base_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 2848.4 ;
+  pl:minMs 2586.6 ;
+  pl:maxMs 2914 ;
+  pl:medianShuffleBytes 17247522 ;
+  pl:exchanges 3 ;
+  pl:scans 2 ;
+  pl:sortMergeJoins 1 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:pushdown_invalid_base_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_invalid_baseline .
+:pushdown_invalid_cand_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_customer, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_invalid_cand_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 1578.8 ;
+  pl:minMs 1502.5 ;
+  pl:maxMs 1650.9 ;
+  pl:medianShuffleBytes 1434330 ;
+  pl:exchanges 3 ;
+  pl:scans 2 ;
+  pl:sortMergeJoins 1 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:pushdown_invalid_cand_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_invalid_candidate .
+:pushdown_invalid_base_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_customer, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_invalid_base_collect_assoc .
+:pushdown_invalid_base_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_invalid_baseline .
+:pushdown_invalid_base_output prov:wasGeneratedBy :pushdown_invalid_base_collect .
+:pushdown_invalid_cand_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_customer, :tpch_orders ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :pushdown_invalid_cand_collect_assoc .
+:pushdown_invalid_cand_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :pushdown_invalid_candidate .
+:pushdown_invalid_cand_output prov:wasGeneratedBy :pushdown_invalid_cand_collect .
+:pushdown_invalid_base_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :pushdown_invalid_base_bench .
+:pushdown_invalid_cand_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :pushdown_invalid_cand_bench .
+:pushdown_invalid_decide prov:used :pushdown_invalid_evidence, :pushdown_invalid_base_measurement, :pushdown_invalid_cand_measurement .
+:pushdown_invalid_decision prov:wasDerivedFrom :pushdown_invalid_evidence .
+:pushdown_invalid_baseline pl:sourceCode """def pushdown_invalid_base(t):
+    return t['customer'].join(t['orders'], F.col('c_custkey') == F.col('o_custkey'), 'left').filter(F.col('o_orderkey').isNull()).groupBy('c_mktsegment').agg(F.count('*').alias('customers'))""" ;
+  pl:physicalPlan """*(6) HashAggregate(keys=[c_mktsegment], functions=[count(1)], output=[c_mktsegment, customers])
++- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, 
+   +- *(5) HashAggregate(keys=[c_mktsegment], functions=[partial_count(1)], output=[c_mktsegment, count])
+      +- *(5) Project [c_mktsegment]
+         +- *(5) Filter isnull(o_orderkey)
+            +- *(5) SortMergeJoin [c_custkey], [o_custkey], LeftOuter
+               :- *(2) Sort [c_custkey ASC NULLS FIRST], false, 0
+               :  +- Exchange hashpartitioning(c_custkey, 64), ENSURE_REQUIREMENTS, 
+               :     +- *(1) ColumnarToRow
+               :        +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>
+               +- *(4) Sort [o_custkey ASC NULLS FIRST], false, 0
+                  +- Exchange hashpartitioning(o_custkey, 64), ENSURE_REQUIREMENTS, 
+                     +- *(3) Filter isnotnull(o_custkey)
+                        +- *(3) ColumnarToRow
+                           +- FileScan parquet [o_orderkey,o_custkey] Batched: true, DataFilters: [isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint>
+""" .
+:pushdown_invalid_candidate pl:sourceCode """def pushdown_invalid_cand(t):
+    return t['customer'].join(t['orders'].filter(F.col('o_orderkey').isNull()), F.col('c_custkey') == F.col('o_custkey'), 'left').groupBy('c_mktsegment').agg(F.count('*').alias('customers'))""" ;
+  pl:physicalPlan """*(6) HashAggregate(keys=[c_mktsegment], functions=[count(1)], output=[c_mktsegment, customers])
++- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, 
+   +- *(5) HashAggregate(keys=[c_mktsegment], functions=[partial_count(1)], output=[c_mktsegment, count])
+      +- *(5) Project [c_mktsegment]
+         +- *(5) SortMergeJoin [c_custkey], [o_custkey], LeftOuter
+            :- *(2) Sort [c_custkey ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(c_custkey, 64), ENSURE_REQUIREMENTS, 
+            :     +- *(1) ColumnarToRow
+            :        +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>
+            +- *(4) Sort [o_custkey ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(o_custkey, 64), ENSURE_REQUIREMENTS, 
+                  +- *(3) Project [o_custkey]
+                     +- *(3) Filter (isnull(o_orderkey) AND isnotnull(o_custkey))
+                        +- *(3) ColumnarToRow
+                           +- FileScan parquet [o_orderkey,o_custkey] Batched: true, DataFilters: [isnull(o_orderkey), isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNull(o_orderkey), IsNotNull(o_custkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint>
+""" .
+:decision_rule a prov:SoftwareAgent .

@@ -1,0 +1,206 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:g4_v1_p0 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Sort" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "SortExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n0 ;
+  prov:wasDerivedFrom :g4_v1_p1 .
+:g4_v1_p1 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "ShuffleExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ShuffleExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p2 .
+:g4_v1_p2 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "HashAggregate" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "HashAggregateExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n1 ;
+  prov:wasDerivedFrom :g4_v1_p3 .
+:g4_v1_p3 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "ShuffleExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ShuffleExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p4 .
+:g4_v1_p4 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "HashAggregate" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "HashAggregateExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n1 ;
+  prov:wasDerivedFrom :g4_v1_p5 .
+:g4_v1_p5 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "HashAggregate" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "HashAggregateExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n1 ;
+  prov:wasDerivedFrom :g4_v1_p6 .
+:g4_v1_p6 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "ShuffleExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ShuffleExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p7 .
+:g4_v1_p7 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "HashAggregate" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "HashAggregateExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n1 ;
+  prov:wasDerivedFrom :g4_v1_p8 .
+:g4_v1_p8 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ProjectExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n2 ;
+  prov:wasDerivedFrom :g4_v1_p9 .
+:g4_v1_p9 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "BatchEvalPython" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "BatchEvalPythonExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n2 ;
+  prov:wasDerivedFrom :g4_v1_p10 .
+:g4_v1_p10 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ProjectExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p11 .
+:g4_v1_p11 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "BroadcastHashJoin" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "BroadcastHashJoinExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n3 ;
+  prov:wasDerivedFrom :g4_v1_p12, :g4_v1_p24 .
+:g4_v1_p12 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ProjectExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p13 .
+:g4_v1_p13 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "SortMergeJoin" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "SortMergeJoinExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n4 ;
+  prov:wasDerivedFrom :g4_v1_p14, :g4_v1_p19 .
+:g4_v1_p14 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Sort" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "SortExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p15 .
+:g4_v1_p15 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "ShuffleExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ShuffleExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p16 .
+:g4_v1_p16 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ProjectExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p17 .
+:g4_v1_p17 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Filter" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "FilterExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n5 ;
+  prov:wasDerivedFrom :g4_v1_p18 .
+:g4_v1_p18 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "FileSourceScan" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "FileSourceScanExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n5, :g2_v1_n6 .
+:g4_v1_p19 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Sort" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "SortExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p20 .
+:g4_v1_p20 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "ShuffleExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ShuffleExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p21 .
+:g4_v1_p21 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "ProjectExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n7 ;
+  prov:wasDerivedFrom :g4_v1_p22 .
+:g4_v1_p22 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Filter" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "FilterExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p23 .
+:g4_v1_p23 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "FileSourceScan" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "FileSourceScanExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n8 .
+:g4_v1_p24 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "BroadcastExchange" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "BroadcastExchangeExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p25 .
+:g4_v1_p25 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "Filter" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "FilterExec" ;
+  pl:introducedByPlanner true ;
+  prov:wasDerivedFrom :g4_v1_p26 .
+:g4_v1_p26 a prov:Entity, pl:PhysicalOperator ;
+  rdfs:label "FileSourceScan" ;
+  pl:projection "G4" ;
+  pl:inPipeline :v1 ;
+  pl:kind "FileSourceScanExec" ;
+  pl:introducedByPlanner false ;
+  pl:loweredFrom :g2_v1_n9 .

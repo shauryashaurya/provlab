@@ -1,0 +1,177 @@
+{
+ "id": "t1",
+ "title": "Query the PROV-O running example",
+ "short": "Querying",
+ "track": "PROV foundations",
+ "engine": "sparql",
+ "intro": "The example the PROV-O specification is built around, loaded unchanged from the W3C repository and queried with SPARQL.",
+ "lessons": [
+  {
+   "title": "Ask the record a question",
+   "question": "How do you get an answer out of a provenance graph?",
+   "sources": [
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-simple-without-comments.ttl",
+     "label": "PROV-O section 3.1 example (starting-point terms)"
+    }
+   ],
+   "body": "<p>This is the complete W3C file for the chart you rebuilt in Foundations. To question it you use <b>SPARQL</b>, the standard query language for RDF.</p>\n<p>A SPARQL query is a statement with blanks. Write a triple, put a variable (a name starting with <code>?</code>) where you want the answer, and the engine returns every value that makes the statement true in the data.</p>",
+   "worked": {
+    "text": "Which activity generated the chart? Take the statement you know and replace the unknown part with a variable.",
+    "query": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?activity WHERE {\n  :bar_chart prov:wasGeneratedBy ?activity .\n}"
+   },
+   "predict": {
+    "q": "How many rows will \"?entity prov:wasAttributedTo ?agent\" return for this file?",
+    "options": [
+     "One, for the chart",
+     "Four, one per attributed entity",
+     "Seven, one per agent and entity"
+    ],
+    "answer": 1,
+    "why": "The file attributes four entities: bar_chart, aggregatedByRegions, crimeData and nationalRegionsList. Each match is one row."
+   },
+   "exercises": [
+    {
+     "prompt": "List every entity and the agent it is attributed to.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?entity ?agent WHERE { ?entity prov:wasAttributedTo ?agent }",
+     "starter": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?entity ?agent WHERE {\n  \n}"
+    },
+    {
+     "prompt": "List each activity with its start and end time. Use OPTIONAL so activities without times still appear.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?activity ?start ?end WHERE { ?activity a prov:Activity OPTIONAL { ?activity prov:startedAtTime ?start } OPTIONAL { ?activity prov:endedAtTime ?end } }"
+    }
+   ],
+   "takeaway": "You can turn a question into a triple pattern, and keep incomplete records in the result with OPTIONAL."
+  },
+  {
+   "title": "Trace the chart to its sources",
+   "question": "Do the two routes through the graph give the same answer?",
+   "sources": [
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-simple-without-comments.ttl",
+     "label": "PROV-O section 3.1 example (starting-point terms)"
+    }
+   ],
+   "body": "<p>In Foundations you saw that the file states <code>wasDerivedFrom</code> for the chart but not for the aggregated table. Now measure what that gap costs.</p>\n<p>A <b>property path</b> follows edges for you. <code>prov:wasDerivedFrom+</code> means one or more steps. <code>(prov:wasGeneratedBy/prov:used)+</code> means: go to the generating activity, then to what it used, and repeat.</p>",
+   "worked": {
+    "text": "One round of generation then usage finds the direct inputs of the chart.",
+    "query": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?input WHERE {\n  :bar_chart prov:wasGeneratedBy/prov:used ?input .\n}"
+   },
+   "predict": {
+    "q": "Which route finds more sources for the chart?",
+    "options": [
+     "wasDerivedFrom+",
+     "(wasGeneratedBy/used)+",
+     "They find the same sources"
+    ],
+    "answer": 1,
+    "why": "wasDerivedFrom+ finds 1 entity. Following generation and usage finds 3, because the activities record links nobody restated as derivations."
+   },
+   "exercises": [
+    {
+     "prompt": "Using only prov:wasDerivedFrom (any number of steps), what does :bar_chart come from? Note how little this finds.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT DISTINCT ?source WHERE { :bar_chart prov:wasDerivedFrom+ ?source }"
+    },
+    {
+     "prompt": "Now follow generation and usage instead. Which entities does :bar_chart ultimately depend on?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT DISTINCT ?source WHERE { :bar_chart (prov:wasGeneratedBy/prov:used)+ ?source }"
+    }
+   ],
+   "takeaway": "A lineage answer depends on the path you follow. State which relations your lineage query uses."
+  },
+  {
+   "title": "A typo the reasoner cannot see",
+   "question": "Who is accountable, and can the ontology catch a misspelt name?",
+   "sources": [
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-simple-without-comments.ttl",
+     "label": "PROV-O section 3.1 example (starting-point terms)"
+    }
+   ],
+   "body": "<p>Derek acted on behalf of a newspaper. The file declares <code>:national_newspaper_inc</code>, but the delegation points to <code>:natonal_newspaper_inc</code>. To RDF these are two unrelated resources, so the delegation leads to a node with no name.</p>\n<p><code>prov:actedOnBehalfOf</code> has range <code>prov:Agent</code>, so the reasoner concludes that the misspelt node is an Agent. Inference made the mistake look more legitimate, and no clash appears. Switch on <b>Apply PROV-O axioms</b> to see it.</p>",
+   "predict": {
+    "q": "With inference on, what happens to the misspelt node?",
+    "options": [
+     "A clash is reported",
+     "It is inferred to be an Agent, with no warning",
+     "It is merged with the correct name"
+    ],
+    "answer": 1,
+    "why": "Range axioms add types. Nothing in OWL treats two similar names as a problem, so a data-quality check has to find this."
+   },
+   "exercises": [
+    {
+     "prompt": "Who did :derek act on behalf of, and what is that agent's foaf:name (if any)?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?org ?name WHERE { :derek prov:actedOnBehalfOf ?org OPTIONAL { ?org foaf:name ?name } }"
+    },
+    {
+     "prompt": "With inference on: which nodes are prov:Agent only because of inference? (Asserted data lives in the file graphs, inferred triples in GRAPH <urn:inferred>.)",
+     "needsInference": true,
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?agent WHERE { GRAPH <urn:inferred> { ?agent a prov:Agent } FILTER NOT EXISTS { GRAPH ?g { ?agent a prov:Agent } FILTER(?g != <urn:inferred>) } }"
+    }
+   ],
+   "takeaway": "You can separate stated facts from inferred ones, and use that difference to find nodes nobody actually described."
+  },
+  {
+   "title": "Read the qualified records",
+   "question": "When exactly was the data used, in what role, under which plan?",
+   "sources": [
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-simple-without-comments.ttl",
+     "label": "PROV-O section 3.1 example (starting-point terms)"
+    },
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-qualified-usage.ttl",
+     "label": "PROV-O section 3.3: qualified usage"
+    },
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-qualified-generation.ttl",
+     "label": "PROV-O section 3.3: qualified generation"
+    },
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-qualified-derivation.ttl",
+     "label": "PROV-O section 3.3: qualified derivation"
+    },
+    {
+     "path": "ontology/khalid-jun-dropbox/eg16-journalism-qualified-association.ttl",
+     "label": "PROV-O section 3.3: qualified association",
+     "patch": {
+      "find": "prov:agent   :derek",
+      "replace": "prov:agent   :derek;",
+      "why": "The file is missing the \";\" after prov:agent :derek, so it is not valid Turtle. Load it with that one character added."
+     }
+    }
+   ],
+   "body": "<p>Each qualified file restates one core statement and adds a node describing it. All the files share one namespace, so they merge into a single graph.</p>\n<p>To query a qualified relationship, take two steps: from the subject to the node, then from the node to its details. One of these W3C files does not parse. Read the error below, then load it with the visible one-character fix. The derivation file also refers to <code>:use_of_aggregatedData</code> and <code>:generation_of_bar_chart</code>, which no file describes.</p>",
+   "worked": {
+    "text": "The node has no name, so a variable stands in for it while the query walks through.",
+    "query": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?entity ?time WHERE {\n  :illustrationActivity prov:qualifiedUsage ?usage .\n  ?usage prov:entity ?entity ;\n         prov:atTime ?time .\n}"
+   },
+   "predict": {
+    "q": "Will an RDF parser skip the broken statement and load the rest of that file?",
+    "options": [
+     "Yes, it skips the bad line",
+     "No, the parse fails and the file adds nothing",
+     "It guesses the missing punctuation"
+    ],
+    "answer": 1,
+    "why": "The lesson shows a parse error and loads nothing from that file until the fix is applied."
+   },
+   "exercises": [
+    {
+     "prompt": "When was :aggregatedByRegions used, and by which activity?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?activity ?time WHERE { ?activity prov:qualifiedUsage ?u . ?u prov:entity :aggregatedByRegions ; prov:atTime ?time }"
+    },
+    {
+     "prompt": "Which role did each agent play in an association, and which plan did it follow? (Requires the fixed association file.)",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT ?activity ?agent ?role ?plan WHERE { ?activity prov:qualifiedAssociation ?a . ?a prov:agent ?agent OPTIONAL { ?a prov:hadRole ?role } OPTIONAL { ?a prov:hadPlan ?plan } }"
+    },
+    {
+     "prompt": "Find the IRIs used as prov:hadUsage or prov:hadGeneration that have no triples of their own.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://example.org#>\nSELECT DISTINCT ?ref WHERE { ?d prov:hadUsage|prov:hadGeneration ?ref FILTER NOT EXISTS { ?ref ?p ?o } }"
+    }
+   ],
+   "takeaway": "You can query through qualification nodes and detect references that point at nothing."
+  }
+ ]
+}

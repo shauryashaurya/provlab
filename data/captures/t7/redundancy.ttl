@@ -1,0 +1,31 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:spark a prov:SoftwareAgent ;
+  pl:version """4.3.0""" .
+:tpch_lineitem a prov:Entity, pl:InputTable ;
+  pl:rows 6001215 .
+:query_a a prov:Plan, pl:Query ;
+  pl:rowCount 599890 .
+:query_reordered_projection a prov:Plan, pl:Query ;
+  pl:rowCount 599890 .
+:check_reordered_projection a prov:Activity, pl:PlanComparison ;
+  prov:used :query_a, :query_reordered_projection, :tpch_lineitem ;
+  prov:wasAssociatedWith :spark .
+:result_reordered_projection a prov:Entity, pl:ComparisonResult ;
+  prov:wasGeneratedBy :check_reordered_projection ;
+  pl:sameSemantics false ;
+  pl:semanticHashEqual false ;
+  pl:optimizedSameResult true .
+:query_different_threshold a prov:Plan, pl:Query ;
+  pl:rowCount 719528 .
+:check_different_threshold a prov:Activity, pl:PlanComparison ;
+  prov:used :query_a, :query_different_threshold, :tpch_lineitem ;
+  prov:wasAssociatedWith :spark .
+:result_different_threshold a prov:Entity, pl:ComparisonResult ;
+  prov:wasGeneratedBy :check_different_threshold ;
+  pl:sameSemantics false ;
+  pl:semanticHashEqual false ;
+  pl:optimizedSameResult false .

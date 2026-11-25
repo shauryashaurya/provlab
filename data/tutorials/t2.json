@@ -1,0 +1,225 @@
+{
+ "id": "t2",
+ "title": "Audit real provenance: versions, quotes and errors",
+ "short": "Auditing",
+ "track": "PROV foundations",
+ "engine": "sparql",
+ "intro": "The extended example from PROV-O section 3.2: blog posts with versions, quotations across posts, invalidation, and files published as bundles. Several official files contain modelling errors, and finding them with the ontology is the point.",
+ "lessons": [
+  {
+   "title": "Versions of one blog post",
+   "question": "Which text was live, and when?",
+   "sources": [
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt1.ttl",
+     "label": "Derek's bundle (pt1)",
+     "graph": "base"
+    }
+   ],
+   "body": "<p>Derek publishes a post about his chart, then fixes a typo. The post has a stable permalink, <code>:more-crime-happens-in-cities</code>. Each version is its own entity, linked to the permalink with <code>prov:specializationOf</code>. Version 2 is <code>prov:wasRevisionOf</code> version 1.</p>\n<p>Because the versions are separate entities, each keeps its own text in <code>prov:value</code> and its own timestamps. Nothing about version 1 was overwritten.</p>",
+   "predict": {
+    "q": "How many versions specialise the permalink in this file?",
+    "options": [
+     "One",
+     "Two",
+     "Three"
+    ],
+    "answer": 1,
+    "why": "post9821v1 and post9821v2. The permalink is a third entity that both versions point to."
+   },
+   "exercises": [
+    {
+     "prompt": "List the versions that specialise the permalink post, with their generation time.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?version ?generated WHERE { ?version prov:specializationOf :more-crime-happens-in-cities OPTIONAL { ?version prov:generatedAtTime ?generated } }"
+    },
+    {
+     "prompt": "What is the text of the version that revised :post9821v1?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?version ?text WHERE { ?version prov:wasRevisionOf :post9821v1 ; prov:value ?text }"
+    }
+   ],
+   "takeaway": "You can reconstruct what a resource said at a point in time, because versions are entities."
+  },
+  {
+   "title": "Quotations across files",
+   "question": "Does a derivation query find a quote?",
+   "sources": [
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt1.ttl",
+     "label": "Derek's bundle (pt1)",
+     "graph": "base"
+    },
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt2.ttl",
+     "label": "John's bundle (pt2)",
+     "graph": "base"
+    }
+   ],
+   "body": "<p>John's post quotes Derek's. <code>prov:wasQuotedFrom</code> is a sub-property of <code>prov:wasDerivedFrom</code>, but a triple store matches predicates literally.</p>\n<p>So you have two ways to get the complete answer: name both properties in the query, or apply the ontology first and query the general one. Both exercises below return the same 5 sources.</p>",
+   "predict": {
+    "q": "Without inference, does following only wasDerivedFrom+ reach a quoted source?",
+    "options": [
+     "Yes, a quote is a derivation",
+     "No, unless the sub-property axiom has been applied",
+     "Only within one file"
+    ],
+    "answer": 1,
+    "why": "The axiom exists in prov.ttl, but the stored triple still has the predicate wasQuotedFrom until a reasoner adds the general form."
+   },
+   "exercises": [
+    {
+     "prompt": "Without inference: everything :post19201 derives from, following wasDerivedFrom and wasQuotedFrom.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT DISTINCT ?source WHERE { :post19201 (prov:wasDerivedFrom|prov:wasQuotedFrom)+ ?source }"
+    },
+    {
+     "prompt": "With inference on: the same result using only prov:wasDerivedFrom+.",
+     "needsInference": true,
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT DISTINCT ?source WHERE { :post19201 prov:wasDerivedFrom+ ?source }"
+    }
+   ],
+   "takeaway": "You can get complete lineage either by naming sub-properties or by materialising inference, and you know which one your query relies on."
+  },
+  {
+   "title": "An official example that contradicts the ontology",
+   "question": "Can a W3C file be wrong, and how would you prove it?",
+   "sources": [
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt1.ttl",
+     "label": "Derek's bundle (pt1)",
+     "graph": "base"
+    },
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt1_a.ttl",
+     "label": "Monica's bundle (pt1_a)",
+     "graph": "base",
+     "patch": {
+      "find": "derek-bundle.ttl> .",
+      "replace": "derek-bundle.ttl> ;",
+      "why": "A \".\" ends the statement too early, so the next line has no subject. Load it with \";\" instead."
+     }
+    },
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt2.ttl",
+     "label": "John's bundle (pt2)",
+     "graph": "base"
+    }
+   ],
+   "body": "<p>John's bundle states <code>:publicationActivity1124 prov:wasAttributedTo :postEditor, :john</code>. Attribution has domain <code>prov:Entity</code>, so inference makes the activity an Entity too, and the ontology declares Activity and Entity disjoint. The property that fits an activity and its agent is <code>prov:wasAssociatedWith</code>.</p>\n<p>Switch on inference and read the clash in the graph panel: it cites each axiom involved. Monica's bundle also has a syntax error. Read it, then load the file with the fix.</p>",
+   "predict": {
+    "q": "Which step exposes this error?",
+    "options": [
+     "Parsing the Turtle",
+     "Applying domain axioms and checking disjointness",
+     "Running any SELECT query"
+    ],
+    "answer": 1,
+    "why": "The file parses and ordinary queries do not flag it. Applying the domain axiom and checking disjointness exposes it, and a targeted query can then find the cause."
+   },
+   "exercises": [
+    {
+     "prompt": "With inference on: find every node that is both a prov:Activity and a prov:Entity.",
+     "needsInference": true,
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?x WHERE { ?x a prov:Activity , prov:Entity }"
+    },
+    {
+     "prompt": "Find activities that have a prov:wasAttributedTo statement (the cause of the clash), without inference.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?activity ?agent WHERE { ?activity a prov:Activity ; prov:wasAttributedTo ?agent }"
+    }
+   ],
+   "takeaway": "You can use the ontology as a checker: infer, look for clashes, then find the statement that caused each one."
+  },
+  {
+   "title": "Same name, different identifier",
+   "question": "Why did the invalidation never reach John's post?",
+   "sources": [
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt1.ttl",
+     "label": "Derek's bundle (pt1)",
+     "graph": "base"
+    },
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt2.ttl",
+     "label": "John's bundle (pt2)",
+     "graph": "base"
+    },
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt4.ttl",
+     "label": "Disk failure (pt4)"
+    }
+   ],
+   "body": "<p>The disk-failure file says <code>:post19201</code> was invalidated. But that file declares the prefix <code>:</code> as <code>http://example.org#</code>, while John's bundle uses <code>http://www.example.org#</code>.</p>\n<p>The short names look identical, but the full IRIs differ, so these are two different resources. Merging provenance from several sources depends entirely on identifiers matching exactly.</p>",
+   "predict": {
+    "q": "How many distinct IRIs end in #post19201 across these files?",
+    "options": [
+     "One",
+     "Two",
+     "Three"
+    ],
+    "answer": 1,
+    "why": "One in each namespace. The display shortens both to post19201, which is why this mistake is easy to miss."
+   },
+   "exercises": [
+    {
+     "prompt": "Find every IRI whose local name is post19201.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT DISTINCT ?x WHERE { { ?x ?p ?o } UNION { ?s ?p ?x } FILTER(isIRI(?x) && STRENDS(STR(?x), \"#post19201\")) }"
+    },
+    {
+     "prompt": "Which posts in the www.example.org namespace have an invalidation time? Check whether John's :post19201 is among them.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?post ?t WHERE { ?post a sioc:Post ; prov:invalidatedAtTime ?t FILTER(STRSTARTS(STR(?post), \"http://www.example.org#\")) }"
+    }
+   ],
+   "takeaway": "Before merging provenance, compare full IRIs and namespaces, not the short names."
+  },
+  {
+   "title": "Bundles: provenance of provenance",
+   "question": "Who wrote this provenance record, and can you trust it?",
+   "sources": [
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt1.ttl",
+     "label": "Derek's bundle (pt1)",
+     "graph": "base"
+    },
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt1_a.ttl",
+     "label": "Monica's bundle (pt1_a)",
+     "graph": "base",
+     "patch": {
+      "find": "derek-bundle.ttl> .",
+      "replace": "derek-bundle.ttl> ;",
+      "why": "A \".\" ends the statement too early, so the next line has no subject. Load it with \";\" instead."
+     }
+    },
+    {
+     "path": "examples/eg-25-extended-crime-file-example/rdf/extended-crime-file-pt2.ttl",
+     "label": "John's bundle (pt2)",
+     "graph": "base"
+    }
+   ],
+   "body": "<p>A provenance record is itself a thing with a history. PROV calls a set of provenance statements a <code>prov:Bundle</code>, and a bundle is an Entity, so it can be attributed and derived like anything else.</p>\n<p>Each file here describes itself with <code>&lt;&gt; a prov:Bundle</code>, where the empty IRI resolves to the file's <code>@base</code>. The lab loads each file into a named graph with that IRI, so a query can ask both what a bundle says and who made it. <code>GRAPH ?g { ... }</code> matches inside named graphs and binds <code>?g</code>.</p>",
+   "predict": {
+    "q": "Is a prov:Bundle an Entity?",
+    "options": [
+     "Yes, it is a subclass of Entity",
+     "No, it is metadata outside the model",
+     "Only when it has a name"
+    ],
+    "answer": 0,
+    "why": "prov.ttl declares prov:Bundle rdfs:subClassOf prov:Entity, so all the entity relations apply to a record of provenance."
+   },
+   "exercises": [
+    {
+     "prompt": "For each bundle: who is it attributed to and when was it generated?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?bundle ?agent ?time WHERE { ?bundle a prov:Bundle ; prov:wasAttributedTo ?agent OPTIONAL { ?bundle prov:generatedAtTime ?time } }"
+    },
+    {
+     "prompt": "Which bundle (named graph) makes each statement about :aggregatedByRegions?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?g ?p ?o WHERE { GRAPH ?g { :aggregatedByRegions ?p ?o } FILTER(?g != <urn:inferred>) }"
+    },
+    {
+     "prompt": "Which bundles does John's bundle derive from?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX sioc: <http://rdfs.org/sioc/ns#>\nPREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\nPREFIX :     <http://www.example.org#>\nSELECT ?source WHERE { <http://www.example.com/john-bundle.ttl> prov:wasDerivedFrom ?source }"
+    }
+   ],
+   "takeaway": "You can ask who said a statement as well as what it says, which is the basis for trusting provenance from other people."
+  }
+ ]
+}

@@ -1,0 +1,578 @@
+{
+ "env": {
+  "python": "3.11.14",
+  "z3": "5.4.1"
+ },
+ "final": "s7_reuse_qty",
+ "results": [
+  {
+   "id": "s1_dead",
+   "parent": "base",
+   "rule": "remove_dead_code",
+   "status": "proved",
+   "preconditions": {
+    "value_not_in_output_lineage": true,
+    "removed_operation_cannot_raise": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "loop0_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  },
+  {
+   "id": "s2_reuse",
+   "parent": "s1_dead",
+   "rule": "reuse_common_value",
+   "status": "proved",
+   "preconditions": {
+    "same_operation_on_same_value_versions": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "loop0_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  },
+  {
+   "id": "s3_simplify",
+   "parent": "s2_reuse",
+   "rule": "simplify_predicate",
+   "status": "proved",
+   "preconditions": {
+    "dropped_condition_is_implied": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "loop0_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  },
+  {
+   "id": "s4_hoist",
+   "parent": "s3_simplify",
+   "rule": "hoist_invariant",
+   "status": "proved",
+   "preconditions": {
+    "inputs_not_written_in_loop": true,
+    "hoisted_operation_cannot_raise": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "loop0_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  },
+  {
+   "id": "s5_reorder",
+   "parent": "s4_hoist",
+   "rule": "reorder_conditions",
+   "status": "proved",
+   "preconditions": {
+    "division_still_guarded_by_nonzero_test": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "loop0_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop2_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  },
+  {
+   "id": "s6_fuse",
+   "parent": "s5_reorder",
+   "rule": "fuse_loops",
+   "status": "proved",
+   "preconditions": {
+    "first_loop_writes_nothing_second_reads": true,
+    "second_loop_writes_nothing_first_reads": true,
+    "loops_do_not_write_same_variable": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "loop0_iterations_commute",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  },
+  {
+   "id": "s7_reuse_qty",
+   "parent": "s6_fuse",
+   "rule": "reuse_common_value",
+   "status": "proved",
+   "preconditions": {
+    "same_operation_on_same_value_versions": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "loop0_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop0_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_base_case",
+     "result": "valid"
+    },
+    {
+     "name": "loop1_inductive_step",
+     "result": "valid"
+    },
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  },
+  {
+   "id": "x_dead_guard",
+   "parent": "s1_dead",
+   "rule": "remove_dead_code",
+   "status": "refuted",
+   "preconditions": {
+    "value_not_in_output_lineage": true,
+    "removed_operation_cannot_raise": false
+   },
+   "counterexample": {
+    "rows": [
+     {
+      "qty": 0,
+      "price": 0,
+      "discount": 0,
+      "pack": 0
+     }
+    ],
+    "args": {
+     "tax_bp": 0,
+     "batch": 1,
+     "limit": 0
+    }
+   },
+   "obligations": []
+  },
+  {
+   "id": "x_text_reuse",
+   "parent": "base",
+   "rule": "reuse_common_value",
+   "status": "refuted",
+   "preconditions": {
+    "same_operation_on_same_value_versions": false
+   },
+   "counterexample": {
+    "rows": [
+     {
+      "qty": -1,
+      "price": 0,
+      "discount": -1,
+      "pack": -1
+     }
+    ],
+    "args": {
+     "tax_bp": 0,
+     "batch": -1,
+     "limit": 0
+    }
+   },
+   "obligations": []
+  },
+  {
+   "id": "x_divide_first",
+   "parent": "s2_reuse",
+   "rule": "factor_division",
+   "status": "refuted",
+   "preconditions": {
+    "division_is_exact": false
+   },
+   "counterexample": {
+    "rows": [
+     {
+      "qty": 12,
+      "price": -99,
+      "discount": 0,
+      "pack": -1
+     }
+    ],
+    "args": {
+     "tax_bp": 0,
+     "batch": 2,
+     "limit": -1000
+    }
+   },
+   "obligations": []
+  },
+  {
+   "id": "x_hoist_fee",
+   "parent": "s4_hoist",
+   "rule": "hoist_invariant",
+   "status": "refuted",
+   "preconditions": {
+    "inputs_not_written_in_loop": true,
+    "hoisted_operation_cannot_raise": false
+   },
+   "counterexample": {
+    "rows": [],
+    "args": {
+     "tax_bp": 0,
+     "batch": 0,
+     "limit": 0
+    }
+   },
+   "obligations": []
+  },
+  {
+   "id": "x_reorder_guard",
+   "parent": "s5_reorder",
+   "rule": "reorder_conditions",
+   "status": "refuted",
+   "preconditions": {
+    "division_still_guarded_by_nonzero_test": false
+   },
+   "counterexample": {
+    "rows": [
+     {
+      "qty": 0,
+      "price": 0,
+      "discount": 0,
+      "pack": -1
+     }
+    ],
+    "args": {
+     "tax_bp": 0,
+     "batch": 1,
+     "limit": 0
+    }
+   },
+   "obligations": []
+  },
+  {
+   "id": "x_fuse_top",
+   "parent": "s7_reuse_qty",
+   "rule": "fuse_loops",
+   "status": "refuted",
+   "preconditions": {
+    "first_loop_writes_nothing_second_reads": false,
+    "second_loop_writes_nothing_first_reads": true,
+    "loops_do_not_write_same_variable": true
+   },
+   "counterexample": {
+    "rows": [
+     {
+      "qty": 2,
+      "price": -99,
+      "discount": 0,
+      "pack": -1
+     },
+     {
+      "qty": 1000,
+      "price": 2,
+      "discount": 1000,
+      "pack": -1
+     }
+    ],
+    "args": {
+     "tax_bp": 20,
+     "batch": 1000,
+     "limit": 0
+    }
+   },
+   "obligations": []
+  },
+  {
+   "id": "x_float_assoc",
+   "parent": "float_base",
+   "rule": "reassociate_addition",
+   "status": "refuted",
+   "preconditions": {
+    "addition_is_associative_for_type": false
+   },
+   "counterexample": {
+    "rows": [],
+    "args": {
+     "a": 8.872593063750681e-308,
+     "b": -1.650556431997033e-308,
+     "c": 1.6870543299933943e-308
+    }
+   },
+   "obligations": []
+  },
+  {
+   "id": "s_int_assoc",
+   "parent": "int_base",
+   "rule": "reassociate_addition",
+   "status": "proved",
+   "preconditions": {
+    "addition_is_associative_for_type": true
+   },
+   "counterexample": null,
+   "obligations": [
+    {
+     "name": "final_results_equal",
+     "result": "valid"
+    }
+   ]
+  }
+ ],
+ "costs": {
+  "base": {
+   "perRow": 36,
+   "fixed": 0,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "float_base": {
+   "perRow": 0,
+   "fixed": 2,
+   "passes": 0,
+   "divisionsPerRow": 0
+  },
+  "int_base": {
+   "perRow": 0,
+   "fixed": 2,
+   "passes": 0,
+   "divisionsPerRow": 0
+  },
+  "s1_dead": {
+   "perRow": 34,
+   "fixed": 0,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "s2_reuse": {
+   "perRow": 33,
+   "fixed": 0,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "s3_simplify": {
+   "perRow": 31,
+   "fixed": 0,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "s4_hoist": {
+   "perRow": 30,
+   "fixed": 1,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "s5_reorder": {
+   "perRow": 30,
+   "fixed": 1,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "s6_fuse": {
+   "perRow": 30,
+   "fixed": 1,
+   "passes": 2,
+   "divisionsPerRow": 4
+  },
+  "s7_reuse_qty": {
+   "perRow": 28,
+   "fixed": 1,
+   "passes": 2,
+   "divisionsPerRow": 4
+  },
+  "x_dead_guard": {
+   "perRow": 32,
+   "fixed": 0,
+   "passes": 3,
+   "divisionsPerRow": 3
+  },
+  "x_text_reuse": {
+   "perRow": 35,
+   "fixed": 0,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "x_divide_first": {
+   "perRow": 33,
+   "fixed": 0,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "x_hoist_fee": {
+   "perRow": 29,
+   "fixed": 2,
+   "passes": 3,
+   "divisionsPerRow": 3
+  },
+  "x_reorder_guard": {
+   "perRow": 30,
+   "fixed": 1,
+   "passes": 3,
+   "divisionsPerRow": 4
+  },
+  "x_fuse_top": {
+   "perRow": 28,
+   "fixed": 1,
+   "passes": 1,
+   "divisionsPerRow": 4
+  },
+  "x_float_assoc": {
+   "perRow": 0,
+   "fixed": 2,
+   "passes": 0,
+   "divisionsPerRow": 0
+  },
+  "s_int_assoc": {
+   "perRow": 0,
+   "fixed": 2,
+   "passes": 0,
+   "divisionsPerRow": 0
+  }
+ }
+}

@@ -1,0 +1,391 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:model_base a prov:Bundle, pl:StaticModel ; prov:wasDerivedFrom :v_base ; prov:wasGeneratedBy :extract_base .
+:extract_base a prov:Activity, pl:StaticExtraction ; prov:used :v_base ; prov:wasAssociatedWith :extractor .
+:base_loop0 a pl:Loop ; pl:inProgram :v_base ; pl:line 6 .
+:base_loop1 a pl:Loop ; pl:inProgram :v_base ; pl:line 21 .
+:base_loop2 a pl:Loop ; pl:inProgram :v_base ; pl:line 24 .
+:base_rows_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "rows" ; pl:inProgram :v_base ; pl:varName "rows" ; pl:version 0 ; pl:line 1 .
+:base_tax_bp_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "tax_bp" ; pl:inProgram :v_base ; pl:varName "tax_bp" ; pl:version 0 ; pl:line 1 .
+:base_batch_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "batch" ; pl:inProgram :v_base ; pl:varName "batch" ; pl:version 0 ; pl:line 1 .
+:base_limit_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "limit" ; pl:inProgram :v_base ; pl:varName "limit" ; pl:version 0 ; pl:line 1 .
+:base_gross_0 a prov:Entity, pl:Value ; rdfs:label "gross v0" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 0 ; pl:line 2 ;
+  prov:wasGeneratedBy :base_op0 .
+:base_premium_0 a prov:Entity, pl:Value ; rdfs:label "premium v0" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 0 ; pl:line 3 ;
+  prov:wasGeneratedBy :base_op1 .
+:base_units_0 a prov:Entity, pl:Value ; rdfs:label "units v0" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 0 ; pl:line 4 ;
+  prov:wasGeneratedBy :base_op2 .
+:base_top_0 a prov:Entity, pl:Value ; rdfs:label "top v0" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 0 ; pl:line 5 ;
+  prov:wasGeneratedBy :base_op3 .
+:base_r_0 a prov:Entity, pl:Value ; rdfs:label "r v0" ; pl:inProgram :v_base ; pl:varName "r" ; pl:version 0 ; pl:line 6 ;
+  prov:wasGeneratedBy :base_op4 ;
+  prov:wasDerivedFrom :base_rows_0 .
+:base_gross_1 a prov:Entity, pl:Value ; rdfs:label "gross v1" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 1 ; pl:line 6 ;
+  prov:wasGeneratedBy :base_op5 ;
+  prov:wasDerivedFrom :base_gross_0 ;
+  pl:loopBackFrom :base_gross_3 .
+:base_premium_1 a prov:Entity, pl:Value ; rdfs:label "premium v1" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 1 ; pl:line 6 ;
+  prov:wasGeneratedBy :base_op6 ;
+  prov:wasDerivedFrom :base_premium_0 ;
+  pl:loopBackFrom :base_premium_3 .
+:base_rate_0 a prov:Entity, pl:Value ; rdfs:label "rate v0" ; pl:inProgram :v_base ; pl:varName "rate" ; pl:version 0 ; pl:line 7 ;
+  prov:wasGeneratedBy :base_op7 ;
+  prov:wasDerivedFrom :base_tax_bp_0 .
+:base_fee_0 a prov:Entity, pl:Value ; rdfs:label "fee v0" ; pl:inProgram :v_base ; pl:varName "fee" ; pl:version 0 ; pl:line 8 ;
+  prov:wasGeneratedBy :base_op8 ;
+  prov:wasDerivedFrom :base_batch_0 .
+:base_qty_0 a prov:Entity, pl:Value ; rdfs:label "qty v0" ; pl:inProgram :v_base ; pl:varName "qty" ; pl:version 0 ; pl:line 9 ;
+  prov:wasGeneratedBy :base_op9 ;
+  prov:wasDerivedFrom :base_r_0 .
+:base_price_0 a prov:Entity, pl:Value ; rdfs:label "price v0" ; pl:inProgram :v_base ; pl:varName "price" ; pl:version 0 ; pl:line 10 ;
+  prov:wasGeneratedBy :base_op10 ;
+  prov:wasDerivedFrom :base_r_0 .
+:base_list_amount_0 a prov:Entity, pl:Value ; rdfs:label "list_amount v0" ; pl:inProgram :v_base ; pl:varName "list_amount" ; pl:version 0 ; pl:line 11 ;
+  prov:wasGeneratedBy :base_op11 ;
+  prov:wasDerivedFrom :base_qty_0 ;
+  prov:wasDerivedFrom :base_price_0 .
+:base_unused_0 a prov:Entity, pl:Value ; rdfs:label "unused v0" ; pl:inProgram :v_base ; pl:varName "unused" ; pl:version 0 ; pl:line 12 ;
+  prov:wasGeneratedBy :base_op12 ;
+  prov:wasDerivedFrom :base_list_amount_0 .
+:base_t_0 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L13" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 0 ; pl:line 13 ;
+  prov:wasGeneratedBy :base_op13 ;
+  prov:wasDerivedFrom :base_r_0 .
+:base_check_0 a prov:Entity, pl:Value ; rdfs:label "check v0" ; pl:inProgram :v_base ; pl:varName "check" ; pl:version 0 ; pl:line 13 ;
+  prov:wasGeneratedBy :base_op14 ;
+  prov:wasDerivedFrom :base_price_0 ;
+  prov:wasDerivedFrom :base_t_0 .
+:base_t_1 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L14" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 1 ; pl:line 14 ;
+  prov:wasGeneratedBy :base_op15 ;
+  prov:wasDerivedFrom :base_r_0 .
+:base_price_1 a prov:Entity, pl:Value ; rdfs:label "price v1" ; pl:inProgram :v_base ; pl:varName "price" ; pl:version 1 ; pl:line 14 ;
+  prov:wasGeneratedBy :base_op16 ;
+  prov:wasDerivedFrom :base_price_0 ;
+  prov:wasDerivedFrom :base_t_1 .
+:base_net_amount_0 a prov:Entity, pl:Value ; rdfs:label "net_amount v0" ; pl:inProgram :v_base ; pl:varName "net_amount" ; pl:version 0 ; pl:line 15 ;
+  prov:wasGeneratedBy :base_op17 ;
+  prov:wasDerivedFrom :base_qty_0 ;
+  prov:wasDerivedFrom :base_price_1 .
+:base_t_2 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L16" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 2 ; pl:line 16 ;
+  prov:wasGeneratedBy :base_op18 ;
+  prov:wasDerivedFrom :base_qty_0 ;
+  prov:wasDerivedFrom :base_price_1 .
+:base_t_3 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L16" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 3 ; pl:line 16 ;
+  prov:wasGeneratedBy :base_op19 ;
+  prov:wasDerivedFrom :base_t_2 ;
+  prov:wasDerivedFrom :base_rate_0 .
+:base_taxed_0 a prov:Entity, pl:Value ; rdfs:label "taxed v0" ; pl:inProgram :v_base ; pl:varName "taxed" ; pl:version 0 ; pl:line 16 ;
+  prov:wasGeneratedBy :base_op20 ;
+  prov:wasDerivedFrom :base_t_3 .
+:base_t_4 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 4 ; pl:line 17 ;
+  prov:wasGeneratedBy :base_op21 ;
+  prov:wasDerivedFrom :base_qty_0 .
+:base_t_5 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 5 ; pl:line 17 ;
+  prov:wasGeneratedBy :base_op22 ;
+  prov:wasDerivedFrom :base_qty_0 ;
+  prov:wasInfluencedBy :base_t_4 .
+:base_t_6 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 6 ; pl:line 17 ;
+  prov:wasGeneratedBy :base_op23 ;
+  prov:wasDerivedFrom :base_t_4 ;
+  prov:wasDerivedFrom :base_t_5 .
+:base_t_7 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L18" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 7 ; pl:line 18 ;
+  prov:wasGeneratedBy :base_op24 ;
+  prov:wasDerivedFrom :base_gross_1 ;
+  prov:wasDerivedFrom :base_taxed_0 ;
+  prov:wasInfluencedBy :base_t_6 .
+:base_gross_2 a prov:Entity, pl:Value ; rdfs:label "gross v2" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 2 ; pl:line 18 ;
+  prov:wasGeneratedBy :base_op25 ;
+  prov:wasDerivedFrom :base_t_7 ;
+  prov:wasDerivedFrom :base_fee_0 ;
+  prov:wasInfluencedBy :base_t_6 .
+:base_gross_3 a prov:Entity, pl:Value ; rdfs:label "gross v3" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 3 ; pl:line 17 ;
+  prov:wasGeneratedBy :base_op26 ;
+  prov:wasDerivedFrom :base_gross_1 ;
+  prov:wasDerivedFrom :base_gross_2 ;
+  prov:wasInfluencedBy :base_t_6 .
+:base_t_8 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L19" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 8 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op27 ;
+  prov:wasDerivedFrom :base_qty_0 .
+:base_t_9 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L19" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 9 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op28 ;
+  prov:wasDerivedFrom :base_net_amount_0 ;
+  prov:wasDerivedFrom :base_qty_0 ;
+  prov:wasInfluencedBy :base_t_8 .
+:base_t_10 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L19" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 10 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op29 ;
+  prov:wasDerivedFrom :base_t_9 ;
+  prov:wasDerivedFrom :base_limit_0 ;
+  prov:wasInfluencedBy :base_t_8 .
+:base_t_11 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L19" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 11 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op30 ;
+  prov:wasDerivedFrom :base_r_0 ;
+  prov:wasInfluencedBy :base_t_8 ;
+  prov:wasInfluencedBy :base_t_10 .
+:base_t_12 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L19" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 12 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op31 ;
+  prov:wasDerivedFrom :base_t_11 ;
+  prov:wasInfluencedBy :base_t_8 ;
+  prov:wasInfluencedBy :base_t_10 .
+:base_t_13 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L19" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 13 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op32 ;
+  prov:wasDerivedFrom :base_t_8 ;
+  prov:wasDerivedFrom :base_t_10 ;
+  prov:wasDerivedFrom :base_t_12 .
+:base_premium_2 a prov:Entity, pl:Value ; rdfs:label "premium v2" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 2 ; pl:line 20 ;
+  prov:wasGeneratedBy :base_op33 ;
+  prov:wasDerivedFrom :base_premium_1 ;
+  prov:wasInfluencedBy :base_t_13 .
+:base_premium_3 a prov:Entity, pl:Value ; rdfs:label "premium v3" ; pl:inProgram :v_base ; pl:varName "premium" ; pl:version 3 ; pl:line 19 ;
+  prov:wasGeneratedBy :base_op34 ;
+  prov:wasDerivedFrom :base_premium_1 ;
+  prov:wasDerivedFrom :base_premium_2 ;
+  prov:wasInfluencedBy :base_t_13 .
+:base_r_1 a prov:Entity, pl:Value ; rdfs:label "r v1" ; pl:inProgram :v_base ; pl:varName "r" ; pl:version 1 ; pl:line 21 ;
+  prov:wasGeneratedBy :base_op35 ;
+  prov:wasDerivedFrom :base_rows_0 .
+:base_units_1 a prov:Entity, pl:Value ; rdfs:label "units v1" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 1 ; pl:line 21 ;
+  prov:wasGeneratedBy :base_op36 ;
+  prov:wasDerivedFrom :base_units_0 ;
+  pl:loopBackFrom :base_units_3 .
+:base_t_14 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L22" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 14 ; pl:line 22 ;
+  prov:wasGeneratedBy :base_op37 ;
+  prov:wasDerivedFrom :base_r_1 .
+:base_t_15 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L22" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 15 ; pl:line 22 ;
+  prov:wasGeneratedBy :base_op38 ;
+  prov:wasDerivedFrom :base_t_14 .
+:base_t_16 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L23" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 16 ; pl:line 23 ;
+  prov:wasGeneratedBy :base_op39 ;
+  prov:wasDerivedFrom :base_r_1 ;
+  prov:wasInfluencedBy :base_t_15 .
+:base_units_2 a prov:Entity, pl:Value ; rdfs:label "units v2" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 2 ; pl:line 23 ;
+  prov:wasGeneratedBy :base_op40 ;
+  prov:wasDerivedFrom :base_units_1 ;
+  prov:wasDerivedFrom :base_t_16 ;
+  prov:wasInfluencedBy :base_t_15 .
+:base_units_3 a prov:Entity, pl:Value ; rdfs:label "units v3" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 3 ; pl:line 22 ;
+  prov:wasGeneratedBy :base_op41 ;
+  prov:wasDerivedFrom :base_units_1 ;
+  prov:wasDerivedFrom :base_units_2 ;
+  prov:wasInfluencedBy :base_t_15 .
+:base_r_2 a prov:Entity, pl:Value ; rdfs:label "r v2" ; pl:inProgram :v_base ; pl:varName "r" ; pl:version 2 ; pl:line 24 ;
+  prov:wasGeneratedBy :base_op42 ;
+  prov:wasDerivedFrom :base_rows_0 .
+:base_top_1 a prov:Entity, pl:Value ; rdfs:label "top v1" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 1 ; pl:line 24 ;
+  prov:wasGeneratedBy :base_op43 ;
+  prov:wasDerivedFrom :base_top_0 ;
+  pl:loopBackFrom :base_top_3 .
+:base_t_17 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L25" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 17 ; pl:line 25 ;
+  prov:wasGeneratedBy :base_op44 ;
+  prov:wasDerivedFrom :base_r_2 .
+:base_t_18 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L25" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 18 ; pl:line 25 ;
+  prov:wasGeneratedBy :base_op45 ;
+  prov:wasDerivedFrom :base_r_2 .
+:base_t_19 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L25" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 19 ; pl:line 25 ;
+  prov:wasGeneratedBy :base_op46 ;
+  prov:wasDerivedFrom :base_t_17 ;
+  prov:wasDerivedFrom :base_t_18 .
+:base_t_20 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L25" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 20 ; pl:line 25 ;
+  prov:wasGeneratedBy :base_op47 ;
+  prov:wasDerivedFrom :base_t_19 .
+:base_t_21 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L25" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 21 ; pl:line 25 ;
+  prov:wasGeneratedBy :base_op48 ;
+  prov:wasDerivedFrom :base_t_20 ;
+  prov:wasDerivedFrom :base_gross_1 .
+:base_top_2 a prov:Entity, pl:Value ; rdfs:label "top v2" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 2 ; pl:line 26 ;
+  prov:wasGeneratedBy :base_op49 ;
+  prov:wasDerivedFrom :base_top_1 ;
+  prov:wasInfluencedBy :base_t_21 .
+:base_top_3 a prov:Entity, pl:Value ; rdfs:label "top v3" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 3 ; pl:line 25 ;
+  prov:wasGeneratedBy :base_op50 ;
+  prov:wasDerivedFrom :base_top_1 ;
+  prov:wasDerivedFrom :base_top_2 ;
+  prov:wasInfluencedBy :base_t_21 .
+:base_op0 a prov:Activity, pl:Operation ; rdfs:label "const L2" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 2 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op1 a prov:Activity, pl:Operation ; rdfs:label "const L3" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 3 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op2 a prov:Activity, pl:Operation ; rdfs:label "const L4" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 4 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op3 a prov:Activity, pl:Operation ; rdfs:label "const L5" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 5 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op4 a prov:Activity, pl:Operation ; rdfs:label "iter L6" ; pl:inProgram :v_base ; pl:op "iter" ; pl:line 6 ; pl:canonical "iter(base_rows_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_rows_0 .
+:base_op5 a prov:Activity, pl:Operation ; rdfs:label "phi L6" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 6 ; pl:canonical "phi(base_gross_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_gross_0 .
+:base_op6 a prov:Activity, pl:Operation ; rdfs:label "phi L6" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 6 ; pl:canonical "phi(base_premium_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_premium_0 .
+:base_op7 a prov:Activity, pl:Operation ; rdfs:label "+ L7" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 7 ; pl:canonical "add(const:10000,base_tax_bp_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_tax_bp_0 .
+:base_op8 a prov:Activity, pl:Operation ; rdfs:label "// L8" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 8 ; pl:canonical "floordiv(const:1000,base_batch_0)" ; pl:mayRaise true ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_batch_0 .
+:base_op9 a prov:Activity, pl:Operation ; rdfs:label "read qty L9" ; pl:inProgram :v_base ; pl:op "field:qty" ; pl:line 9 ; pl:canonical "field:qty(base_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_r_0 .
+:base_op10 a prov:Activity, pl:Operation ; rdfs:label "read price L10" ; pl:inProgram :v_base ; pl:op "field:price" ; pl:line 10 ; pl:canonical "field:price(base_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_r_0 .
+:base_op11 a prov:Activity, pl:Operation ; rdfs:label "* L11" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 11 ; pl:canonical "mul(base_qty_0,base_price_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 ;
+  prov:used :base_price_0 .
+:base_op12 a prov:Activity, pl:Operation ; rdfs:label "* L12" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 12 ; pl:canonical "mul(base_list_amount_0,const:2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_list_amount_0 .
+:base_op13 a prov:Activity, pl:Operation ; rdfs:label "read pack L13" ; pl:inProgram :v_base ; pl:op "field:pack" ; pl:line 13 ; pl:canonical "field:pack(base_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_r_0 .
+:base_op14 a prov:Activity, pl:Operation ; rdfs:label "// L13" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 13 ; pl:canonical "floordiv(base_price_0,base_t_0)" ; pl:mayRaise true ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_price_0 ;
+  prov:used :base_t_0 .
+:base_op15 a prov:Activity, pl:Operation ; rdfs:label "read discount L14" ; pl:inProgram :v_base ; pl:op "field:discount" ; pl:line 14 ; pl:canonical "field:discount(base_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_r_0 .
+:base_op16 a prov:Activity, pl:Operation ; rdfs:label "- L14" ; pl:inProgram :v_base ; pl:op "sub" ; pl:line 14 ; pl:canonical "sub(base_price_0,base_t_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_price_0 ;
+  prov:used :base_t_1 .
+:base_op17 a prov:Activity, pl:Operation ; rdfs:label "* L15" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 15 ; pl:canonical "mul(base_qty_0,base_price_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 ;
+  prov:used :base_price_1 .
+:base_op18 a prov:Activity, pl:Operation ; rdfs:label "* L16" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 16 ; pl:canonical "mul(base_qty_0,base_price_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 ;
+  prov:used :base_price_1 .
+:base_op19 a prov:Activity, pl:Operation ; rdfs:label "* L16" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 16 ; pl:canonical "mul(base_t_2,base_rate_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_2 ;
+  prov:used :base_rate_0 .
+:base_op20 a prov:Activity, pl:Operation ; rdfs:label "// L16" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 16 ; pl:canonical "floordiv(base_t_3,const:10000)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_3 .
+:base_op21 a prov:Activity, pl:Operation ; rdfs:label "> L17" ; pl:inProgram :v_base ; pl:op "gt" ; pl:line 17 ; pl:canonical "gt(base_qty_0,const:0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 .
+:base_op22 a prov:Activity, pl:Operation ; rdfs:label "> L17" ; pl:inProgram :v_base ; pl:op "gt" ; pl:line 17 ; pl:canonical "gt(base_qty_0,const:10)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 ;
+  pl:guardedBy :base_t_4 .
+:base_op23 a prov:Activity, pl:Operation ; rdfs:label "and L17" ; pl:inProgram :v_base ; pl:op "and" ; pl:line 17 ; pl:canonical "and(base_t_4,base_t_5)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_4 ;
+  prov:used :base_t_5 .
+:base_op24 a prov:Activity, pl:Operation ; rdfs:label "+ L18" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 18 ; pl:canonical "add(base_gross_1,base_taxed_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_gross_1 ;
+  prov:used :base_taxed_0 ;
+  pl:guardedBy :base_t_6 .
+:base_op25 a prov:Activity, pl:Operation ; rdfs:label "+ L18" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 18 ; pl:canonical "add(base_t_7,base_fee_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_7 ;
+  prov:used :base_fee_0 ;
+  pl:guardedBy :base_t_6 .
+:base_op26 a prov:Activity, pl:Operation ; rdfs:label "merge L17" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 17 ; pl:canonical "merge(base_gross_1,base_gross_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_gross_1 ;
+  prov:used :base_gross_2 ;
+  pl:guardedBy :base_t_6 .
+:base_op27 a prov:Activity, pl:Operation ; rdfs:label "!= L19" ; pl:inProgram :v_base ; pl:op "ne" ; pl:line 19 ; pl:canonical "ne(base_qty_0,const:0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 .
+:base_op28 a prov:Activity, pl:Operation ; rdfs:label "// L19" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 19 ; pl:canonical "floordiv(base_net_amount_0,base_qty_0)" ; pl:mayRaise true ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_net_amount_0 ;
+  prov:used :base_qty_0 ;
+  pl:guardedBy :base_t_8 .
+:base_op29 a prov:Activity, pl:Operation ; rdfs:label "> L19" ; pl:inProgram :v_base ; pl:op "gt" ; pl:line 19 ; pl:canonical "gt(base_t_9,base_limit_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_9 ;
+  prov:used :base_limit_0 ;
+  pl:guardedBy :base_t_8 .
+:base_op30 a prov:Activity, pl:Operation ; rdfs:label "read discount L19" ; pl:inProgram :v_base ; pl:op "field:discount" ; pl:line 19 ; pl:canonical "field:discount(base_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_r_0 ;
+  pl:guardedBy :base_t_8 ;
+  pl:guardedBy :base_t_10 .
+:base_op31 a prov:Activity, pl:Operation ; rdfs:label "< L19" ; pl:inProgram :v_base ; pl:op "lt" ; pl:line 19 ; pl:canonical "lt(base_t_11,const:50)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_11 ;
+  pl:guardedBy :base_t_8 ;
+  pl:guardedBy :base_t_10 .
+:base_op32 a prov:Activity, pl:Operation ; rdfs:label "and L19" ; pl:inProgram :v_base ; pl:op "and" ; pl:line 19 ; pl:canonical "and(base_t_8,base_t_10,base_t_12)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_8 ;
+  prov:used :base_t_10 ;
+  prov:used :base_t_12 .
+:base_op33 a prov:Activity, pl:Operation ; rdfs:label "+ L20" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 20 ; pl:canonical "add(base_premium_1,const:1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_premium_1 ;
+  pl:guardedBy :base_t_13 .
+:base_op34 a prov:Activity, pl:Operation ; rdfs:label "merge L19" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 19 ; pl:canonical "merge(base_premium_1,base_premium_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_premium_1 ;
+  prov:used :base_premium_2 ;
+  pl:guardedBy :base_t_13 .
+:base_op35 a prov:Activity, pl:Operation ; rdfs:label "iter L21" ; pl:inProgram :v_base ; pl:op "iter" ; pl:line 21 ; pl:canonical "iter(base_rows_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_rows_0 .
+:base_op36 a prov:Activity, pl:Operation ; rdfs:label "phi L21" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 21 ; pl:canonical "phi(base_units_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_units_0 .
+:base_op37 a prov:Activity, pl:Operation ; rdfs:label "read qty L22" ; pl:inProgram :v_base ; pl:op "field:qty" ; pl:line 22 ; pl:canonical "field:qty(base_r_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_r_1 .
+:base_op38 a prov:Activity, pl:Operation ; rdfs:label "> L22" ; pl:inProgram :v_base ; pl:op "gt" ; pl:line 22 ; pl:canonical "gt(base_t_14,const:10)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_t_14 .
+:base_op39 a prov:Activity, pl:Operation ; rdfs:label "read qty L23" ; pl:inProgram :v_base ; pl:op "field:qty" ; pl:line 23 ; pl:canonical "field:qty(base_r_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_r_1 ;
+  pl:guardedBy :base_t_15 .
+:base_op40 a prov:Activity, pl:Operation ; rdfs:label "+ L23" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 23 ; pl:canonical "add(base_units_1,base_t_16)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_units_1 ;
+  prov:used :base_t_16 ;
+  pl:guardedBy :base_t_15 .
+:base_op41 a prov:Activity, pl:Operation ; rdfs:label "merge L22" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 22 ; pl:canonical "merge(base_units_1,base_units_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_units_1 ;
+  prov:used :base_units_2 ;
+  pl:guardedBy :base_t_15 .
+:base_op42 a prov:Activity, pl:Operation ; rdfs:label "iter L24" ; pl:inProgram :v_base ; pl:op "iter" ; pl:line 24 ; pl:canonical "iter(base_rows_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_rows_0 .
+:base_op43 a prov:Activity, pl:Operation ; rdfs:label "phi L24" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 24 ; pl:canonical "phi(base_top_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_top_0 .
+:base_op44 a prov:Activity, pl:Operation ; rdfs:label "read qty L25" ; pl:inProgram :v_base ; pl:op "field:qty" ; pl:line 25 ; pl:canonical "field:qty(base_r_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_r_2 .
+:base_op45 a prov:Activity, pl:Operation ; rdfs:label "read price L25" ; pl:inProgram :v_base ; pl:op "field:price" ; pl:line 25 ; pl:canonical "field:price(base_r_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_r_2 .
+:base_op46 a prov:Activity, pl:Operation ; rdfs:label "* L25" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 25 ; pl:canonical "mul(base_t_17,base_t_18)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_t_17 ;
+  prov:used :base_t_18 .
+:base_op47 a prov:Activity, pl:Operation ; rdfs:label "* L25" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 25 ; pl:canonical "mul(base_t_19,const:100)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_t_19 .
+:base_op48 a prov:Activity, pl:Operation ; rdfs:label "> L25" ; pl:inProgram :v_base ; pl:op "gt" ; pl:line 25 ; pl:canonical "gt(base_t_20,base_gross_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_t_20 ;
+  prov:used :base_gross_1 .
+:base_op49 a prov:Activity, pl:Operation ; rdfs:label "+ L26" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 26 ; pl:canonical "add(base_top_1,const:1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_top_1 ;
+  pl:guardedBy :base_t_21 .
+:base_op50 a prov:Activity, pl:Operation ; rdfs:label "merge L25" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 25 ; pl:canonical "merge(base_top_1,base_top_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_top_1 ;
+  prov:used :base_top_2 ;
+  pl:guardedBy :base_t_21 .
+:v_base pl:returns :base_gross_1 .
+:v_base pl:returns :base_premium_1 .
+:v_base pl:returns :base_units_1 .
+:v_base pl:returns :base_top_1 .

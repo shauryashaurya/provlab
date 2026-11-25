@@ -1,0 +1,67 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:ir_spark_dataframe a prov:Plan, pl:NormalizedPlan ;
+  rdfs:label "spark_dataframe plan" ;
+  pl:engine "spark_dataframe" ;
+  pl:engineVersion "4.3.0" ;
+  pl:normalizedOp "aggregate:o_orderpriority:l_discount,l_extendedprice", "filter:o_orderstatus", "join:l_orderkey,o_orderkey", "read:lineitem", "read:orders" .
+:ir_spark_sql a prov:Plan, pl:NormalizedPlan ;
+  rdfs:label "spark_sql plan" ;
+  pl:engine "spark_sql" ;
+  pl:engineVersion "4.3.0" ;
+  pl:normalizedOp "aggregate:o_orderpriority:l_discount,l_extendedprice", "filter:o_orderstatus", "join:l_orderkey,o_orderkey", "read:lineitem", "read:orders" .
+:ir_polars a prov:Plan, pl:NormalizedPlan ;
+  rdfs:label "polars plan" ;
+  pl:engine "polars" ;
+  pl:engineVersion "2.1.0" ;
+  pl:normalizedOp "aggregate:o_orderpriority:l_discount,l_extendedprice", "filter:o_orderstatus", "join:l_orderkey,o_orderkey", "read:lineitem", "read:orders" .
+:engine_comparison a prov:Entity, pl:EngineComparison ;
+  rdfs:label "engine comparison" ;
+  pl:normalizedPlansEqual true ;
+  pl:sparkSameSemantics false ;
+  pl:dataframeEqualsSql true ;
+  pl:dataframeEqualsPolars false ;
+  pl:lineCountsEqual true ;
+  pl:sparkTotalType "decimal(38,4)" ;
+  pl:polarsTotalType "Decimal(precision=38, scale=2)" ;
+  pl:maxAbsDiff "3.605"^^xsd:decimal ;
+  prov:wasDerivedFrom :ir_spark_dataframe, :ir_spark_sql, :ir_polars .
+:engine_g0 a prov:Entity, pl:EngineGroup ;
+  rdfs:label "1-URGENT" ;
+  pl:groupOf :engine_comparison ;
+  pl:group "1-URGENT" ;
+  pl:sparkTotal "21141331084.7522"^^xsd:decimal ;
+  pl:polarsTotal "21141331085.67"^^xsd:decimal ;
+  pl:absDiff "0.9178"^^xsd:decimal .
+:engine_g1 a prov:Entity, pl:EngineGroup ;
+  rdfs:label "2-HIGH" ;
+  pl:groupOf :engine_comparison ;
+  pl:group "2-HIGH" ;
+  pl:sparkTotal "21153254049.395"^^xsd:decimal ;
+  pl:polarsTotal "21153254045.79"^^xsd:decimal ;
+  pl:absDiff "3.605"^^xsd:decimal .
+:engine_g2 a prov:Entity, pl:EngineGroup ;
+  rdfs:label "3-MEDIUM" ;
+  pl:groupOf :engine_comparison ;
+  pl:group "3-MEDIUM" ;
+  pl:sparkTotal "20940596773.261"^^xsd:decimal ;
+  pl:polarsTotal "20940596774.79"^^xsd:decimal ;
+  pl:absDiff "1.529"^^xsd:decimal .
+:engine_g3 a prov:Entity, pl:EngineGroup ;
+  rdfs:label "4-NOT SPECIFIED" ;
+  pl:groupOf :engine_comparison ;
+  pl:group "4-NOT SPECIFIED" ;
+  pl:sparkTotal "21097836336.5869"^^xsd:decimal ;
+  pl:polarsTotal "21097836336.41"^^xsd:decimal ;
+  pl:absDiff "0.1769"^^xsd:decimal .
+:engine_g4 a prov:Entity, pl:EngineGroup ;
+  rdfs:label "5-LOW" ;
+  pl:groupOf :engine_comparison ;
+  pl:group "5-LOW" ;
+  pl:sparkTotal "21150545883.1399"^^xsd:decimal ;
+  pl:polarsTotal "21150545882.01"^^xsd:decimal ;
+  pl:absDiff "1.1299"^^xsd:decimal .

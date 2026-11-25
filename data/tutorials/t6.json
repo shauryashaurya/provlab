@@ -1,0 +1,751 @@
+{
+ "id": "t6",
+ "title": "Modeling data engineering logic",
+ "short": "Code as a graph",
+ "track": "Computational knowledge graph",
+ "engine": "sparql",
+ "intro": "Build one computational knowledge graph of a pipeline, from source code through plans to runtime, keeping each kind of evidence distinct.",
+ "parts": [
+  "One model",
+  "From code to meaning",
+  "From meaning to execution",
+  "Trust what the graph says"
+ ],
+ "lessons": [
+  {
+   "part": 0,
+   "title": "One model, six projections",
+   "question": "Why not keep one graph for code and another for lineage?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v1.ttl",
+     "label": "Column lineage of v1, from the analyzed plan"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v1.ttl",
+     "label": "Spark run of v1"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g1-source.ttl",
+     "label": "G1: source statements and calls"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "G2: logical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g4-physical.ttl",
+     "label": "G4: physical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g6-runtime.ttl",
+     "label": "G6: runtime measurements"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "The same pipeline as in the Data lineage tutorial",
+     "to": "v1",
+     "start": 13
+    }
+   ],
+   "body": "<p>Different people ask different questions about one pipeline. A developer asks about code, an analyst about columns, an operator about jobs. The design behind this tutorial answers them from <b>one model with six projections</b>: G1 source, G2 semantic computation, G3 data lineage, G4 execution, G5 ML and AI, and G6 runtime.</p>\n<p>A projection is a view. An operation has one identity, and its source statement, logical operator and physical operators link to each other. A runtime metric joins that path where it can be attributed to one operator unambiguously. This pipeline trains no model, so it has no G5 nodes. The design says not to invent them.</p>",
+   "predict": {
+    "q": "This is a pure ETL pipeline. How many G5 (ML and AI) nodes should its graph contain?",
+    "options": [
+     "None",
+     "One per output table",
+     "One per column"
+    ],
+    "answer": 0,
+    "why": "The query below finds nodes for G1, G2, G3, G4 and G6 only."
+   },
+   "exercises": [
+    {
+     "prompt": "Count the nodes in each projection.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?projection (COUNT(DISTINCT ?x) AS ?nodes) WHERE { ?x pl:projection ?projection } GROUP BY ?projection"
+    }
+   ],
+   "takeaway": "You can explain why projections share identity instead of copying the same fact into separate graphs."
+  },
+  {
+   "part": 1,
+   "title": "G1: what the source says",
+   "question": "What can you know from the text alone?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t6/g1-source.ttl",
+     "label": "G1: source statements and calls"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g1-source.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      22
+     ]
+    }
+   ],
+   "body": "<p>G1 comes from Python's syntax tree: the file, the function, each statement and each method call. It requires no Spark and no data, so it works on code that cannot run yet.</p>\n<p>It is also the weakest layer. <code>.filter</code> in the text is just a name. Syntax alone cannot tell you it is a Spark DataFrame method, or which column it reads once aliases are resolved. Line numbers shift between commits too, so a real system also needs stable symbol identity.</p>",
+   "predict": {
+    "q": "How many method calls does the syntax tree find on line 22?",
+    "options": [
+     "Two",
+     "Five",
+     "Nine"
+    ],
+    "answer": 1,
+    "why": "groupBy, three alias calls and agg. Calls on the F module, such as F.sum, are excluded."
+   },
+   "exercises": [
+    {
+     "prompt": "List the statements of revenue_v1 with their line and text.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?line ?text WHERE { ?s a pl:Statement ; pl:line ?line ; pl:sourceText ?text }"
+    },
+    {
+     "prompt": "Which methods are called in the statement on line 22?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?method WHERE { ?c a pl:CallSite ; pl:method ?method ; pl:inStatement ?s . ?s pl:line 22 }"
+    }
+   ],
+   "takeaway": "You know what source-level extraction can establish, and where it stops."
+  },
+  {
+   "part": 1,
+   "title": "G2: what the code means",
+   "question": "Which relational operation does each statement implement?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t6/g1-source.ttl",
+     "label": "G1: source statements and calls"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "G2: logical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13
+    }
+   ],
+   "body": "<p>In the design, G2 is framework-neutral meaning. This capture uses Spark's operator names for it. <code>withColumn</code> is a <code>Project</code>, <code>groupBy(...).agg(...)</code> is an <code>Aggregate</code>. These come from Spark's analyzed plan, which has resolved every name and type.</p>\n<p>To link a statement to its operator, the capture took a snapshot of each DataFrame as it was assigned and compared its plan with the plans of its inputs, using Spark's expression ids to identify which nodes were new. That gives <code>pl:implementsOperator</code>, the bridge between G1 and G2.</p>",
+   "predict": {
+    "q": "How many statements in revenue_v1 implement a Join?",
+    "options": [
+     "One",
+     "Two",
+     "Three"
+    ],
+    "answer": 1,
+    "why": "Lines 19 and 20 each add a Join to the plan."
+   },
+   "exercises": [
+    {
+     "prompt": "For each statement, return its line and the kind of logical operator it implements.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?line ?kind WHERE { ?s a pl:Statement ; pl:line ?line ; pl:implementsOperator ?o . ?o pl:kind ?kind }"
+    },
+    {
+     "prompt": "For the logical Filter, return the columns it reads and its expression kinds.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?column ?expression WHERE { ?f a pl:LogicalOperator ; pl:kind \"Filter\" ; pl:readsColumn ?column ; pl:expressionKind ?expression }"
+    }
+   ],
+   "takeaway": "You can connect a line of code to the operation it actually performs."
+  },
+  {
+   "part": 1,
+   "title": "Values and versions across layers",
+   "question": "How does one assignment appear in every layer?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g1-source.ttl",
+     "label": "G1: source statements and calls"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "G2: logical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-pipeline-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      19,
+      20,
+      21
+     ]
+    }
+   ],
+   "body": "<p>The design calls for <b>operation nodes plus versioned values</b>. An operation alone cannot say which version of its input it read. A value alone cannot say what produced it.</p>\n<p>Each statement <code>pl:assigns</code> one DataFrame value, and that value was generated by an operation. Following both from one statement connects the variable, its version and its logical operator.</p>",
+   "predict": {
+    "q": "The second assignment to joined (line 20) implements which logical operator?",
+    "options": [
+     "Filter",
+     "Join",
+     "Project"
+    ],
+    "answer": 1,
+    "why": "It joins customer. Line 21, the third assignment, is the Project that adds band."
+   },
+   "exercises": [
+    {
+     "prompt": "For each version of joined, return the version, its statement line, and the logical operator kind.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?version ?line ?kind WHERE { ?s a pl:Statement ; pl:line ?line ; pl:assigns ?v ; pl:implementsOperator ?o . ?v pl:varName \"joined\" ; pl:version ?version . ?o pl:kind ?kind }"
+    }
+   ],
+   "takeaway": "You can follow one value from its source line to its meaning and its version."
+  },
+  {
+   "part": 1,
+   "title": "Control flow and paths not taken",
+   "question": "What does the graph say about code that did not run?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t6/control.ttl",
+     "label": "Conditional pipeline, static and observed"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/view-control.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "A pipeline with a conditional step",
+     "to": "conditional",
+     "start": 55,
+     "mark": [
+      60,
+      61
+     ]
+    }
+   ],
+   "body": "<p>Whether line 61 runs depends on a parameter. Static analysis sees both paths, so it can only say the filter <b>may</b> run. This run passed <code>exclude_returns=False</code>, so the branch was not taken.</p>\n<p>Both facts belong in the graph, and they must stay separate. The operation is recorded with <code>pl:executed false</code> for this run. Deleting it would hide a real path. Treating it as executed would misreport this run's lineage.</p>",
+   "predict": {
+    "q": "In this run, does the output depend on l_returnflag?",
+    "options": [
+     "Yes, the code mentions it",
+     "No, that branch did not execute",
+     "It cannot be determined"
+    ],
+    "answer": 1,
+    "why": "The plan for this run has no predicate on l_returnflag. Another run with the parameter set to True would."
+   },
+   "exercises": [
+    {
+     "prompt": "Which operations of :cond did not execute, and under what condition would they?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?line ?condition WHERE { ?o a pl:Operation ; pl:inPipeline :cond ; pl:executed false ; pl:line ?line ; pl:branchCondition ?condition }"
+    },
+    {
+     "prompt": "List the columns that had a PREDICATE influence on the output of this run.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?column WHERE { :cond_output prov:qualifiedInfluence ?i . ?i prov:hadRole :role_PREDICATE ; prov:entity ?column }"
+    }
+   ],
+   "takeaway": "You keep what could happen separate from what did happen."
+  },
+  {
+   "part": 1,
+   "title": "One query in three engines",
+   "question": "If the plans match, do the answers match?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t6/engines.ttl",
+     "label": "One query in three engines"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/engines.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Spark DataFrame",
+     "to": "core_dataframe",
+     "start": 77
+    },
+    {
+     "label": "Spark SQL",
+     "to": "core_sql",
+     "start": 86
+    },
+    {
+     "label": "Polars",
+     "to": "core_polars",
+     "start": 94
+    }
+   ],
+   "body": "<p>The same aggregation was written three ways. Each engine's plan was reduced to a <b>normalized plan</b>: the tables read, the filter column, the join keys, the grouping key and the measure columns. All three reduce to the same five operations.</p>\n<p>Running them shows why that is not enough. Spark's product of two <code>decimal(15,2)</code> values has four fractional digits. Polars 2.1.0 keeps two, so it rounds each line before summing. The plans match and the row counts match, but the totals do not. Spark's own <code>sameSemantics</code> check also returns false for the DataFrame and SQL versions, although they produce equal results here.</p>",
+   "predict": {
+    "q": "All three engines have the same normalized plan. Do all three return the same totals?",
+    "options": [
+     "Yes",
+     "Spark DataFrame and SQL agree, Polars differs",
+     "All three differ"
+    ],
+    "answer": 1,
+    "why": "Polars differs by up to 3.605 in a group, because of the decimal scale of its multiplication."
+   },
+   "exercises": [
+    {
+     "prompt": "Return each engine and how many normalized operations its plan has.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?engine (COUNT(?op) AS ?ops) WHERE { ?p a pl:NormalizedPlan ; pl:engine ?engine ; pl:normalizedOp ?op } GROUP BY ?engine"
+    },
+    {
+     "prompt": "From :engine_comparison, return whether plans are equal, whether DataFrame equals SQL, whether DataFrame equals Polars, and the largest difference.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?plans ?sql ?polars ?largest WHERE { :engine_comparison pl:normalizedPlansEqual ?plans ; pl:dataframeEqualsSql ?sql ; pl:dataframeEqualsPolars ?polars ; pl:maxAbsDiff ?largest }"
+    },
+    {
+     "prompt": "Return the total type that each engine produced.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?spark ?polars WHERE { :engine_comparison pl:sparkTotalType ?spark ; pl:polarsTotalType ?polars }"
+    }
+   ],
+   "takeaway": "You treat matching structure as necessary for a migration, and test the numeric semantics separately."
+  },
+  {
+   "part": 2,
+   "title": "G3: lineage comes from G2",
+   "question": "Where do lineage edges come from?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v1.ttl",
+     "label": "Column lineage of v1, from the analyzed plan"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "G2: logical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-columns-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      17
+     ]
+    }
+   ],
+   "body": "<p>G3 is not a separate source of truth. The column lineage from the Data lineage tutorial was <b>derived from the same logical plan</b> that forms G2. That is why every influence can name the operator it came through.</p>\n<p>The practical benefit is a route between layers. Starting from a column in a lineage question, you can reach the operator that used it, and from there the source line.</p>",
+   "predict": {
+    "q": "Which kind of logical operator produces the PREDICATE influence on the output?",
+    "options": [
+     "Join",
+     "Filter",
+     "Aggregate"
+    ],
+    "answer": 1,
+    "why": "The influence on o_orderstatus records pl:viaOperation \"Filter\", and the logical Filter reads that column."
+   },
+   "exercises": [
+    {
+     "prompt": "For each PREDICATE or JOIN_KEY influence on :v1_output, return the column name and the kind of logical operator that reads it.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT DISTINCT ?name ?kind WHERE { :v1_output prov:qualifiedInfluence ?i . ?i prov:hadRole ?r ; prov:entity ?c ; pl:viaOperation ?kind . ?c pl:columnName ?name . ?g a pl:LogicalOperator ; pl:kind ?kind ; pl:readsColumn ?name FILTER(?r IN (:role_PREDICATE, :role_JOIN_KEY)) }"
+    }
+   ],
+   "takeaway": "You can move from a lineage edge to the operation that created it."
+  },
+  {
+   "part": 2,
+   "title": "G4: from logical to physical",
+   "question": "How much of what Spark runs did you actually write?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "G2: logical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g4-physical.ttl",
+     "label": "G4: physical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/view-lowering.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13
+    }
+   ],
+   "body": "<p>A logical plan says what to compute. A physical plan says how: which join algorithm, where to shuffle, what to sort. The two are distinct, and the physical plan belongs to one engine version and configuration.</p>\n<p>The capture matched logical to physical operators of a compatible kind by Spark's expression ids and recorded <code>pl:loweredFrom</code>. This is a best-effort match. One logical <code>Aggregate</code> became several physical stages. Physical operators with no logical origin were <b>introduced by the planner</b>, such as shuffles and the sorts needed for a merge join.</p>",
+   "predict": {
+    "q": "The physical plan has 27 operators. How many have no matching logical operator?",
+    "options": [
+     "3",
+     "13",
+     "26"
+    ],
+    "answer": 1,
+    "why": "By kind: 1 BroadcastExchange, 2 Filter, 3 Project, 5 ShuffleExchange, 2 Sort."
+   },
+   "exercises": [
+    {
+     "prompt": "Which physical operator kinds were introduced by the planner, and how many of each?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?kind (COUNT(?p) AS ?n) WHERE { ?p a pl:PhysicalOperator ; pl:kind ?kind ; pl:introducedByPlanner true } GROUP BY ?kind"
+    },
+    {
+     "prompt": "For each logical Join, return the physical operator it lowered to.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?join ?physical WHERE { ?p a pl:PhysicalOperator ; pl:kind ?physical ; pl:loweredFrom ?join . ?join pl:kind \"Join\" }"
+    }
+   ],
+   "takeaway": "You can tell what you asked for from what the engine decided to do."
+  },
+  {
+   "part": 2,
+   "title": "G6: runtime and attribution scope",
+   "question": "Which part of the job do these numbers belong to?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v1.ttl",
+     "label": "Spark run of v1"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g4-physical.ttl",
+     "label": "G4: physical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g6-runtime.ttl",
+     "label": "G6: runtime measurements"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g6-runtime.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13
+    }
+   ],
+   "body": "<p>Spark reported a duration for the <b>whole run</b>, and row counts and shuffle bytes for individual <b>operators</b>. Each measurement here records that scope. Assigning a whole-run cost to one logical step would be an unsupported claim.</p>\n<p>Linking an operator metric to a node in G4 has the same discipline. The REST response names operators, and this capture has no reliable way to map every name to a plan node, so a metric is linked only when its name identifies exactly one physical operator. Of the 14 operator row counts, 4 qualify, and the rest stay unlinked. The 5 shuffle measurements stay unlinked too, because the plan has several Exchange operators.</p>",
+   "predict": {
+    "q": "Can you say how many of the run's milliseconds the first join took?",
+    "options": [
+     "Yes",
+     "No, duration was recorded only for the whole run",
+     "Yes, by dividing by the number of operators"
+    ],
+    "answer": 1,
+    "why": "durationMs has scope \"whole run\". Dividing it across operators would invent an attribution."
+   },
+   "exercises": [
+    {
+     "prompt": "Count the measurements by scope.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?scope (COUNT(?m) AS ?n) WHERE { ?m a pl:Measurement ; pl:scope ?scope } GROUP BY ?scope"
+    },
+    {
+     "prompt": "List the shuffle bytes written by each Exchange operator.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?operator ?bytes WHERE { ?m a pl:Measurement ; pl:metric \"shuffle bytes written\" ; pl:operatorName ?operator ; pl:valueText ?bytes }"
+    },
+    {
+     "prompt": "Which operator measurements are linked to a physical operator? Return the operator name, rows and physical kind.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?name ?rows ?kind WHERE { ?m a pl:Measurement ; pl:operatorName ?name ; pl:value ?rows ; pl:measures ?p . ?p pl:kind ?kind }"
+    }
+   ],
+   "takeaway": "You attribute a metric only to the scope that actually measured it."
+  },
+  {
+   "part": 3,
+   "title": "Evidence levels",
+   "question": "How strongly do you know this?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v1.ttl",
+     "label": "Column lineage of v1, from the analyzed plan"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g1-source.ttl",
+     "label": "G1: source statements and calls"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g2-semantic.ttl",
+     "label": "G2: logical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/g4-physical.ttl",
+     "label": "G4: physical operators"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/control.ttl",
+     "label": "Conditional pipeline, static and observed"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/evidence.ttl",
+     "label": "Claims with evidence levels"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/evidence.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      17
+     ]
+    }
+   ],
+   "body": "<p>\"The pipeline filters on status\" can rest on very different evidence. The design defines six levels: <b>L1</b> syntax, <b>L2</b> symbol resolution, <b>L3</b> semantic operation, <b>L4</b> resolved columns, <b>L5</b> the planned strategy and <b>L6</b> an observed run.</p>\n<p>A second dimension is certainty. <code>MAY</code> means the evidence allows it but does not establish it, as with the opaque UDF and the branch not taken. <code>OBSERVED</code> means a run showed it. Absence of an observation is not proof of absence: a consumer you never saw may still exist.</p>",
+   "predict": {
+    "q": "Which level of evidence do you have for \"the filtered value had 729,413 rows\"?",
+    "options": [
+     "L1 syntax",
+     "L4 resolved",
+     "L6 observed"
+    ],
+    "answer": 2,
+    "why": "Only an execution can establish a row count, and this count applies to this run and this data."
+   },
+   "exercises": [
+    {
+     "prompt": "List each claim with its level, certainty and statement.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?level ?certainty ?statement WHERE { ?c a pl:Claim ; pl:level ?level ; pl:certainty ?certainty ; pl:statement ?statement }"
+    },
+    {
+     "prompt": "Which claims are only MAY? Return the statement.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?statement WHERE { ?c a pl:Claim ; pl:certainty \"MAY\" ; pl:statement ?statement }"
+    }
+   ],
+   "takeaway": "You can state how you know something, and how far that knowledge extends."
+  },
+  {
+   "part": 3,
+   "title": "Contracts and business meaning",
+   "question": "Does the code compute what the business thinks it computes?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/contracts.ttl",
+     "label": "Business meaning and contracts"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/contracts.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      17,
+      18
+     ]
+    }
+   ],
+   "body": "<p>A business definition is a <b>declared intent</b>. The one here was written for this tutorial: net revenue covers finished orders after discount, excluding returned line items. Comparing it with observed lineage shows that no version of the pipeline has a predicate on <code>l_returnflag</code>.</p>\n<p>The measured effect is large: returned lines are 49.76 percent of the computed total. Keep the limits of this check in mind too. It tests whether a predicate on the column <i>exists</i>. Version 2 passes the \"finished orders\" check even though its filter also admits partially finished orders.</p>",
+   "predict": {
+    "q": "Which pipeline versions apply the requirement that returned line items do not count?",
+    "options": [
+     "v1 only",
+     "v3 only",
+     "None of them"
+    ],
+    "answer": 2,
+    "why": "The intent check on l_returnflag is false for v1, v2 and v3."
+   },
+   "exercises": [
+    {
+     "prompt": "For each version and each requirement, return whether the observed lineage satisfies it.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?version ?requirement ?satisfied WHERE { ?c a pl:IntentCheck ; pl:checksVersion ?version ; pl:requirement ?r ; pl:satisfied ?satisfied . ?r pl:statement ?requirement }"
+    },
+    {
+     "prompt": "Which versions satisfy the type contract on total? Return the version, observed type and result.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?version ?type ?satisfied WHERE { ?c a pl:ContractCheck ; pl:checksVersion ?version ; pl:observedType ?type ; pl:satisfied ?satisfied }"
+    },
+    {
+     "prompt": "From :meaning_gap, return the returned lines, their revenue and their percentage of the total.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?lines ?revenue ?percent WHERE { :meaning_gap pl:returnedLines ?lines ; pl:returnedTotal ?revenue ; pl:returnedPercent ?percent }"
+    }
+   ],
+   "takeaway": "You can compare declared intent with observed logic and measure the gap."
+  },
+  {
+   "part": 3,
+   "title": "Capstone: model a new pipeline",
+   "question": "Does the method hold up on code it has not seen?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/capstone.ttl",
+     "label": "Full graph of a new pipeline"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/invariants.ttl",
+     "label": "Architectural invariant checks"
+    },
+    {
+     "local": true,
+     "path": "captures/t6/invariants.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "top_customers, a new pipeline",
+     "to": "capstone",
+     "start": 67
+    }
+   ],
+   "body": "<p>The same extractor ran on a new pipeline, <code>top_customers</code>, and built its full graph. The design document lists 14 architectural invariants. Each was then assessed against this graph, and each result names its method.</p>\n<p>Read the statuses carefully. <b>holds</b> means this capture demonstrates it. <b>partly</b> means only part is implemented. <b>not_applicable</b> means this pipeline gives it nothing to test, such as an opaque operation. <b>not_exercised</b> means the capability does not exist here.</p>\n<p>The method matters as much as the status. A <b>structural check</b> reads the generated graph, so it can catch an extractor bug but cannot prove the design principle. An <b>author assessment</b> is a judgment written by hand. Neither is a proof.</p>",
+   "predict": {
+    "q": "How many of the 14 invariants pass a structural check on this graph?",
+    "options": [
+     "All 14",
+     "6",
+     "One"
+    ],
+    "answer": 1,
+    "why": "6 hold, 3 hold partly, 4 do not apply to this pipeline, and 1 is not exercised."
+   },
+   "exercises": [
+    {
+     "prompt": "Count the invariants by status and method.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?status ?method (COUNT(?i) AS ?n) WHERE { ?i a pl:InvariantCheck ; pl:status ?status ; pl:method ?method } GROUP BY ?status ?method"
+    },
+    {
+     "prompt": "List the invariants that are only partly met or not exercised, with the evidence for each.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?invariant ?status ?evidence WHERE { ?i a pl:InvariantCheck ; pl:invariant ?invariant ; pl:status ?status ; pl:evidence ?evidence FILTER(?status IN (\"partly\", \"not_exercised\")) }"
+    },
+    {
+     "prompt": "In the new pipeline, list every row-level influence on :cap_output with its role.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?column ?role WHERE { :cap_output prov:qualifiedInfluence ?i . ?i prov:entity ?column ; prov:hadRole ?role }"
+    }
+   ],
+   "takeaway": "You can model a pipeline end to end and report honestly what the graph does and does not establish."
+  }
+ ]
+}

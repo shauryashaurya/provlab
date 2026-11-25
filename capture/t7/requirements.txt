@@ -1,0 +1,2 @@
+pyspark==4.3.0
+tpchgen-cli==4.0.0

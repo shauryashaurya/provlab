@@ -1,0 +1,32 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_s6_fuse a prov:Plan ; prov:wasRevisionOf :v_s5_reorder .
+:v_s5_reorder a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_s6_fuse a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s6_fuse" ; prov:used :v_s5_reorder, :v_s6_fuse ; prov:wasAssociatedWith :z3 .
+:verdict_s6_fuse a prov:Entity, pl:Verdict ; rdfs:label "s6_fuse: proved" ; pl:about :v_s6_fuse ; pl:status "proved" ; prov:wasGeneratedBy :proof_s6_fuse ; prov:wasDerivedFrom :v_s5_reorder, :v_s6_fuse ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits ;
+  pl:assumes :assumption_rows_reiterable .
+:ob_s6_fuse_loop0_iterations_commute a prov:Entity, pl:Obligation ; rdfs:label "loop0 iterations commute: valid" ; pl:kind "commutation" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop0_iterations_commute .
+:ob_s6_fuse_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop0_base_case .
+:ob_s6_fuse_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop0_inductive_step .
+:ob_s6_fuse_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop1_base_case .
+:ob_s6_fuse_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop1_inductive_step .
+:ob_s6_fuse_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_final_results_equal .
+:check_s6_fuse_first_loop_writes_nothing_second_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "first loop writes nothing second reads: holds" ; prov:wasDerivedFrom :v_s6_fuse ; pl:about :v_s6_fuse ; pl:precondition :pre_first_loop_writes_nothing_second_reads ; pl:holds true .
+:check_s6_fuse_second_loop_writes_nothing_first_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "second loop writes nothing first reads: holds" ; prov:wasDerivedFrom :v_s6_fuse ; pl:about :v_s6_fuse ; pl:precondition :pre_second_loop_writes_nothing_first_reads ; pl:holds true .
+:check_s6_fuse_loops_do_not_write_same_variable a prov:Entity, pl:PreconditionCheck ; rdfs:label "loops do not write same variable: holds" ; prov:wasDerivedFrom :v_s6_fuse ; pl:about :v_s6_fuse ; pl:precondition :pre_loops_do_not_write_same_variable ; pl:holds true .

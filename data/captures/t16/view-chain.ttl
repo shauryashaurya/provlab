@@ -1,0 +1,24 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_base a prov:Plan ; rdfs:label "base" .
+:v_float_base a prov:Plan ; rdfs:label "float_base" .
+:v_int_base a prov:Plan ; rdfs:label "int_base" .
+:v_s1_dead a prov:Plan ; rdfs:label "s1_dead: proved" ; prov:wasRevisionOf :v_base .
+:v_s2_reuse a prov:Plan ; rdfs:label "s2_reuse: proved" ; prov:wasRevisionOf :v_s1_dead .
+:v_s3_simplify a prov:Plan ; rdfs:label "s3_simplify: proved" ; prov:wasRevisionOf :v_s2_reuse .
+:v_s4_hoist a prov:Plan ; rdfs:label "s4_hoist: proved" ; prov:wasRevisionOf :v_s3_simplify .
+:v_s5_reorder a prov:Plan ; rdfs:label "s5_reorder: proved" ; prov:wasRevisionOf :v_s4_hoist .
+:v_s6_fuse a prov:Plan ; rdfs:label "s6_fuse: proved" ; prov:wasRevisionOf :v_s5_reorder .
+:v_s7_reuse_qty a prov:Plan ; rdfs:label "s7_reuse_qty: proved" ; prov:wasRevisionOf :v_s6_fuse .
+:v_x_dead_guard a prov:Plan ; rdfs:label "x_dead_guard: refuted" ; prov:wasRevisionOf :v_s1_dead .
+:v_x_text_reuse a prov:Plan ; rdfs:label "x_text_reuse: refuted" ; prov:wasRevisionOf :v_base .
+:v_x_divide_first a prov:Plan ; rdfs:label "x_divide_first: refuted" ; prov:wasRevisionOf :v_s2_reuse .
+:v_x_hoist_fee a prov:Plan ; rdfs:label "x_hoist_fee: refuted" ; prov:wasRevisionOf :v_s4_hoist .
+:v_x_reorder_guard a prov:Plan ; rdfs:label "x_reorder_guard: refuted" ; prov:wasRevisionOf :v_s5_reorder .
+:v_x_fuse_top a prov:Plan ; rdfs:label "x_fuse_top: refuted" ; prov:wasRevisionOf :v_s7_reuse_qty .
+:v_x_float_assoc a prov:Plan ; rdfs:label "x_float_assoc: refuted" ; prov:wasRevisionOf :v_float_base .
+:v_s_int_assoc a prov:Plan ; rdfs:label "s_int_assoc: proved" ; prov:wasRevisionOf :v_int_base .

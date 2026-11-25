@@ -1,0 +1,13 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_x_reorder_guard a prov:Plan ; prov:wasRevisionOf :v_s5_reorder .
+:v_s5_reorder a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_x_reorder_guard a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_reorder_guard" ; prov:used :v_s5_reorder, :v_x_reorder_guard ; prov:wasAssociatedWith :z3 .
+:verdict_x_reorder_guard a prov:Entity, pl:Verdict ; rdfs:label "x_reorder_guard: refuted" ; pl:about :v_x_reorder_guard ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_reorder_guard ; prov:wasDerivedFrom :v_s5_reorder, :v_x_reorder_guard ;
+  pl:counterexample "{\"args\": {\"batch\": 1, \"limit\": 0, \"tax_bp\": 0}, \"rows\": [{\"discount\": 0, \"pack\": -1, \"price\": 0, \"qty\": 0}]}" ; pl:counterexampleRows 1 .
+:check_x_reorder_guard_division_still_guarded_by_nonzero_test a prov:Entity, pl:PreconditionCheck ; rdfs:label "division still guarded by nonzero test: fails" ; prov:wasDerivedFrom :v_x_reorder_guard ; pl:about :v_x_reorder_guard ; pl:precondition :pre_division_still_guarded_by_nonzero_test ; pl:holds false .

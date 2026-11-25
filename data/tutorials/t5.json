@@ -1,0 +1,629 @@
+{
+ "id": "t5",
+ "title": "Data lineage in a Spark pipeline",
+ "short": "Data lineage",
+ "track": "Computational knowledge graph",
+ "engine": "sparql",
+ "intro": "Trace tables, columns, row selection and value changes through a real Spark pipeline on generated TPC-H data.",
+ "parts": [
+  "See the pipeline",
+  "Trace every column",
+  "Where lineage gets hard",
+  "Use lineage to decide"
+ ],
+ "lessons": [
+  {
+   "part": 0,
+   "title": "The pipeline as a provenance record",
+   "question": "What is this job, in terms PROV can describe?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v1.ttl",
+     "label": "Spark run of v1"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-pipeline-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1, the pipeline used throughout this tutorial",
+     "to": "v1",
+     "start": 13
+    }
+   ],
+   "body": "<p>This pipeline computes revenue by market segment and order size from three TPC-H tables. It was written for this tutorial, following the shape of the worked example in the knowledge graph design document, and it really ran on Spark 4.3.0.</p>\n<p>Two kinds of record sit side by side. A Python extractor read the source: each assignment is a DataFrame <b>value</b> (<code>prov:Entity</code>), and the statement that produces it is a <b>plan step</b> (<code>prov:Plan</code>, <code>pl:Operation</code>). Plan steps describe the program. The activity <code>:run_v1</code> is different: it is the execution that actually happened, with its own duration and shuffle volume.</p>",
+   "predict": {
+    "q": "Which of these records something that actually happened at a specific time?",
+    "options": [
+     ":v1_op_valid_0, the filter statement",
+     ":run_v1, the Spark run",
+     ":v1_valid_0, the filtered DataFrame value"
+    ],
+    "answer": 1,
+    "why": "The filter statement is a plan step and the value is what it produces. :run_v1 is the execution, associated with the Spark agent."
+   },
+   "exercises": [
+    {
+     "prompt": "Which input tables did :run_v1 use, and how many rows does each have?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?table ?rows WHERE { :run_v1 prov:used ?table . ?table a pl:Table ; pl:rows ?rows }"
+    },
+    {
+     "prompt": "List the operations of :v1 with their line number and source text.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?line ?text WHERE { ?op a pl:Operation ; pl:inPipeline :v1 ; pl:line ?line ; pl:sourceText ?text }"
+    }
+   ],
+   "takeaway": "You can separate a model of what code does from a record of what a run did."
+  },
+  {
+   "part": 0,
+   "title": "Table lineage",
+   "question": "Which tables does the result come from, and what happened to the rows on the way?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v1.ttl",
+     "label": "Spark run of v1"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-pipeline-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      17,
+      19,
+      20
+     ]
+    }
+   ],
+   "body": "<p>Table lineage is the coarsest answer: follow <code>prov:wasDerivedFrom</code> from the final value until you reach tables. It tells you what a job depends on, which is what you need when a source is late or wrong.</p>\n<p>Row counts add a second view. Each was measured by a separate Spark count job on that DataFrame value, so you can see where rows were removed or multiplied.</p>",
+   "worked": {
+    "text": "The + follows one or more derivation steps from the final value, and the type keeps only tables.",
+    "query": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT DISTINCT ?table WHERE {\n  :v1_ranked_0 prov:wasDerivedFrom+ ?table .\n  ?table a pl:Table .\n}"
+   },
+   "predict": {
+    "q": "The orders table has 1,500,000 rows. Roughly how many survive the status filter on line 17?",
+    "options": [
+     "All of them",
+     "About half",
+     "About 1 percent"
+    ],
+    "answer": 1,
+    "why": "The measured count for :v1_valid_0 is 729,413 rows."
+   },
+   "exercises": [
+    {
+     "prompt": "For every DataFrame value in :v1, return its variable name, version and measured row count.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?name ?version ?rows WHERE { ?c a pl:RowCount ; pl:of ?v ; pl:rows ?rows . ?v pl:inPipeline :v1 ; pl:varName ?name ; pl:version ?version }"
+    },
+    {
+     "prompt": "Which values read directly from a table? Return the value and the table.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?value ?table WHERE { ?value a pl:DataFrameValue ; pl:inPipeline :v1 ; prov:wasDerivedFrom ?table . ?table a pl:Table }"
+    }
+   ],
+   "takeaway": "You can answer which tables a result depends on, and find the step where row counts change."
+  },
+  {
+   "part": 1,
+   "title": "Column lineage",
+   "question": "Which input columns does each output column come from?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v1.ttl",
+     "label": "Column lineage of v1, from the analyzed plan"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-columns-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      18,
+      22
+     ]
+    }
+   ],
+   "body": "<p>Table lineage cannot tell you whether changing <code>l_discount</code> affects <code>line_count</code>. For that you need column lineage, and the reliable source is Spark's <b>analyzed plan</b>, where every column reference has been resolved to a unique expression id. The extractor walks that plan from the tables to the output.</p>\n<p>Each dependency records a <b>role</b> with <code>prov:hadRole</code> on a qualified derivation. <code>VALUE</code> means the column is carried or computed into the output. <code>AGGREGATE_INPUT</code> means it is an input to an aggregate function such as <code>SUM</code>. <code>CARDINALITY</code> means distinct values are counted.</p>",
+   "predict": {
+    "q": "line_count is computed with count(*). Which input columns is it derived from?",
+    "options": [
+     "l_orderkey",
+     "Every column of lineitem",
+     "None"
+    ],
+    "answer": 2,
+    "why": "count(*) references no column, so the plan records no derivation. The count still depends on which rows arrive, which is the next lesson."
+   },
+   "exercises": [
+    {
+     "prompt": "For each output column, return the input columns it is derived from and the role of each.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?output ?source ?role WHERE { ?c a pl:OutputColumn ; pl:columnName ?output ; prov:qualifiedDerivation ?d . ?d prov:entity ?source ; prov:hadRole ?role }"
+    },
+    {
+     "prompt": "Which output columns have no confirmed derivation from any input column?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?output WHERE { ?c a pl:OutputColumn ; pl:columnName ?output FILTER NOT EXISTS { ?c prov:wasDerivedFrom ?x } }"
+    }
+   ],
+   "takeaway": "You can read which inputs feed each output column, and in what role."
+  },
+  {
+   "part": 1,
+   "title": "Influence without derivation",
+   "question": "How can o_orderstatus change total when it is never added to it?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v1.ttl",
+     "label": "Column lineage of v1, from the analyzed plan"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-columns-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      17,
+      19,
+      20,
+      22,
+      23
+     ]
+    }
+   ],
+   "body": "<p>The filter on <code>o_orderstatus</code> decides which rows reach the sum. Remove it and <code>total</code> changes, even though the column appears nowhere in the <code>SUM</code>. A lineage tool that follows only value flow would report that <code>total</code> does not depend on it.</p>\n<p>PROV separates these. Value flow is <code>prov:wasDerivedFrom</code>. Row-level effects are the weaker <code>prov:wasInfluencedBy</code>, recorded here on the output table with a role: <code>PREDICATE</code>, <code>JOIN_KEY</code>, <code>GROUP_KEY</code> or <code>ORDERING</code>. Each names the kind of logical operator it came through.</p>",
+   "predict": {
+    "q": "Is orders.o_orderstatus among the columns that total is derived from?",
+    "options": [
+     "Yes",
+     "No, it influences which rows are summed",
+     "Only for finished orders"
+    ],
+    "answer": 1,
+    "why": "total derives from l_extendedprice and l_discount. o_orderstatus appears as a PREDICATE influence on the output."
+   },
+   "exercises": [
+    {
+     "prompt": "List every row-level influence on :v1_output: the column, its role and the operator it came through.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?column ?role ?operator WHERE { :v1_output prov:qualifiedInfluence ?i . ?i prov:entity ?column ; prov:hadRole ?role ; pl:viaOperation ?operator }"
+    },
+    {
+     "prompt": "Find columns that influence the output but are not derived into any output column.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT DISTINCT ?column WHERE { :v1_output prov:wasInfluencedBy ?column FILTER NOT EXISTS { ?c a pl:OutputColumn ; prov:wasDerivedFrom ?column } }"
+    }
+   ],
+   "takeaway": "You can report what a change affects through row selection as well as through values."
+  },
+  {
+   "part": 1,
+   "title": "One variable, several DataFrames",
+   "question": "Which \"joined\" do you mean?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v1.ttl",
+     "label": "Spark run of v1"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-pipeline-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      19,
+      20,
+      21
+     ]
+    }
+   ],
+   "body": "<p>Python lets you reassign a name, so <code>joined</code> on line 22 is not the <code>joined</code> created on line 19. If the graph had one node per variable name, a question about \"joined\" would blend three different datasets.</p>\n<p>The extractor gives each assignment its own entity and links them with derivation, the same rule PROV applies to any revised thing: mint a new entity instead of mutating the old one.</p>",
+   "predict": {
+    "q": "How many distinct DataFrame values share the variable name joined?",
+    "options": [
+     "One",
+     "Two",
+     "Three"
+    ],
+    "answer": 2,
+    "why": "Lines 19, 20 and 21 each assign it, producing versions 0, 1 and 2."
+   },
+   "exercises": [
+    {
+     "prompt": "List each version of joined with its line and the version it was derived from, if any.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?value ?line ?previous WHERE { ?value pl:inPipeline :v1 ; pl:varName \"joined\" ; pl:line ?line OPTIONAL { ?value prov:wasDerivedFrom ?previous . ?previous pl:varName \"joined\" } }"
+    },
+    {
+     "prompt": "Which exact version of joined does the revenue value derive from?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?value WHERE { :v1_revenue_0 prov:wasDerivedFrom ?value . ?value pl:varName \"joined\" }"
+    }
+   ],
+   "takeaway": "You can refer to the exact DataFrame value at a point in the code."
+  },
+  {
+   "part": 2,
+   "title": "Joins and where duplicates enter",
+   "question": "Why can a correct join produce a wrong sum?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/fanout.ttl",
+     "label": "Join fan-out measurement"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v1.ttl",
+     "label": "Spark run of v1"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/fanout.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "body": "<p>Each order has several line items, so joining orders to lineitem repeats each order's columns once per line. That is correct for summing line values. It is wrong for summing an order-level column such as <code>o_totalprice</code>, because each order is now counted several times.</p>\n<p>Nothing in the schema warns you, and the query runs without error. The evidence is in the row counts and in comparing the same sum before and after the join.</p>",
+   "predict": {
+    "q": "Summing o_totalprice after the join, compared with before it, gives roughly:",
+    "options": [
+     "The same total",
+     "Twice the total",
+     "Five times the total"
+    ],
+    "answer": 2,
+    "why": "The sum over joined rows is 547,261,718,211.68 and the sum over orders is 109,702,414,613.69, a ratio of about 4.99."
+   },
+   "exercises": [
+    {
+     "prompt": "Return the order rows, the joined rows, and both sums from :fanout.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?orders ?joined ?overJoined ?overOrders WHERE { :fanout pl:orderRows ?orders ; pl:joinedRows ?joined ; pl:sumOverJoined ?overJoined ; pl:sumOverOrders ?overOrders }"
+    },
+    {
+     "prompt": "Which versions of joined have more rows than the filtered orders value :v1_valid_0?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?value ?rows WHERE { ?c a pl:RowCount ; pl:of ?value ; pl:rows ?rows . ?value pl:varName \"joined\" ; pl:inPipeline :v1 . ?b pl:of :v1_valid_0 ; pl:rows ?base FILTER(?rows > ?base) }"
+    }
+   ],
+   "takeaway": "You check row multiplication at each join before trusting an aggregate over its output."
+  },
+  {
+   "part": 2,
+   "title": "Opaque code: keep the unknown",
+   "question": "What can you honestly say about a Python UDF?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v1.ttl",
+     "label": "Column lineage of v1, from the analyzed plan"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/view-columns-v1.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v1",
+     "to": "v1",
+     "start": 13,
+     "mark": [
+      21,
+      22
+     ]
+    }
+   ],
+   "body": "<p><code>size_band</code> is a Python function. Spark's plan shows which column goes in and which comes out, but the body is opaque to it. The plan cannot say whether the output really depends on <code>l_quantity</code>, or how.</p>\n<p>A lineage tool has three options: drop the edge, claim a confirmed derivation, or record what is known. This graph does the third. The dependency is stored as an influence with <code>pl:certainty \"MAY\"</code>, so it is not reported as a <code>prov:wasDerivedFrom</code>. Because <code>band</code> is a grouping key, the uncertainty carries over to the grouping influence too.</p>",
+   "predict": {
+    "q": "What should the graph record about band and l_quantity?",
+    "options": [
+     "band is derived from l_quantity",
+     "band may depend on l_quantity",
+     "band has no inputs"
+    ],
+    "answer": 1,
+    "why": "l_quantity is passed to an opaque function. The input is known, but the plan does not establish how the output uses it."
+   },
+   "exercises": [
+    {
+     "prompt": "List every dependency marked MAY: the column and its role.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?column ?role WHERE { ?q pl:certainty \"MAY\" ; prov:entity ?column ; prov:hadRole ?role }"
+    },
+    {
+     "prompt": "Is l_quantity recorded as a confirmed derivation of any output column? Return such output columns (the correct answer has no rows).",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?output WHERE { ?output a pl:OutputColumn ; prov:wasDerivedFrom :col_lineitem_l_quantity }"
+    }
+   ],
+   "takeaway": "You can record uncertainty instead of inventing a precise answer."
+  },
+  {
+   "part": 3,
+   "title": "What changed between two versions",
+   "question": "Can a lineage diff detect a change in business logic?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/diff.ttl",
+     "label": "Comparison of pipeline versions"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v1.ttl",
+     "label": "Pipeline v1: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/pipeline-v2.ttl",
+     "label": "Pipeline v2: DataFrame values and operations"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v1.ttl",
+     "label": "Spark run of v1"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v2.ttl",
+     "label": "Spark run of v2"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/diff.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "v1 to v2",
+     "from": "v1",
+     "to": "v2",
+     "start": 27
+    }
+   ],
+   "body": "<p>Version 2 widens the order status filter from <code>F</code> to <code>F</code> and <code>P</code>. It is a one-line change, and it reads the same column in the same role.</p>\n<p>So the column lineage of the two versions is <b>identical</b>, yet the numbers are different. Lineage tells you which columns are connected. It does not tell you what the predicate says. A useful diff needs the statements and the measured output as well.</p>",
+   "predict": {
+    "q": "How many column lineage edges did the v1 to v2 change add or remove?",
+    "options": [
+     "None",
+     "One",
+     "Ten"
+    ],
+    "answer": 0,
+    "why": "The diff records 0 edges added and 0 removed, while all 10 output totals changed."
+   },
+   "exercises": [
+    {
+     "prompt": "For :diff_v1_v2, return lineage edges added, edges removed, changed statements, and output groups whose total changed.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?added ?removed ?statements ?groups WHERE { :diff_v1_v2 pl:lineageEdgesAdded ?added ; pl:lineageEdgesRemoved ?removed ; pl:changedStatements ?statements ; pl:outputGroupsChanged ?groups }"
+    },
+    {
+     "prompt": "Compare the measured rows of the filtered value in both versions.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?value ?rows WHERE { VALUES ?value { :v1_valid_0 :v2_valid_0 } ?c pl:of ?value ; pl:rows ?rows }"
+    }
+   ],
+   "takeaway": "You compare lineage, statements and measured output, because each catches changes the others miss."
+  },
+  {
+   "part": 3,
+   "title": "Audit one number",
+   "question": "How was this exact value computed?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/audit.ttl",
+     "label": "Independent recomputation"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v3.ttl",
+     "label": "Column lineage of v3"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/run-v3.ttl",
+     "label": "Spark run of v3"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/audit.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "revenue_v3, which computes net with exact decimal arithmetic",
+     "to": "v3",
+     "start": 41
+    }
+   ],
+   "body": "<p>An auditor asks about the largest number in the report. Lineage gives the recipe: the source columns, the filter, the joins and the grouping. To check it, a separate SQL query recomputed the value directly from the input tables, following that recipe.</p>\n<p>The check uses version 3 because it keeps every decimal digit of price times discount, so the sum is exact. The audit query expresses the opaque UDF as a <code>CASE</code> expression, so it verifies this output and these inputs. It does not prove the UDF is correct in general.</p>",
+   "predict": {
+    "q": "Does the independent recomputation match the reported total exactly?",
+    "options": [
+     "Yes, exactly",
+     "Only approximately",
+     "No"
+    ],
+    "answer": 0,
+    "why": "Both are 14,079,116,363.1501, from 247,062 line items in 118,889 orders."
+   },
+   "exercises": [
+    {
+     "prompt": "Return the reported value, the recomputed value and whether they match.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?reported ?recomputed ?matches WHERE { :audit_value pl:reported ?reported ; pl:recomputed ?recomputed ; pl:matches ?matches }"
+    },
+    {
+     "prompt": "How many line items, orders and customers contributed to the audited value?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?lines ?orders ?customers WHERE { :audit_value pl:contributingLines ?lines ; pl:contributingOrders ?orders ; pl:contributingCustomers ?customers }"
+    }
+   ],
+   "takeaway": "You can trace a reported number to its inputs and verify it independently."
+  },
+  {
+   "part": 3,
+   "title": "Capstone: FLOAT to DECIMAL impact report",
+   "question": "What breaks if we change how net is computed?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t5/common.ttl",
+     "label": "Input tables, columns, roles and tools"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/columns-v1.ttl",
+     "label": "Column lineage of v1, from the analyzed plan"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/diff.ttl",
+     "label": "Comparison of pipeline versions"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/impact.ttl",
+     "label": "Impact report and coverage"
+    },
+    {
+     "local": true,
+     "path": "captures/t5/impact.ttl",
+     "label": "Part drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "v1 to v3",
+     "from": "v1",
+     "to": "v3",
+     "start": 41
+    }
+   ],
+   "body": "<p>Version 1 casts prices to <code>float</code>. Version 3 keeps exact decimal arithmetic. A good impact report answers four questions from the evidence: which outputs can change, which cannot, whether row selection or ordering depends on the change, and what the analysis did <b>not</b> cover.</p>\n<p>The last question matters most. This analysis read one pipeline against one snapshot. It did not scan other repositories or external consumers, so it cannot say the change is safe for everyone. It can say exactly what it checked.</p>",
+   "predict": {
+    "q": "10 of 10 totals change. Does the ranking of the 10 groups change too?",
+    "options": [
+     "Yes",
+     "No",
+     "It cannot be measured"
+    ],
+    "answer": 1,
+    "why": "The largest difference is 1.280635, too small to reorder these groups in this snapshot. Ordering does depend on total, so a different snapshot could differ."
+   },
+   "exercises": [
+    {
+     "prompt": "Which output columns can the change affect through their values?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?affected WHERE { :impact pl:valueAffected ?affected }"
+    },
+    {
+     "prompt": "Return the groups compared, groups differing, the largest absolute difference, and whether the ranking stayed the same.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?compared ?differing ?largest ?same WHERE { :impact pl:groupsCompared ?compared ; pl:groupsDiffering ?differing ; pl:maxAbsDiff ?largest ; pl:rankingSame ?same }"
+    },
+    {
+     "prompt": "State the coverage: pipelines scanned, versions compared, opaque operations, and whether external consumers and other repositories were scanned.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX :     <urn:provlab:ckg#>\nSELECT ?pipelines ?versions ?opaque ?external ?repos WHERE { :coverage pl:pipelinesScanned ?pipelines ; pl:versionsCompared ?versions ; pl:opaqueOperations ?opaque ; pl:externalConsumersScanned ?external ; pl:otherRepositoriesScanned ?repos }"
+    }
+   ],
+   "takeaway": "You can write an impact report that states its evidence, its limits and what remains unchecked."
+  }
+ ]
+}

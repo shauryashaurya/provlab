@@ -1,0 +1,160 @@
+{
+ "audit": [
+  {
+   "id": "s1_dead",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "s2_reuse",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "s3_simplify",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "s4_hoist",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "s5_reorder",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "s6_fuse",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "s7_reuse_qty",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "x_dead_guard",
+   "verdict": "refuted",
+   "trials": 5000,
+   "randomDifferences": 1942,
+   "parentOutcome": "ZeroDivisionError",
+   "candidateOutcome": "(0, 0, 0, 0)",
+   "counterexampleConfirmed": true,
+   "agrees": true
+  },
+  {
+   "id": "x_text_reuse",
+   "verdict": "refuted",
+   "trials": 5000,
+   "randomDifferences": 78,
+   "parentOutcome": "(0, 1, 0, 0)",
+   "candidateOutcome": "(0, 0, 0, 0)",
+   "counterexampleConfirmed": true,
+   "agrees": true
+  },
+  {
+   "id": "x_divide_first",
+   "verdict": "refuted",
+   "trials": 5000,
+   "randomDifferences": 1035,
+   "parentOutcome": "(-688, 1, 12, 0)",
+   "candidateOutcome": "(-9500, 1, 12, 0)",
+   "counterexampleConfirmed": true,
+   "agrees": true
+  },
+  {
+   "id": "x_hoist_fee",
+   "verdict": "refuted",
+   "trials": 5000,
+   "randomDifferences": 125,
+   "parentOutcome": "(0, 0, 0, 0)",
+   "candidateOutcome": "ZeroDivisionError",
+   "counterexampleConfirmed": true,
+   "agrees": true
+  },
+  {
+   "id": "x_reorder_guard",
+   "verdict": "refuted",
+   "trials": 5000,
+   "randomDifferences": 151,
+   "parentOutcome": "(0, 0, 0, 0)",
+   "candidateOutcome": "ZeroDivisionError",
+   "counterexampleConfirmed": true,
+   "agrees": true
+  },
+  {
+   "id": "x_fuse_top",
+   "verdict": "refuted",
+   "trials": 5000,
+   "randomDifferences": 23,
+   "parentOutcome": "(-999995, 0, 1000, 2)",
+   "candidateOutcome": "(-999995, 0, 1000, 1)",
+   "counterexampleConfirmed": true,
+   "agrees": true
+  },
+  {
+   "id": "x_float_assoc",
+   "verdict": "refuted",
+   "trials": 5000,
+   "randomDifferences": 1168,
+   "parentOutcome": "8.909090961747044e-308",
+   "candidateOutcome": "8.909090961747042e-308",
+   "counterexampleConfirmed": true,
+   "agrees": true
+  },
+  {
+   "id": "s_int_assoc",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  },
+  {
+   "id": "chain",
+   "verdict": "proved",
+   "trials": 5000,
+   "randomDifferences": 0,
+   "agrees": true
+  }
+ ],
+ "assumptionBroken": {
+  "id": "one_shot_iterator",
+  "candidate": "s6_fuse",
+  "rows": [
+   {
+    "qty": 12,
+    "price": 3,
+    "discount": 1,
+    "pack": 1
+   }
+  ],
+  "args": {
+   "tax_bp": 0,
+   "batch": 1,
+   "limit": 0
+  },
+  "listParent": "(1024, 1, 12, 1)",
+  "listCandidate": "(1024, 1, 12, 1)",
+  "iteratorParent": "(1024, 1, 0, 0)",
+  "iteratorCandidate": "(1024, 1, 12, 0)",
+  "differsOnList": false,
+  "differsOnIterator": true
+ }
+}

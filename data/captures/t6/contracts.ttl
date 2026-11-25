@@ -1,0 +1,80 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:meaning a prov:Entity, pl:BusinessTerm ;
+  rdfs:label "net_revenue" ;
+  pl:definition "Revenue from finished orders after discount, excluding returned line items" ;
+  pl:note "This business definition was written for the tutorial so that intent can be compared with observed logic" .
+:contract_total a prov:Entity, pl:Contract ;
+  rdfs:label "contract on total" ;
+  pl:onOutput "total" ;
+  pl:expectedType "decimal(38,4)" ;
+  pl:statement "total is an exact decimal that keeps the four fractional digits of price times discount" .
+:req0 a prov:Entity, pl:RequiredPredicate ;
+  rdfs:label "only finished orders count" ;
+  pl:ofTerm :meaning ;
+  pl:onColumn :col_orders_o_orderstatus ;
+  pl:statement "only finished orders count" .
+:req0_v1 a prov:Entity, pl:IntentCheck ;
+  rdfs:label "v1: present" ;
+  pl:requirement :req0 ;
+  pl:checksVersion :v1 ;
+  pl:satisfied true .
+:req0_v2 a prov:Entity, pl:IntentCheck ;
+  rdfs:label "v2: present" ;
+  pl:requirement :req0 ;
+  pl:checksVersion :v2 ;
+  pl:satisfied true .
+:req0_v3 a prov:Entity, pl:IntentCheck ;
+  rdfs:label "v3: present" ;
+  pl:requirement :req0 ;
+  pl:checksVersion :v3 ;
+  pl:satisfied true .
+:req1 a prov:Entity, pl:RequiredPredicate ;
+  rdfs:label "returned line items do not count" ;
+  pl:ofTerm :meaning ;
+  pl:onColumn :col_lineitem_l_returnflag ;
+  pl:statement "returned line items do not count" .
+:req1_v1 a prov:Entity, pl:IntentCheck ;
+  rdfs:label "v1: missing" ;
+  pl:requirement :req1 ;
+  pl:checksVersion :v1 ;
+  pl:satisfied false .
+:req1_v2 a prov:Entity, pl:IntentCheck ;
+  rdfs:label "v2: missing" ;
+  pl:requirement :req1 ;
+  pl:checksVersion :v2 ;
+  pl:satisfied false .
+:req1_v3 a prov:Entity, pl:IntentCheck ;
+  rdfs:label "v3: missing" ;
+  pl:requirement :req1 ;
+  pl:checksVersion :v3 ;
+  pl:satisfied false .
+:contract_v1 a prov:Entity, pl:ContractCheck ;
+  rdfs:label "v1: double" ;
+  pl:contract :contract_total ;
+  pl:checksVersion :v1 ;
+  pl:observedType "double" ;
+  pl:satisfied false .
+:contract_v2 a prov:Entity, pl:ContractCheck ;
+  rdfs:label "v2: double" ;
+  pl:contract :contract_total ;
+  pl:checksVersion :v2 ;
+  pl:observedType "double" ;
+  pl:satisfied false .
+:contract_v3 a prov:Entity, pl:ContractCheck ;
+  rdfs:label "v3: decimal(38,4)" ;
+  pl:contract :contract_total ;
+  pl:checksVersion :v3 ;
+  pl:observedType "decimal(38,4)" ;
+  pl:satisfied true .
+:meaning_gap a prov:Entity, pl:IntentGap ;
+  rdfs:label "returned lines counted" ;
+  pl:ofTerm :meaning ;
+  pl:includedTotal "105483564127.1350"^^xsd:decimal ;
+  pl:returnedTotal "52492084049.0958"^^xsd:decimal ;
+  pl:returnedLines 1444482 ;
+  pl:returnedPercent "49.76"^^xsd:decimal .

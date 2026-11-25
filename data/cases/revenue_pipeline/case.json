@@ -1,0 +1,38 @@
+{
+ "schema": "pipeline-case",
+ "id": "revenue_pipeline",
+ "title": "Revenue pipeline on generated TPC-H tables",
+ "captureDirs": ["t5", "t6"],
+ "origin": "written for this tutorial, following the pipeline shape in section 7 of computational_knowledge_graph_design.md",
+ "pipelines": "pipeline.py",
+ "data": { "generator": "tpchgen-cli", "scaleFactor": "1", "tables": ["lineitem", "orders", "customer"] },
+ "conf": {
+  "spark.sql.adaptive.enabled": "false",
+  "spark.sql.autoBroadcastJoinThreshold": "10485760",
+  "spark.sql.shuffle.partitions": "64",
+  "spark.ui.port": "4053",
+  "spark.driver.memory": "8g",
+  "spark.ui.showConsoleProgress": "false"
+ },
+ "versions": [
+  { "id": "v1", "function": "revenue_v1", "change": "original pipeline, net computed as float" },
+  { "id": "v2", "function": "revenue_v2", "parent": "v1", "change": "order status filter widened from F to F and P" },
+  { "id": "v3", "function": "revenue_v3", "parent": "v1", "change": "net computed with exact decimal arithmetic instead of float" }
+ ],
+ "capstone": { "id": "cap", "function": "top_customers" },
+ "conditional": { "function": "revenue_conditional", "parameter": "exclude_returns", "observedValue": false },
+ "meaning": {
+  "term": "net_revenue",
+  "definition": "Revenue from finished orders after discount, excluding returned line items",
+  "note": "This business definition was written for the tutorial so that intent can be compared with observed logic",
+  "requiredPredicates": [
+   { "column": "orders.o_orderstatus", "statement": "only finished orders count" },
+   { "column": "lineitem.l_returnflag", "statement": "returned line items do not count" }
+  ]
+ },
+ "contract": {
+  "output": "total",
+  "expectedType": "decimal(38,4)",
+  "statement": "total is an exact decimal that keeps the four fractional digits of price times discount"
+ }
+}

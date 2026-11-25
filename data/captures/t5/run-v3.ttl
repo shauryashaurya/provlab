@@ -1,0 +1,170 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:run_v3 a prov:Activity, pl:Run ;
+  rdfs:label "Spark run v3" ;
+  pl:durationMs "64745.7"^^xsd:decimal ;
+  pl:jobs 3 ;
+  pl:stages 12 ;
+  pl:shuffleWriteBytes 137248116 ;
+  prov:used :v3, :tbl_customer, :tbl_lineitem, :tbl_orders ;
+  prov:wasAssociatedWith :spark .
+:v3_output prov:wasGeneratedBy :run_v3 ;
+  pl:realizes :v3_ranked_0 .
+:count_v3 a prov:Activity, pl:CountRun ;
+  rdfs:label "row counts v3" ;
+  prov:used :v3 ;
+  prov:wasAssociatedWith :spark .
+:rc_v3_orders_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "orders v0: 1500000 rows" ;
+  pl:of :v3_orders_0 ;
+  pl:rows 1500000 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_lineitem_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "lineitem v0: 6001215 rows" ;
+  pl:of :v3_lineitem_0 ;
+  pl:rows 6001215 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_customer_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "customer v0: 150000 rows" ;
+  pl:of :v3_customer_0 ;
+  pl:rows 150000 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_valid_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "valid v0: 729413 rows" ;
+  pl:of :v3_valid_0 ;
+  pl:rows 729413 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_lines_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "lines v0: 6001215 rows" ;
+  pl:of :v3_lines_0 ;
+  pl:rows 6001215 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_joined_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "joined v0: 2901744 rows" ;
+  pl:of :v3_joined_0 ;
+  pl:rows 2901744 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_joined_1 a prov:Entity, pl:RowCount ;
+  rdfs:label "joined v1: 2901744 rows" ;
+  pl:of :v3_joined_1 ;
+  pl:rows 2901744 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_joined_2 a prov:Entity, pl:RowCount ;
+  rdfs:label "joined v2: 2901744 rows" ;
+  pl:of :v3_joined_2 ;
+  pl:rows 2901744 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_revenue_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "revenue v0: 10 rows" ;
+  pl:of :v3_revenue_0 ;
+  pl:rows 10 ;
+  prov:wasGeneratedBy :count_v3 .
+:rc_v3_ranked_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "ranked v0: 10 rows" ;
+  pl:of :v3_ranked_0 ;
+  pl:rows 10 ;
+  prov:wasGeneratedBy :count_v3 .
+:v3_row0 a prov:Entity, pl:OutputRow ;
+  rdfs:label "BUILDING bulk" ;
+  pl:rowOf :v3_output ;
+  pl:rank 1 ;
+  pl:segment "BUILDING" ;
+  pl:band "bulk" ;
+  pl:total "14079116363.1501"^^xsd:decimal ;
+  pl:lineCount 247062 ;
+  pl:orderCount 118889 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row1 a prov:Entity, pl:OutputRow ;
+  rdfs:label "HOUSEHOLD bulk" ;
+  pl:rowOf :v3_output ;
+  pl:rank 2 ;
+  pl:segment "HOUSEHOLD" ;
+  pl:band "bulk" ;
+  pl:total "13885442816.7009"^^xsd:decimal ;
+  pl:lineCount 243632 ;
+  pl:orderCount 117287 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row2 a prov:Entity, pl:OutputRow ;
+  rdfs:label "MACHINERY bulk" ;
+  pl:rowOf :v3_output ;
+  pl:rank 3 ;
+  pl:segment "MACHINERY" ;
+  pl:band "bulk" ;
+  pl:total "13859483359.4114"^^xsd:decimal ;
+  pl:lineCount 243206 ;
+  pl:orderCount 117010 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row3 a prov:Entity, pl:OutputRow ;
+  rdfs:label "FURNITURE bulk" ;
+  pl:rowOf :v3_output ;
+  pl:rank 4 ;
+  pl:segment "FURNITURE" ;
+  pl:band "bulk" ;
+  pl:total "13852411700.5293"^^xsd:decimal ;
+  pl:lineCount 243210 ;
+  pl:orderCount 117007 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row4 a prov:Entity, pl:OutputRow ;
+  rdfs:label "AUTOMOBILE bulk" ;
+  pl:rowOf :v3_output ;
+  pl:rank 5 ;
+  pl:segment "AUTOMOBILE" ;
+  pl:band "bulk" ;
+  pl:total "13842328943.1398"^^xsd:decimal ;
+  pl:lineCount 242769 ;
+  pl:orderCount 116851 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row5 a prov:Entity, pl:OutputRow ;
+  rdfs:label "BUILDING regular" ;
+  pl:rowOf :v3_output ;
+  pl:rank 6 ;
+  pl:segment "BUILDING" ;
+  pl:band "regular" ;
+  pl:total "7272253892.3909"^^xsd:decimal ;
+  pl:lineCount 339696 ;
+  pl:orderCount 132155 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row6 a prov:Entity, pl:OutputRow ;
+  rdfs:label "MACHINERY regular" ;
+  pl:rowOf :v3_output ;
+  pl:rank 7 ;
+  pl:segment "MACHINERY" ;
+  pl:band "regular" ;
+  pl:total "7199843664.4897"^^xsd:decimal ;
+  pl:lineCount 336833 ;
+  pl:orderCount 130540 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row7 a prov:Entity, pl:OutputRow ;
+  rdfs:label "HOUSEHOLD regular" ;
+  pl:rowOf :v3_output ;
+  pl:rank 8 ;
+  pl:segment "HOUSEHOLD" ;
+  pl:band "regular" ;
+  pl:total "7184139691.3247"^^xsd:decimal ;
+  pl:lineCount 336241 ;
+  pl:orderCount 130474 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row8 a prov:Entity, pl:OutputRow ;
+  rdfs:label "FURNITURE regular" ;
+  pl:rowOf :v3_output ;
+  pl:rank 9 ;
+  pl:segment "FURNITURE" ;
+  pl:band "regular" ;
+  pl:total "7170626893.7655"^^xsd:decimal ;
+  pl:lineCount 335408 ;
+  pl:orderCount 130096 ;
+  prov:wasGeneratedBy :run_v3 .
+:v3_row9 a prov:Entity, pl:OutputRow ;
+  rdfs:label "AUTOMOBILE regular" ;
+  pl:rowOf :v3_output ;
+  pl:rank 10 ;
+  pl:segment "AUTOMOBILE" ;
+  pl:band "regular" ;
+  pl:total "7137916802.2327"^^xsd:decimal ;
+  pl:lineCount 333687 ;
+  pl:orderCount 129649 ;
+  prov:wasGeneratedBy :run_v3 .

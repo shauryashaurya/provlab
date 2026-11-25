@@ -1,0 +1,14 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_x_dead_guard a prov:Plan ; prov:wasRevisionOf :v_s1_dead .
+:v_s1_dead a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_x_dead_guard a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_dead_guard" ; prov:used :v_s1_dead, :v_x_dead_guard ; prov:wasAssociatedWith :z3 .
+:verdict_x_dead_guard a prov:Entity, pl:Verdict ; rdfs:label "x_dead_guard: refuted" ; pl:about :v_x_dead_guard ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_dead_guard ; prov:wasDerivedFrom :v_s1_dead, :v_x_dead_guard ;
+  pl:counterexample "{\"args\": {\"batch\": 1, \"limit\": 0, \"tax_bp\": 0}, \"rows\": [{\"discount\": 0, \"pack\": 0, \"price\": 0, \"qty\": 0}]}" ; pl:counterexampleRows 1 .
+:check_x_dead_guard_value_not_in_output_lineage a prov:Entity, pl:PreconditionCheck ; rdfs:label "value not in output lineage: holds" ; prov:wasDerivedFrom :v_x_dead_guard ; pl:about :v_x_dead_guard ; pl:precondition :pre_value_not_in_output_lineage ; pl:holds true .
+:check_x_dead_guard_removed_operation_cannot_raise a prov:Entity, pl:PreconditionCheck ; rdfs:label "removed operation cannot raise: fails" ; prov:wasDerivedFrom :v_x_dead_guard ; pl:about :v_x_dead_guard ; pl:precondition :pre_removed_operation_cannot_raise ; pl:holds false .

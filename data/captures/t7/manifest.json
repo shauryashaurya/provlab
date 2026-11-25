@@ -1,0 +1,55 @@
+{
+ "run": {
+  "spark": "4.3.0",
+  "python": "3.11.14",
+  "java": "21.0.9",
+  "generator": "tpchgen-cli 4.0.0",
+  "scaleFactor": "1",
+  "master": "local[8]",
+  "rounds": 5,
+  "conf": {
+   "spark.sql.adaptive.enabled": "false",
+   "spark.sql.autoBroadcastJoinThreshold": "-1",
+   "spark.sql.shuffle.partitions": "64",
+   "spark.ui.port": "4051",
+   "spark.driver.memory": "8g",
+   "spark.ui.showConsoleProgress": "false"
+  },
+  "inputs": {
+   "lineitem": {
+    "sha256": "e48f1ecdb0c0353b274f2311855d8a81f6c5d503e68f93b72f92096ba1ed1863",
+    "bytes": 231672087,
+    "rows": 6001215
+   },
+   "orders": {
+    "sha256": "aca56cd0122f61cc470e2dc228ef5dcf93c5b161dbfbf90f0e544037270abbc6",
+    "bytes": 63489711,
+    "rows": 1500000
+   },
+   "customer": {
+    "sha256": "d0aa6cc1de7bc48f4e5598281f4e6a11048636cdf5952346c4c905754674f9f5",
+    "bytes": 13924285,
+    "rows": 150000
+   }
+  },
+  "code": {
+   "scenarios.py": "b9877c120eb4d18999dac776fcb1b5953c5280c1026c320ccf17c5923177c0b3",
+   "run.py": "61bb0dc56d4dbc1320a48cb58f7863db8a6b78b3a00050e3ca4a23b3a6ca5260"
+  }
+ },
+ "files": {
+  "common.ttl": "f3b00ea68f7e1d53af7a0bb46ceba87dfade0e720dcd11baa291b6d155ab549e",
+  "overview.ttl": "565092ffedbbb90f73e24eac2fb3c572162c53dffdf7b67f7a046b9492840263",
+  "rules.ttl": "64331c7e0f4f5ac7e23587fca195b297472e419405d4c776f2281c1422e119ac",
+  "validation.ttl": "bda28f7de24f8eef51c2dfd2c3c2e0a43a5c811814fd971d512a492db354c64b",
+  "benchmarks.ttl": "cb864a63caf9ab45ce9524a2776849e4babb5085bcd543a4fb0eb0d1b4620cbb",
+  "redundancy.ttl": "f0d51066933aa421c001016b305ef9f3d84e3cdfb695c7ea06812fed5557113c",
+  "scenario-pushdown_valid.ttl": "460eaf44dc4c271891f4a60a4d26ab57ea35b2a398caf774fe5836d0d77f594a",
+  "scenario-pushdown_invalid.ttl": "fab9e490179c86f01471495ce1f3de4c25a37cff231f0d31e25f9a31de4f9f3f",
+  "scenario-repartition.ttl": "beca384992c021817305b5263c13f147f646ce2a90c9e691b8c598584ce93114",
+  "scenario-repeated_scan.ttl": "7889b5c5bd610b49301eb0d06be9023b109e421f0e4a3770c501ba0ba2166ee8",
+  "scenario-join_strategy.ttl": "8accb79b0299cba218054d4908d84db642ab1df3b65ed49aa6215be6664fb937",
+  "scenario-skew.ttl": "8452fd01bcb0beed7bb0fe3f430879e23535647ac0ac9ad018fbf9d35ca86e95",
+  "scenario-udf.ttl": "e271ac455e86b1600e5ce78075d0a44c038fd123b95f8d048f502e931e3675a3"
+ }
+}

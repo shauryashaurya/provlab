@@ -1,0 +1,68 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Static optimization case",
+ "description": "Input to capture/t16: Python programs and candidate rewrites that Z3 proves or refutes without running them. A generator writes one directory in data/cases with this case.json and the program files.",
+ "type": "object",
+ "required": ["schema", "id", "title", "captureDir", "origin", "programs", "final", "rules", "assumptions", "slices", "steps"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": { "const": "optimization-case" },
+  "id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Must equal the directory name" },
+  "title": { "type": "string" },
+  "captureDir": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Output goes to data/captures/<captureDir>" },
+  "origin": { "type": "string", "description": "Where the code came from, for example a pinned repository or a generator version" },
+  "programs": {
+   "type": "object", "minProperties": 1,
+   "description": "Version id to .py file. Each file holds one function in the subset the prover accepts: integers (or params annotated float), + - * //, single > < != comparisons, and, if, for over rows, one final return.",
+   "additionalProperties": { "type": "string", "pattern": "\\.py$" }
+  },
+  "final": { "type": "string", "description": "Step id at the end of the accepted chain" },
+  "rules": {
+   "type": "object", "minProperties": 1,
+   "additionalProperties": {
+    "type": "object", "required": ["label", "preconditions"], "additionalProperties": false,
+    "properties": { "label": { "type": "string" }, "preconditions": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+   }
+  },
+  "assumptions": {
+   "type": "array",
+   "items": {
+    "type": "object", "required": ["id", "statement", "scope"], "additionalProperties": false,
+    "properties": {
+     "id": { "type": "string" },
+     "statement": { "type": "string" },
+     "scope": { "type": "string", "pattern": "^(all|rows|rule:[a-z_]+)$", "description": "all proofs, proofs over rows, or one rule" }
+    }
+   }
+  },
+  "slices": { "type": "object", "description": "Graph slice name to the variable names it draws", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+  "assumptionTest": {
+   "type": "object", "required": ["id", "assumption", "parent", "candidate", "rows", "args"], "additionalProperties": false,
+   "description": "Optional audit that deliberately breaks one assumption",
+   "properties": { "id": { "type": "string" }, "assumption": { "type": "string" }, "parent": { "type": "string" }, "candidate": { "type": "string" }, "rows": { "type": "array" }, "args": { "type": "object" } }
+  },
+  "steps": {
+   "type": "array", "minItems": 1,
+   "items": {
+    "type": "object", "required": ["id", "parent", "rule", "pre", "edits"], "additionalProperties": false,
+    "properties": {
+     "id": { "type": "string" },
+     "parent": { "type": "string", "description": "A program id or an earlier step id" },
+     "rule": { "type": "string" },
+     "pre": {
+      "type": "array", "minItems": 1,
+      "description": "Which precondition check to run and its arguments",
+      "prefixItems": [{ "enum": ["dead", "same", "implied", "hoist", "guarded", "fuse", "exact", "assoc"] }]
+     },
+     "edits": {
+      "type": "array", "minItems": 1,
+      "items": {
+       "type": "object", "required": ["find", "replace"], "additionalProperties": false,
+       "properties": { "find": { "type": "string", "description": "Exact text that must occur once in the parent" }, "replace": { "type": "string" } }
+      }
+     }
+    }
+   }
+  }
+ }
+}

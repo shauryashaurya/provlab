@@ -1,0 +1,63 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:base_units_0 a prov:Entity, pl:Value ; rdfs:label "units v0" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 0 ; pl:line 4 ;
+  prov:wasGeneratedBy :base_op2 .
+:base_top_0 a prov:Entity, pl:Value ; rdfs:label "top v0" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 0 ; pl:line 5 ;
+  prov:wasGeneratedBy :base_op3 .
+:base_r_1 a prov:Entity, pl:Value ; rdfs:label "r v1" ; pl:inProgram :v_base ; pl:varName "r" ; pl:version 1 ; pl:line 21 .
+:base_units_1 a prov:Entity, pl:Value ; rdfs:label "units v1" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 1 ; pl:line 21 ;
+  prov:wasGeneratedBy :base_op36 ;
+  prov:wasDerivedFrom :base_units_0 ;
+  pl:loopBackFrom :base_units_3 .
+:base_t_16 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L23" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 16 ; pl:line 23 ;
+  prov:wasGeneratedBy :base_op39 ;
+  prov:wasDerivedFrom :base_r_1 .
+:base_units_2 a prov:Entity, pl:Value ; rdfs:label "units v2" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 2 ; pl:line 23 ;
+  prov:wasGeneratedBy :base_op40 ;
+  prov:wasDerivedFrom :base_units_1 ;
+  prov:wasDerivedFrom :base_t_16 .
+:base_units_3 a prov:Entity, pl:Value ; rdfs:label "units v3" ; pl:inProgram :v_base ; pl:varName "units" ; pl:version 3 ; pl:line 22 ;
+  prov:wasGeneratedBy :base_op41 ;
+  prov:wasDerivedFrom :base_units_1 ;
+  prov:wasDerivedFrom :base_units_2 .
+:base_top_1 a prov:Entity, pl:Value ; rdfs:label "top v1" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 1 ; pl:line 24 ;
+  prov:wasGeneratedBy :base_op43 ;
+  prov:wasDerivedFrom :base_top_0 ;
+  pl:loopBackFrom :base_top_3 .
+:base_top_2 a prov:Entity, pl:Value ; rdfs:label "top v2" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 2 ; pl:line 26 ;
+  prov:wasGeneratedBy :base_op49 ;
+  prov:wasDerivedFrom :base_top_1 .
+:base_top_3 a prov:Entity, pl:Value ; rdfs:label "top v3" ; pl:inProgram :v_base ; pl:varName "top" ; pl:version 3 ; pl:line 25 ;
+  prov:wasGeneratedBy :base_op50 ;
+  prov:wasDerivedFrom :base_top_1 ;
+  prov:wasDerivedFrom :base_top_2 .
+:base_op2 a prov:Activity, pl:Operation ; rdfs:label "const L4" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 4 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op3 a prov:Activity, pl:Operation ; rdfs:label "const L5" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 5 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op36 a prov:Activity, pl:Operation ; rdfs:label "phi L21" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 21 ; pl:canonical "phi(base_units_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_units_0 .
+:base_op39 a prov:Activity, pl:Operation ; rdfs:label "read qty L23" ; pl:inProgram :v_base ; pl:op "field:qty" ; pl:line 23 ; pl:canonical "field:qty(base_r_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_r_1 .
+:base_op40 a prov:Activity, pl:Operation ; rdfs:label "+ L23" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 23 ; pl:canonical "add(base_units_1,base_t_16)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_units_1 ;
+  prov:used :base_t_16 .
+:base_op41 a prov:Activity, pl:Operation ; rdfs:label "merge L22" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 22 ; pl:canonical "merge(base_units_1,base_units_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop1 ;
+  prov:used :base_units_1 ;
+  prov:used :base_units_2 .
+:base_op43 a prov:Activity, pl:Operation ; rdfs:label "phi L24" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 24 ; pl:canonical "phi(base_top_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_top_0 .
+:base_op49 a prov:Activity, pl:Operation ; rdfs:label "+ L26" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 26 ; pl:canonical "add(base_top_1,const:1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_top_1 .
+:base_op50 a prov:Activity, pl:Operation ; rdfs:label "merge L25" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 25 ; pl:canonical "merge(base_top_1,base_top_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop2 ;
+  prov:used :base_top_1 ;
+  prov:used :base_top_2 .

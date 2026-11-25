@@ -1,0 +1,98 @@
+{
+ "run": {
+  "spark": "4.3.0",
+  "polars": "2.1.0",
+  "python": "3.11.14",
+  "java": "21.0.9",
+  "generator": "tpchgen-cli 4.0.0",
+  "scaleFactor": "1",
+  "master": "local[8]",
+  "conf": {
+   "spark.sql.adaptive.enabled": "false",
+   "spark.sql.autoBroadcastJoinThreshold": "10485760",
+   "spark.sql.shuffle.partitions": "64",
+   "spark.ui.port": "4053",
+   "spark.driver.memory": "8g",
+   "spark.ui.showConsoleProgress": "false"
+  },
+  "inputs": {
+   "lineitem": {
+    "sha256": "e48f1ecdb0c0353b274f2311855d8a81f6c5d503e68f93b72f92096ba1ed1863",
+    "rows": 6001215,
+    "columns": {
+     "l_orderkey": "bigint",
+     "l_partkey": "bigint",
+     "l_suppkey": "bigint",
+     "l_linenumber": "int",
+     "l_quantity": "decimal(15,2)",
+     "l_extendedprice": "decimal(15,2)",
+     "l_discount": "decimal(15,2)",
+     "l_tax": "decimal(15,2)",
+     "l_returnflag": "string",
+     "l_linestatus": "string",
+     "l_shipdate": "date",
+     "l_commitdate": "date",
+     "l_receiptdate": "date",
+     "l_shipinstruct": "string",
+     "l_shipmode": "string",
+     "l_comment": "string"
+    }
+   },
+   "orders": {
+    "sha256": "aca56cd0122f61cc470e2dc228ef5dcf93c5b161dbfbf90f0e544037270abbc6",
+    "rows": 1500000,
+    "columns": {
+     "o_orderkey": "bigint",
+     "o_custkey": "bigint",
+     "o_orderstatus": "string",
+     "o_totalprice": "decimal(15,2)",
+     "o_orderdate": "date",
+     "o_orderpriority": "string",
+     "o_clerk": "string",
+     "o_shippriority": "int",
+     "o_comment": "string"
+    }
+   },
+   "customer": {
+    "sha256": "d0aa6cc1de7bc48f4e5598281f4e6a11048636cdf5952346c4c905754674f9f5",
+    "rows": 150000,
+    "columns": {
+     "c_custkey": "bigint",
+     "c_name": "string",
+     "c_address": "string",
+     "c_nationkey": "bigint",
+     "c_phone": "string",
+     "c_acctbal": "decimal(15,2)",
+     "c_mktsegment": "string",
+     "c_comment": "string"
+    }
+   }
+  },
+  "code": {
+   "pipeline.py": "7cffea6d047b5b39e164c37de20b7e12a89bc38a9144728612c193ecfd5ad57d",
+   "run.py": "4fc3ba4925b2cd907ad5f10621c91b142913b358a614c2b201f597ddb37ad38b",
+   "plans.py": "107b88f1b8fee20f52cf8c01e89c92199f0313a2917fa001652c4aa414caae66"
+  }
+ },
+ "files": {
+  "common.ttl": "29937213c11b7eec5e06b2e474317b1dee1227cc407796add01fdc1d9a286954",
+  "pipeline-v1.ttl": "02d2e9225c171be5f1b0451a3e24abebe9f17a63512a36addba74197b1de7753",
+  "columns-v1.ttl": "a2e1115119d929a897f4f8f583dcc8c7a506fea5c639b5381d6bde5729dea2cb",
+  "run-v1.ttl": "a8b6846f4b1fb11c6274bfbbc422dbd41d21af4e3b7ea00f75d0df6fad553fa5",
+  "pipeline-v2.ttl": "d9fb78fbef95f8cdc82179a336d980b1700d02e167135f42768aa029f4d26cc4",
+  "columns-v2.ttl": "2229f7c1039c0ea7115d6d3d0f35f3784bec921c03bf62484e6d6a7bde28035d",
+  "run-v2.ttl": "984eadbb0252fe4b8030719810306c4d82c09c4cc1f58765157b1ed12a494d8f",
+  "pipeline-v3.ttl": "0a9804f6999afabccf88c5a5c0b4a2fdb7977b7d0ec0f4b5ea24055d4cda5beb",
+  "columns-v3.ttl": "baa06c1ef488abf58fd259c5dada4de1b7c3d20e6178e9922144240ccbb05633",
+  "run-v3.ttl": "a5cf662c5956ce9f8ae0e60bd234cd6483c094e7ed36afcb29418775ed03426b",
+  "view-pipeline-v1.ttl": "4f7b5825f7bd89ac1c3e60f658e512bd31ca283b8d8c4d1913dc10ccbb73e9d6",
+  "view-columns-v1.ttl": "faa4e0716831408b8578926acbd24aacce7ac3e690b8975529b2d3094eab8a00",
+  "diff.ttl": "e9460530b13c432f262718d8113f3b26d8b98c3aba5ca72d30eebe99a13e30c5",
+  "fanout.ttl": "617752cc1c9bebc215cedc0611babf23f1bb47307f3f96ba784f0069d239b0fd",
+  "audit.ttl": "ecca14d80fb891aaff57342c1acf046ec38072c52011ba6e847e1540fcb5e708",
+  "impact.ttl": "3102f6e9873745c69d1fc6093e4a30e49429b3704ab3ee33a412474fd687743e",
+  "src/v1.py": "54f054b7e8f92315a6a4ed73a1f58b4c09e3c06b85f608d66d6cb427b2ff5d5e",
+  "src/v2.py": "7c93db18bb835402275320beb3bc5a62641b1c1d640326a4f8fb7e2b3792b620",
+  "src/v3.py": "a9e3e25affa958ff03f0a7b3f7df5f3a94fb58fb19893fc5c5cdb084940d9f27"
+ }
+}

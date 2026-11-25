@@ -1,0 +1,165 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:g1_file a prov:Entity, pl:SourceFile ;
+  rdfs:label "pipeline.py" ;
+  pl:projection "G1" ;
+  pl:sha256 "7cffea6d047b5b39e164c37de20b7e12a89bc38a9144728612c193ecfd5ad57d" .
+:g1_v1_fn a prov:Entity, pl:Function ;
+  rdfs:label "revenue_v1" ;
+  pl:projection "G1" ;
+  pl:line 13 ;
+  pl:inFile :g1_file .
+:g1_v1_s14 a prov:Entity, pl:Statement ;
+  rdfs:label "L14: orders =" ;
+  pl:projection "G1" ;
+  pl:line 14 ;
+  pl:sourceText "orders = tables['orders']" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_orders_0 ;
+  pl:implementsOperator :g2_v1_n6 .
+:g1_v1_s15 a prov:Entity, pl:Statement ;
+  rdfs:label "L15: lineitem =" ;
+  pl:projection "G1" ;
+  pl:line 15 ;
+  pl:sourceText "lineitem = tables['lineitem']" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_lineitem_0 ;
+  pl:implementsOperator :g2_v1_n8 .
+:g1_v1_s16 a prov:Entity, pl:Statement ;
+  rdfs:label "L16: customer =" ;
+  pl:projection "G1" ;
+  pl:line 16 ;
+  pl:sourceText "customer = tables['customer']" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_customer_0 ;
+  pl:implementsOperator :g2_v1_n9 .
+:g1_v1_s17 a prov:Entity, pl:Statement ;
+  rdfs:label "L17: valid =" ;
+  pl:projection "G1" ;
+  pl:line 17 ;
+  pl:sourceText "valid = orders.filter(F.col('o_orderstatus') == 'F')" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_valid_0 ;
+  pl:implementsOperator :g2_v1_n5 .
+:g1_v1_s17_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "filter" ;
+  pl:projection "G1" ;
+  pl:method "filter" ;
+  pl:inStatement :g1_v1_s17 .
+:g1_v1_s18 a prov:Entity, pl:Statement ;
+  rdfs:label "L18: lines =" ;
+  pl:projection "G1" ;
+  pl:line 18 ;
+  pl:sourceText "lines = lineitem.withColumn('net', F.col('l_extendedprice').cast('float') * (1 - F.col('l_discount').cast('float')))" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_lines_0 ;
+  pl:implementsOperator :g2_v1_n7 .
+:g1_v1_s18_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "cast" ;
+  pl:projection "G1" ;
+  pl:method "cast" ;
+  pl:inStatement :g1_v1_s18 .
+:g1_v1_s18_c1 a prov:Entity, pl:CallSite ;
+  rdfs:label "cast" ;
+  pl:projection "G1" ;
+  pl:method "cast" ;
+  pl:inStatement :g1_v1_s18 .
+:g1_v1_s18_c2 a prov:Entity, pl:CallSite ;
+  rdfs:label "withColumn" ;
+  pl:projection "G1" ;
+  pl:method "withColumn" ;
+  pl:inStatement :g1_v1_s18 .
+:g1_v1_s19 a prov:Entity, pl:Statement ;
+  rdfs:label "L19: joined =" ;
+  pl:projection "G1" ;
+  pl:line 19 ;
+  pl:sourceText "joined = valid.join(lines, F.col('o_orderkey') == F.col('l_orderkey'))" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_joined_0 ;
+  pl:implementsOperator :g2_v1_n4 .
+:g1_v1_s19_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "join" ;
+  pl:projection "G1" ;
+  pl:method "join" ;
+  pl:inStatement :g1_v1_s19 .
+:g1_v1_s20 a prov:Entity, pl:Statement ;
+  rdfs:label "L20: joined =" ;
+  pl:projection "G1" ;
+  pl:line 20 ;
+  pl:sourceText "joined = joined.join(customer, F.col('o_custkey') == F.col('c_custkey'))" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_joined_1 ;
+  pl:implementsOperator :g2_v1_n3 .
+:g1_v1_s20_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "join" ;
+  pl:projection "G1" ;
+  pl:method "join" ;
+  pl:inStatement :g1_v1_s20 .
+:g1_v1_s21 a prov:Entity, pl:Statement ;
+  rdfs:label "L21: joined =" ;
+  pl:projection "G1" ;
+  pl:line 21 ;
+  pl:sourceText "joined = joined.withColumn('band', size_band(F.col('l_quantity')))" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_joined_2 ;
+  pl:implementsOperator :g2_v1_n2 .
+:g1_v1_s21_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "withColumn" ;
+  pl:projection "G1" ;
+  pl:method "withColumn" ;
+  pl:inStatement :g1_v1_s21 .
+:g1_v1_s22 a prov:Entity, pl:Statement ;
+  rdfs:label "L22: revenue =" ;
+  pl:projection "G1" ;
+  pl:line 22 ;
+  pl:sourceText "revenue = joined.groupBy('c_mktsegment', 'band').agg(F.sum('net').alias('total'), F.count('*').alias('line_count'), F.countDistinct('o_orderkey').alias('order_count'))" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_revenue_0 ;
+  pl:implementsOperator :g2_v1_n1 .
+:g1_v1_s22_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "groupBy" ;
+  pl:projection "G1" ;
+  pl:method "groupBy" ;
+  pl:inStatement :g1_v1_s22 .
+:g1_v1_s22_c1 a prov:Entity, pl:CallSite ;
+  rdfs:label "alias" ;
+  pl:projection "G1" ;
+  pl:method "alias" ;
+  pl:inStatement :g1_v1_s22 .
+:g1_v1_s22_c2 a prov:Entity, pl:CallSite ;
+  rdfs:label "alias" ;
+  pl:projection "G1" ;
+  pl:method "alias" ;
+  pl:inStatement :g1_v1_s22 .
+:g1_v1_s22_c3 a prov:Entity, pl:CallSite ;
+  rdfs:label "alias" ;
+  pl:projection "G1" ;
+  pl:method "alias" ;
+  pl:inStatement :g1_v1_s22 .
+:g1_v1_s22_c4 a prov:Entity, pl:CallSite ;
+  rdfs:label "agg" ;
+  pl:projection "G1" ;
+  pl:method "agg" ;
+  pl:inStatement :g1_v1_s22 .
+:g1_v1_s23 a prov:Entity, pl:Statement ;
+  rdfs:label "L23: ranked =" ;
+  pl:projection "G1" ;
+  pl:line 23 ;
+  pl:sourceText "ranked = revenue.orderBy(F.col('total').desc())" ;
+  pl:inFunction :g1_v1_fn ;
+  pl:assigns :v1_ranked_0 ;
+  pl:implementsOperator :g2_v1_n0 .
+:g1_v1_s23_c0 a prov:Entity, pl:CallSite ;
+  rdfs:label "desc" ;
+  pl:projection "G1" ;
+  pl:method "desc" ;
+  pl:inStatement :g1_v1_s23 .
+:g1_v1_s23_c1 a prov:Entity, pl:CallSite ;
+  rdfs:label "orderBy" ;
+  pl:projection "G1" ;
+  pl:method "orderBy" ;
+  pl:inStatement :g1_v1_s23 .

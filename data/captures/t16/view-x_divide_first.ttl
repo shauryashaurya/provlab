@@ -1,0 +1,13 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_x_divide_first a prov:Plan ; prov:wasRevisionOf :v_s2_reuse .
+:v_s2_reuse a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_x_divide_first a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_divide_first" ; prov:used :v_s2_reuse, :v_x_divide_first ; prov:wasAssociatedWith :z3 .
+:verdict_x_divide_first a prov:Entity, pl:Verdict ; rdfs:label "x_divide_first: refuted" ; pl:about :v_x_divide_first ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_divide_first ; prov:wasDerivedFrom :v_s2_reuse, :v_x_divide_first ;
+  pl:counterexample "{\"args\": {\"batch\": 2, \"limit\": -1000, \"tax_bp\": 0}, \"rows\": [{\"discount\": 0, \"pack\": -1, \"price\": -99, \"qty\": 12}]}" ; pl:counterexampleRows 1 .
+:check_x_divide_first_division_is_exact a prov:Entity, pl:PreconditionCheck ; rdfs:label "division is exact: fails" ; prov:wasDerivedFrom :v_x_divide_first ; pl:about :v_x_divide_first ; pl:precondition :pre_division_is_exact ; pl:holds false .

@@ -1,0 +1,31 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:tbl_orders a prov:Entity, pl:Table ;
+  rdfs:label "orders" .
+:cond_orders_0 a prov:Entity ;
+  rdfs:label "orders v0: 1,500,000 rows" ;
+  prov:wasDerivedFrom :tbl_orders .
+:tbl_lineitem a prov:Entity, pl:Table ;
+  rdfs:label "lineitem" .
+:cond_lineitem_0 a prov:Entity ;
+  rdfs:label "lineitem v0: 6,001,215 rows" ;
+  prov:wasDerivedFrom :tbl_lineitem .
+:cond_valid_0 a prov:Entity ;
+  rdfs:label "valid v0: 729,413 rows" ;
+  prov:wasDerivedFrom :cond_orders_0 .
+:cond_lines_0 a prov:Entity ;
+  rdfs:label "lines v0: 6,001,215 rows" ;
+  prov:wasDerivedFrom :cond_lineitem_0 .
+:cond_lines_1 a pl:PossibleValue ;
+  rdfs:label "lines v1 (not run)" ;
+  pl:mayDeriveFrom :cond_lines_0 .
+:cond_joined_0 a prov:Entity ;
+  rdfs:label "joined v0: 2,901,744 rows" ;
+  prov:wasDerivedFrom :cond_lines_0, :cond_valid_0 .
+:cond_revenue_0 a prov:Entity ;
+  rdfs:label "revenue v0: 5 rows" ;
+  prov:wasDerivedFrom :cond_joined_0 .

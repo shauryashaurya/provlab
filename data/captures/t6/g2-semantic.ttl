@@ -1,0 +1,90 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:g2_v1_n0 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Sort" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "Sort" ;
+  pl:readsColumn "total" ;
+  pl:expressionKind "SortOrder" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_v1_n1 .
+:g2_v1_n1 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Aggregate" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "Aggregate" ;
+  pl:readsColumn "band", "c_mktsegment", "net", "o_orderkey" ;
+  pl:expressionKind "AggregateExpression", "Count", "Literal", "Sum" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_v1_n2 .
+:g2_v1_n2 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "Project" ;
+  pl:readsColumn "l_quantity" ;
+  pl:expressionKind "PythonUDF" ;
+  pl:opaque true ;
+  prov:wasDerivedFrom :g2_v1_n3 .
+:g2_v1_n3 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Join" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "Join" ;
+  pl:readsColumn "c_custkey", "o_custkey" ;
+  pl:expressionKind "EqualTo" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_v1_n4, :g2_v1_n9 .
+:g2_v1_n4 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Join" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "Join" ;
+  pl:readsColumn "l_orderkey", "o_orderkey" ;
+  pl:expressionKind "EqualTo" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_v1_n5, :g2_v1_n7 .
+:g2_v1_n5 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Filter" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "Filter" ;
+  pl:readsColumn "o_orderstatus" ;
+  pl:expressionKind "EqualTo", "Literal" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_v1_n6 .
+:g2_v1_n6 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "LogicalRelation orders" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "LogicalRelation" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :tbl_orders .
+:g2_v1_n7 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "Project" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "Project" ;
+  pl:readsColumn "l_discount", "l_extendedprice" ;
+  pl:expressionKind "Cast", "Literal", "Multiply", "Subtract" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :g2_v1_n8 .
+:g2_v1_n8 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "LogicalRelation lineitem" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "LogicalRelation" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :tbl_lineitem .
+:g2_v1_n9 a prov:Entity, pl:LogicalOperator ;
+  rdfs:label "LogicalRelation customer" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:kind "LogicalRelation" ;
+  pl:opaque false ;
+  prov:wasDerivedFrom :tbl_customer .

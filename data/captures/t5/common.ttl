@@ -1,0 +1,240 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:spark a prov:SoftwareAgent ;
+  rdfs:label "Spark" ;
+  pl:version "4.3.0" .
+:extractor a prov:SoftwareAgent ;
+  rdfs:label "extractor" ;
+  pl:tool "Python ast and Spark plan JSON" ;
+  pl:version "3.11.14" .
+:tbl_lineitem a prov:Entity, pl:Table ;
+  rdfs:label "lineitem" ;
+  pl:projection "G3" ;
+  pl:rows 6001215 ;
+  pl:sha256 "e48f1ecdb0c0353b274f2311855d8a81f6c5d503e68f93b72f92096ba1ed1863" .
+:col_lineitem_l_orderkey a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_orderkey" ;
+  pl:projection "G3" ;
+  pl:columnName "l_orderkey" ;
+  pl:dataType "bigint" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_partkey a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_partkey" ;
+  pl:projection "G3" ;
+  pl:columnName "l_partkey" ;
+  pl:dataType "bigint" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_suppkey a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_suppkey" ;
+  pl:projection "G3" ;
+  pl:columnName "l_suppkey" ;
+  pl:dataType "bigint" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_linenumber a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_linenumber" ;
+  pl:projection "G3" ;
+  pl:columnName "l_linenumber" ;
+  pl:dataType "int" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_quantity a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_quantity" ;
+  pl:projection "G3" ;
+  pl:columnName "l_quantity" ;
+  pl:dataType "decimal(15,2)" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_extendedprice a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_extendedprice" ;
+  pl:projection "G3" ;
+  pl:columnName "l_extendedprice" ;
+  pl:dataType "decimal(15,2)" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_discount a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_discount" ;
+  pl:projection "G3" ;
+  pl:columnName "l_discount" ;
+  pl:dataType "decimal(15,2)" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_tax a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_tax" ;
+  pl:projection "G3" ;
+  pl:columnName "l_tax" ;
+  pl:dataType "decimal(15,2)" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_returnflag a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_returnflag" ;
+  pl:projection "G3" ;
+  pl:columnName "l_returnflag" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_linestatus a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_linestatus" ;
+  pl:projection "G3" ;
+  pl:columnName "l_linestatus" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_shipdate a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_shipdate" ;
+  pl:projection "G3" ;
+  pl:columnName "l_shipdate" ;
+  pl:dataType "date" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_commitdate a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_commitdate" ;
+  pl:projection "G3" ;
+  pl:columnName "l_commitdate" ;
+  pl:dataType "date" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_receiptdate a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_receiptdate" ;
+  pl:projection "G3" ;
+  pl:columnName "l_receiptdate" ;
+  pl:dataType "date" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_shipinstruct a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_shipinstruct" ;
+  pl:projection "G3" ;
+  pl:columnName "l_shipinstruct" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_shipmode a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_shipmode" ;
+  pl:projection "G3" ;
+  pl:columnName "l_shipmode" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_lineitem .
+:col_lineitem_l_comment a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_comment" ;
+  pl:projection "G3" ;
+  pl:columnName "l_comment" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_lineitem .
+:tbl_orders a prov:Entity, pl:Table ;
+  rdfs:label "orders" ;
+  pl:projection "G3" ;
+  pl:rows 1500000 ;
+  pl:sha256 "aca56cd0122f61cc470e2dc228ef5dcf93c5b161dbfbf90f0e544037270abbc6" .
+:col_orders_o_orderkey a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_orderkey" ;
+  pl:projection "G3" ;
+  pl:columnName "o_orderkey" ;
+  pl:dataType "bigint" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_custkey a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_custkey" ;
+  pl:projection "G3" ;
+  pl:columnName "o_custkey" ;
+  pl:dataType "bigint" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_orderstatus a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_orderstatus" ;
+  pl:projection "G3" ;
+  pl:columnName "o_orderstatus" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_totalprice a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_totalprice" ;
+  pl:projection "G3" ;
+  pl:columnName "o_totalprice" ;
+  pl:dataType "decimal(15,2)" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_orderdate a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_orderdate" ;
+  pl:projection "G3" ;
+  pl:columnName "o_orderdate" ;
+  pl:dataType "date" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_orderpriority a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_orderpriority" ;
+  pl:projection "G3" ;
+  pl:columnName "o_orderpriority" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_clerk a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_clerk" ;
+  pl:projection "G3" ;
+  pl:columnName "o_clerk" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_shippriority a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_shippriority" ;
+  pl:projection "G3" ;
+  pl:columnName "o_shippriority" ;
+  pl:dataType "int" ;
+  pl:ofTable :tbl_orders .
+:col_orders_o_comment a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_comment" ;
+  pl:projection "G3" ;
+  pl:columnName "o_comment" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_orders .
+:tbl_customer a prov:Entity, pl:Table ;
+  rdfs:label "customer" ;
+  pl:projection "G3" ;
+  pl:rows 150000 ;
+  pl:sha256 "d0aa6cc1de7bc48f4e5598281f4e6a11048636cdf5952346c4c905754674f9f5" .
+:col_customer_c_custkey a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_custkey" ;
+  pl:projection "G3" ;
+  pl:columnName "c_custkey" ;
+  pl:dataType "bigint" ;
+  pl:ofTable :tbl_customer .
+:col_customer_c_name a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_name" ;
+  pl:projection "G3" ;
+  pl:columnName "c_name" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_customer .
+:col_customer_c_address a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_address" ;
+  pl:projection "G3" ;
+  pl:columnName "c_address" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_customer .
+:col_customer_c_nationkey a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_nationkey" ;
+  pl:projection "G3" ;
+  pl:columnName "c_nationkey" ;
+  pl:dataType "bigint" ;
+  pl:ofTable :tbl_customer .
+:col_customer_c_phone a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_phone" ;
+  pl:projection "G3" ;
+  pl:columnName "c_phone" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_customer .
+:col_customer_c_acctbal a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_acctbal" ;
+  pl:projection "G3" ;
+  pl:columnName "c_acctbal" ;
+  pl:dataType "decimal(15,2)" ;
+  pl:ofTable :tbl_customer .
+:col_customer_c_mktsegment a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_mktsegment" ;
+  pl:projection "G3" ;
+  pl:columnName "c_mktsegment" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_customer .
+:col_customer_c_comment a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_comment" ;
+  pl:projection "G3" ;
+  pl:columnName "c_comment" ;
+  pl:dataType "string" ;
+  pl:ofTable :tbl_customer .
+:role_VALUE a prov:Role ;
+  rdfs:label "VALUE" .
+:role_AGGREGATE_INPUT a prov:Role ;
+  rdfs:label "AGGREGATE_INPUT" .
+:role_CARDINALITY a prov:Role ;
+  rdfs:label "CARDINALITY" .
+:role_PREDICATE a prov:Role ;
+  rdfs:label "PREDICATE" .
+:role_JOIN_KEY a prov:Role ;
+  rdfs:label "JOIN_KEY" .
+:role_GROUP_KEY a prov:Role ;
+  rdfs:label "GROUP_KEY" .
+:role_ORDERING a prov:Role ;
+  rdfs:label "ORDERING" .

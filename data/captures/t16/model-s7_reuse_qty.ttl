@@ -1,0 +1,331 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:model_s7_reuse_qty a prov:Bundle, pl:StaticModel ; prov:wasDerivedFrom :v_s7_reuse_qty ; prov:wasGeneratedBy :extract_s7_reuse_qty .
+:extract_s7_reuse_qty a prov:Activity, pl:StaticExtraction ; prov:used :v_s7_reuse_qty ; prov:wasAssociatedWith :extractor .
+:s7_reuse_qty_loop0 a pl:Loop ; pl:inProgram :v_s7_reuse_qty ; pl:line 7 .
+:s7_reuse_qty_loop1 a pl:Loop ; pl:inProgram :v_s7_reuse_qty ; pl:line 21 .
+:s7_reuse_qty_rows_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "rows" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "rows" ; pl:version 0 ; pl:line 1 .
+:s7_reuse_qty_tax_bp_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "tax_bp" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "tax_bp" ; pl:version 0 ; pl:line 1 .
+:s7_reuse_qty_batch_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "batch" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "batch" ; pl:version 0 ; pl:line 1 .
+:s7_reuse_qty_limit_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "limit" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "limit" ; pl:version 0 ; pl:line 1 .
+:s7_reuse_qty_gross_0 a prov:Entity, pl:Value ; rdfs:label "gross v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "gross" ; pl:version 0 ; pl:line 2 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op0 .
+:s7_reuse_qty_premium_0 a prov:Entity, pl:Value ; rdfs:label "premium v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "premium" ; pl:version 0 ; pl:line 3 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op1 .
+:s7_reuse_qty_units_0 a prov:Entity, pl:Value ; rdfs:label "units v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "units" ; pl:version 0 ; pl:line 4 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op2 .
+:s7_reuse_qty_top_0 a prov:Entity, pl:Value ; rdfs:label "top v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "top" ; pl:version 0 ; pl:line 5 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op3 .
+:s7_reuse_qty_rate_0 a prov:Entity, pl:Value ; rdfs:label "rate v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "rate" ; pl:version 0 ; pl:line 6 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op4 ;
+  prov:wasDerivedFrom :s7_reuse_qty_tax_bp_0 .
+:s7_reuse_qty_r_0 a prov:Entity, pl:Value ; rdfs:label "r v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "r" ; pl:version 0 ; pl:line 7 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op5 ;
+  prov:wasDerivedFrom :s7_reuse_qty_rows_0 .
+:s7_reuse_qty_gross_1 a prov:Entity, pl:Value ; rdfs:label "gross v1" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "gross" ; pl:version 1 ; pl:line 7 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op6 ;
+  prov:wasDerivedFrom :s7_reuse_qty_gross_0 ;
+  pl:loopBackFrom :s7_reuse_qty_gross_3 .
+:s7_reuse_qty_premium_1 a prov:Entity, pl:Value ; rdfs:label "premium v1" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "premium" ; pl:version 1 ; pl:line 7 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op7 ;
+  prov:wasDerivedFrom :s7_reuse_qty_premium_0 ;
+  pl:loopBackFrom :s7_reuse_qty_premium_3 .
+:s7_reuse_qty_units_1 a prov:Entity, pl:Value ; rdfs:label "units v1" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "units" ; pl:version 1 ; pl:line 7 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op8 ;
+  prov:wasDerivedFrom :s7_reuse_qty_units_0 ;
+  pl:loopBackFrom :s7_reuse_qty_units_3 .
+:s7_reuse_qty_fee_0 a prov:Entity, pl:Value ; rdfs:label "fee v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "fee" ; pl:version 0 ; pl:line 8 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op9 ;
+  prov:wasDerivedFrom :s7_reuse_qty_batch_0 .
+:s7_reuse_qty_qty_0 a prov:Entity, pl:Value ; rdfs:label "qty v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "qty" ; pl:version 0 ; pl:line 9 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op10 ;
+  prov:wasDerivedFrom :s7_reuse_qty_r_0 .
+:s7_reuse_qty_price_0 a prov:Entity, pl:Value ; rdfs:label "price v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "price" ; pl:version 0 ; pl:line 10 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op11 ;
+  prov:wasDerivedFrom :s7_reuse_qty_r_0 .
+:s7_reuse_qty_t_0 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L11" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 0 ; pl:line 11 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op12 ;
+  prov:wasDerivedFrom :s7_reuse_qty_r_0 .
+:s7_reuse_qty_check_0 a prov:Entity, pl:Value ; rdfs:label "check v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "check" ; pl:version 0 ; pl:line 11 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op13 ;
+  prov:wasDerivedFrom :s7_reuse_qty_price_0 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_0 .
+:s7_reuse_qty_t_1 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L12" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 1 ; pl:line 12 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op14 ;
+  prov:wasDerivedFrom :s7_reuse_qty_r_0 .
+:s7_reuse_qty_price_1 a prov:Entity, pl:Value ; rdfs:label "price v1" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "price" ; pl:version 1 ; pl:line 12 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op15 ;
+  prov:wasDerivedFrom :s7_reuse_qty_price_0 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_1 .
+:s7_reuse_qty_net_amount_0 a prov:Entity, pl:Value ; rdfs:label "net_amount v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "net_amount" ; pl:version 0 ; pl:line 13 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op16 ;
+  prov:wasDerivedFrom :s7_reuse_qty_qty_0 ;
+  prov:wasDerivedFrom :s7_reuse_qty_price_1 .
+:s7_reuse_qty_t_2 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L14" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 2 ; pl:line 14 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op17 ;
+  prov:wasDerivedFrom :s7_reuse_qty_net_amount_0 ;
+  prov:wasDerivedFrom :s7_reuse_qty_rate_0 .
+:s7_reuse_qty_taxed_0 a prov:Entity, pl:Value ; rdfs:label "taxed v0" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "taxed" ; pl:version 0 ; pl:line 14 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op18 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_2 .
+:s7_reuse_qty_t_3 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L15" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 3 ; pl:line 15 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op19 ;
+  prov:wasDerivedFrom :s7_reuse_qty_qty_0 .
+:s7_reuse_qty_t_4 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L16" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 4 ; pl:line 16 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op20 ;
+  prov:wasDerivedFrom :s7_reuse_qty_gross_1 ;
+  prov:wasDerivedFrom :s7_reuse_qty_taxed_0 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_3 .
+:s7_reuse_qty_gross_2 a prov:Entity, pl:Value ; rdfs:label "gross v2" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "gross" ; pl:version 2 ; pl:line 16 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op21 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_4 ;
+  prov:wasDerivedFrom :s7_reuse_qty_fee_0 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_3 .
+:s7_reuse_qty_gross_3 a prov:Entity, pl:Value ; rdfs:label "gross v3" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "gross" ; pl:version 3 ; pl:line 15 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op22 ;
+  prov:wasDerivedFrom :s7_reuse_qty_gross_1 ;
+  prov:wasDerivedFrom :s7_reuse_qty_gross_2 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_3 .
+:s7_reuse_qty_t_5 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 5 ; pl:line 17 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op23 ;
+  prov:wasDerivedFrom :s7_reuse_qty_qty_0 .
+:s7_reuse_qty_t_6 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 6 ; pl:line 17 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op24 ;
+  prov:wasDerivedFrom :s7_reuse_qty_r_0 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_5 .
+:s7_reuse_qty_t_7 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 7 ; pl:line 17 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op25 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_6 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_5 .
+:s7_reuse_qty_t_8 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 8 ; pl:line 17 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op26 ;
+  prov:wasDerivedFrom :s7_reuse_qty_net_amount_0 ;
+  prov:wasDerivedFrom :s7_reuse_qty_qty_0 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_5 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_7 .
+:s7_reuse_qty_t_9 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 9 ; pl:line 17 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op27 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_8 ;
+  prov:wasDerivedFrom :s7_reuse_qty_limit_0 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_5 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_7 .
+:s7_reuse_qty_t_10 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L17" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 10 ; pl:line 17 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op28 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_5 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_7 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_9 .
+:s7_reuse_qty_premium_2 a prov:Entity, pl:Value ; rdfs:label "premium v2" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "premium" ; pl:version 2 ; pl:line 18 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op29 ;
+  prov:wasDerivedFrom :s7_reuse_qty_premium_1 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_10 .
+:s7_reuse_qty_premium_3 a prov:Entity, pl:Value ; rdfs:label "premium v3" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "premium" ; pl:version 3 ; pl:line 17 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op30 ;
+  prov:wasDerivedFrom :s7_reuse_qty_premium_1 ;
+  prov:wasDerivedFrom :s7_reuse_qty_premium_2 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_10 .
+:s7_reuse_qty_t_11 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L19" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 11 ; pl:line 19 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op31 ;
+  prov:wasDerivedFrom :s7_reuse_qty_qty_0 .
+:s7_reuse_qty_units_2 a prov:Entity, pl:Value ; rdfs:label "units v2" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "units" ; pl:version 2 ; pl:line 20 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op32 ;
+  prov:wasDerivedFrom :s7_reuse_qty_units_1 ;
+  prov:wasDerivedFrom :s7_reuse_qty_qty_0 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_11 .
+:s7_reuse_qty_units_3 a prov:Entity, pl:Value ; rdfs:label "units v3" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "units" ; pl:version 3 ; pl:line 19 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op33 ;
+  prov:wasDerivedFrom :s7_reuse_qty_units_1 ;
+  prov:wasDerivedFrom :s7_reuse_qty_units_2 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_11 .
+:s7_reuse_qty_r_1 a prov:Entity, pl:Value ; rdfs:label "r v1" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "r" ; pl:version 1 ; pl:line 21 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op34 ;
+  prov:wasDerivedFrom :s7_reuse_qty_rows_0 .
+:s7_reuse_qty_top_1 a prov:Entity, pl:Value ; rdfs:label "top v1" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "top" ; pl:version 1 ; pl:line 21 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op35 ;
+  prov:wasDerivedFrom :s7_reuse_qty_top_0 ;
+  pl:loopBackFrom :s7_reuse_qty_top_3 .
+:s7_reuse_qty_t_12 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L22" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 12 ; pl:line 22 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op36 ;
+  prov:wasDerivedFrom :s7_reuse_qty_r_1 .
+:s7_reuse_qty_t_13 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L22" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 13 ; pl:line 22 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op37 ;
+  prov:wasDerivedFrom :s7_reuse_qty_r_1 .
+:s7_reuse_qty_t_14 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L22" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 14 ; pl:line 22 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op38 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_12 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_13 .
+:s7_reuse_qty_t_15 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L22" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 15 ; pl:line 22 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op39 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_14 .
+:s7_reuse_qty_t_16 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L22" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "t" ; pl:version 16 ; pl:line 22 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op40 ;
+  prov:wasDerivedFrom :s7_reuse_qty_t_15 ;
+  prov:wasDerivedFrom :s7_reuse_qty_gross_1 .
+:s7_reuse_qty_top_2 a prov:Entity, pl:Value ; rdfs:label "top v2" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "top" ; pl:version 2 ; pl:line 23 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op41 ;
+  prov:wasDerivedFrom :s7_reuse_qty_top_1 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_16 .
+:s7_reuse_qty_top_3 a prov:Entity, pl:Value ; rdfs:label "top v3" ; pl:inProgram :v_s7_reuse_qty ; pl:varName "top" ; pl:version 3 ; pl:line 22 ;
+  prov:wasGeneratedBy :s7_reuse_qty_op42 ;
+  prov:wasDerivedFrom :s7_reuse_qty_top_1 ;
+  prov:wasDerivedFrom :s7_reuse_qty_top_2 ;
+  prov:wasInfluencedBy :s7_reuse_qty_t_16 .
+:s7_reuse_qty_op0 a prov:Activity, pl:Operation ; rdfs:label "const L2" ; pl:inProgram :v_s7_reuse_qty ; pl:op "const" ; pl:line 2 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:s7_reuse_qty_op1 a prov:Activity, pl:Operation ; rdfs:label "const L3" ; pl:inProgram :v_s7_reuse_qty ; pl:op "const" ; pl:line 3 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:s7_reuse_qty_op2 a prov:Activity, pl:Operation ; rdfs:label "const L4" ; pl:inProgram :v_s7_reuse_qty ; pl:op "const" ; pl:line 4 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:s7_reuse_qty_op3 a prov:Activity, pl:Operation ; rdfs:label "const L5" ; pl:inProgram :v_s7_reuse_qty ; pl:op "const" ; pl:line 5 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:s7_reuse_qty_op4 a prov:Activity, pl:Operation ; rdfs:label "+ L6" ; pl:inProgram :v_s7_reuse_qty ; pl:op "add" ; pl:line 6 ; pl:canonical "add(const:10000,s7_reuse_qty_tax_bp_0)" ; pl:mayRaise false ;
+  prov:used :s7_reuse_qty_tax_bp_0 .
+:s7_reuse_qty_op5 a prov:Activity, pl:Operation ; rdfs:label "iter L7" ; pl:inProgram :v_s7_reuse_qty ; pl:op "iter" ; pl:line 7 ; pl:canonical "iter(s7_reuse_qty_rows_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_rows_0 .
+:s7_reuse_qty_op6 a prov:Activity, pl:Operation ; rdfs:label "phi L7" ; pl:inProgram :v_s7_reuse_qty ; pl:op "phi" ; pl:line 7 ; pl:canonical "phi(s7_reuse_qty_gross_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_gross_0 .
+:s7_reuse_qty_op7 a prov:Activity, pl:Operation ; rdfs:label "phi L7" ; pl:inProgram :v_s7_reuse_qty ; pl:op "phi" ; pl:line 7 ; pl:canonical "phi(s7_reuse_qty_premium_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_premium_0 .
+:s7_reuse_qty_op8 a prov:Activity, pl:Operation ; rdfs:label "phi L7" ; pl:inProgram :v_s7_reuse_qty ; pl:op "phi" ; pl:line 7 ; pl:canonical "phi(s7_reuse_qty_units_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_units_0 .
+:s7_reuse_qty_op9 a prov:Activity, pl:Operation ; rdfs:label "// L8" ; pl:inProgram :v_s7_reuse_qty ; pl:op "floordiv" ; pl:line 8 ; pl:canonical "floordiv(const:1000,s7_reuse_qty_batch_0)" ; pl:mayRaise true ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_batch_0 .
+:s7_reuse_qty_op10 a prov:Activity, pl:Operation ; rdfs:label "read qty L9" ; pl:inProgram :v_s7_reuse_qty ; pl:op "field:qty" ; pl:line 9 ; pl:canonical "field:qty(s7_reuse_qty_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_r_0 .
+:s7_reuse_qty_op11 a prov:Activity, pl:Operation ; rdfs:label "read price L10" ; pl:inProgram :v_s7_reuse_qty ; pl:op "field:price" ; pl:line 10 ; pl:canonical "field:price(s7_reuse_qty_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_r_0 .
+:s7_reuse_qty_op12 a prov:Activity, pl:Operation ; rdfs:label "read pack L11" ; pl:inProgram :v_s7_reuse_qty ; pl:op "field:pack" ; pl:line 11 ; pl:canonical "field:pack(s7_reuse_qty_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_r_0 .
+:s7_reuse_qty_op13 a prov:Activity, pl:Operation ; rdfs:label "// L11" ; pl:inProgram :v_s7_reuse_qty ; pl:op "floordiv" ; pl:line 11 ; pl:canonical "floordiv(s7_reuse_qty_price_0,s7_reuse_qty_t_0)" ; pl:mayRaise true ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_price_0 ;
+  prov:used :s7_reuse_qty_t_0 .
+:s7_reuse_qty_op14 a prov:Activity, pl:Operation ; rdfs:label "read discount L12" ; pl:inProgram :v_s7_reuse_qty ; pl:op "field:discount" ; pl:line 12 ; pl:canonical "field:discount(s7_reuse_qty_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_r_0 .
+:s7_reuse_qty_op15 a prov:Activity, pl:Operation ; rdfs:label "- L12" ; pl:inProgram :v_s7_reuse_qty ; pl:op "sub" ; pl:line 12 ; pl:canonical "sub(s7_reuse_qty_price_0,s7_reuse_qty_t_1)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_price_0 ;
+  prov:used :s7_reuse_qty_t_1 .
+:s7_reuse_qty_op16 a prov:Activity, pl:Operation ; rdfs:label "* L13" ; pl:inProgram :v_s7_reuse_qty ; pl:op "mul" ; pl:line 13 ; pl:canonical "mul(s7_reuse_qty_qty_0,s7_reuse_qty_price_1)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_qty_0 ;
+  prov:used :s7_reuse_qty_price_1 .
+:s7_reuse_qty_op17 a prov:Activity, pl:Operation ; rdfs:label "* L14" ; pl:inProgram :v_s7_reuse_qty ; pl:op "mul" ; pl:line 14 ; pl:canonical "mul(s7_reuse_qty_net_amount_0,s7_reuse_qty_rate_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_net_amount_0 ;
+  prov:used :s7_reuse_qty_rate_0 .
+:s7_reuse_qty_op18 a prov:Activity, pl:Operation ; rdfs:label "// L14" ; pl:inProgram :v_s7_reuse_qty ; pl:op "floordiv" ; pl:line 14 ; pl:canonical "floordiv(s7_reuse_qty_t_2,const:10000)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_t_2 .
+:s7_reuse_qty_op19 a prov:Activity, pl:Operation ; rdfs:label "> L15" ; pl:inProgram :v_s7_reuse_qty ; pl:op "gt" ; pl:line 15 ; pl:canonical "gt(s7_reuse_qty_qty_0,const:10)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_qty_0 .
+:s7_reuse_qty_op20 a prov:Activity, pl:Operation ; rdfs:label "+ L16" ; pl:inProgram :v_s7_reuse_qty ; pl:op "add" ; pl:line 16 ; pl:canonical "add(s7_reuse_qty_gross_1,s7_reuse_qty_taxed_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_gross_1 ;
+  prov:used :s7_reuse_qty_taxed_0 ;
+  pl:guardedBy :s7_reuse_qty_t_3 .
+:s7_reuse_qty_op21 a prov:Activity, pl:Operation ; rdfs:label "+ L16" ; pl:inProgram :v_s7_reuse_qty ; pl:op "add" ; pl:line 16 ; pl:canonical "add(s7_reuse_qty_t_4,s7_reuse_qty_fee_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_t_4 ;
+  prov:used :s7_reuse_qty_fee_0 ;
+  pl:guardedBy :s7_reuse_qty_t_3 .
+:s7_reuse_qty_op22 a prov:Activity, pl:Operation ; rdfs:label "merge L15" ; pl:inProgram :v_s7_reuse_qty ; pl:op "merge" ; pl:line 15 ; pl:canonical "merge(s7_reuse_qty_gross_1,s7_reuse_qty_gross_2)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_gross_1 ;
+  prov:used :s7_reuse_qty_gross_2 ;
+  pl:guardedBy :s7_reuse_qty_t_3 .
+:s7_reuse_qty_op23 a prov:Activity, pl:Operation ; rdfs:label "!= L17" ; pl:inProgram :v_s7_reuse_qty ; pl:op "ne" ; pl:line 17 ; pl:canonical "ne(s7_reuse_qty_qty_0,const:0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_qty_0 .
+:s7_reuse_qty_op24 a prov:Activity, pl:Operation ; rdfs:label "read discount L17" ; pl:inProgram :v_s7_reuse_qty ; pl:op "field:discount" ; pl:line 17 ; pl:canonical "field:discount(s7_reuse_qty_r_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_r_0 ;
+  pl:guardedBy :s7_reuse_qty_t_5 .
+:s7_reuse_qty_op25 a prov:Activity, pl:Operation ; rdfs:label "< L17" ; pl:inProgram :v_s7_reuse_qty ; pl:op "lt" ; pl:line 17 ; pl:canonical "lt(s7_reuse_qty_t_6,const:50)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_t_6 ;
+  pl:guardedBy :s7_reuse_qty_t_5 .
+:s7_reuse_qty_op26 a prov:Activity, pl:Operation ; rdfs:label "// L17" ; pl:inProgram :v_s7_reuse_qty ; pl:op "floordiv" ; pl:line 17 ; pl:canonical "floordiv(s7_reuse_qty_net_amount_0,s7_reuse_qty_qty_0)" ; pl:mayRaise true ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_net_amount_0 ;
+  prov:used :s7_reuse_qty_qty_0 ;
+  pl:guardedBy :s7_reuse_qty_t_5 ;
+  pl:guardedBy :s7_reuse_qty_t_7 .
+:s7_reuse_qty_op27 a prov:Activity, pl:Operation ; rdfs:label "> L17" ; pl:inProgram :v_s7_reuse_qty ; pl:op "gt" ; pl:line 17 ; pl:canonical "gt(s7_reuse_qty_t_8,s7_reuse_qty_limit_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_t_8 ;
+  prov:used :s7_reuse_qty_limit_0 ;
+  pl:guardedBy :s7_reuse_qty_t_5 ;
+  pl:guardedBy :s7_reuse_qty_t_7 .
+:s7_reuse_qty_op28 a prov:Activity, pl:Operation ; rdfs:label "and L17" ; pl:inProgram :v_s7_reuse_qty ; pl:op "and" ; pl:line 17 ; pl:canonical "and(s7_reuse_qty_t_5,s7_reuse_qty_t_7,s7_reuse_qty_t_9)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_t_5 ;
+  prov:used :s7_reuse_qty_t_7 ;
+  prov:used :s7_reuse_qty_t_9 .
+:s7_reuse_qty_op29 a prov:Activity, pl:Operation ; rdfs:label "+ L18" ; pl:inProgram :v_s7_reuse_qty ; pl:op "add" ; pl:line 18 ; pl:canonical "add(s7_reuse_qty_premium_1,const:1)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_premium_1 ;
+  pl:guardedBy :s7_reuse_qty_t_10 .
+:s7_reuse_qty_op30 a prov:Activity, pl:Operation ; rdfs:label "merge L17" ; pl:inProgram :v_s7_reuse_qty ; pl:op "merge" ; pl:line 17 ; pl:canonical "merge(s7_reuse_qty_premium_1,s7_reuse_qty_premium_2)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_premium_1 ;
+  prov:used :s7_reuse_qty_premium_2 ;
+  pl:guardedBy :s7_reuse_qty_t_10 .
+:s7_reuse_qty_op31 a prov:Activity, pl:Operation ; rdfs:label "> L19" ; pl:inProgram :v_s7_reuse_qty ; pl:op "gt" ; pl:line 19 ; pl:canonical "gt(s7_reuse_qty_qty_0,const:10)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_qty_0 .
+:s7_reuse_qty_op32 a prov:Activity, pl:Operation ; rdfs:label "+ L20" ; pl:inProgram :v_s7_reuse_qty ; pl:op "add" ; pl:line 20 ; pl:canonical "add(s7_reuse_qty_units_1,s7_reuse_qty_qty_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_units_1 ;
+  prov:used :s7_reuse_qty_qty_0 ;
+  pl:guardedBy :s7_reuse_qty_t_11 .
+:s7_reuse_qty_op33 a prov:Activity, pl:Operation ; rdfs:label "merge L19" ; pl:inProgram :v_s7_reuse_qty ; pl:op "merge" ; pl:line 19 ; pl:canonical "merge(s7_reuse_qty_units_1,s7_reuse_qty_units_2)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop0 ;
+  prov:used :s7_reuse_qty_units_1 ;
+  prov:used :s7_reuse_qty_units_2 ;
+  pl:guardedBy :s7_reuse_qty_t_11 .
+:s7_reuse_qty_op34 a prov:Activity, pl:Operation ; rdfs:label "iter L21" ; pl:inProgram :v_s7_reuse_qty ; pl:op "iter" ; pl:line 21 ; pl:canonical "iter(s7_reuse_qty_rows_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_rows_0 .
+:s7_reuse_qty_op35 a prov:Activity, pl:Operation ; rdfs:label "phi L21" ; pl:inProgram :v_s7_reuse_qty ; pl:op "phi" ; pl:line 21 ; pl:canonical "phi(s7_reuse_qty_top_0)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_top_0 .
+:s7_reuse_qty_op36 a prov:Activity, pl:Operation ; rdfs:label "read qty L22" ; pl:inProgram :v_s7_reuse_qty ; pl:op "field:qty" ; pl:line 22 ; pl:canonical "field:qty(s7_reuse_qty_r_1)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_r_1 .
+:s7_reuse_qty_op37 a prov:Activity, pl:Operation ; rdfs:label "read price L22" ; pl:inProgram :v_s7_reuse_qty ; pl:op "field:price" ; pl:line 22 ; pl:canonical "field:price(s7_reuse_qty_r_1)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_r_1 .
+:s7_reuse_qty_op38 a prov:Activity, pl:Operation ; rdfs:label "* L22" ; pl:inProgram :v_s7_reuse_qty ; pl:op "mul" ; pl:line 22 ; pl:canonical "mul(s7_reuse_qty_t_12,s7_reuse_qty_t_13)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_t_12 ;
+  prov:used :s7_reuse_qty_t_13 .
+:s7_reuse_qty_op39 a prov:Activity, pl:Operation ; rdfs:label "* L22" ; pl:inProgram :v_s7_reuse_qty ; pl:op "mul" ; pl:line 22 ; pl:canonical "mul(s7_reuse_qty_t_14,const:100)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_t_14 .
+:s7_reuse_qty_op40 a prov:Activity, pl:Operation ; rdfs:label "> L22" ; pl:inProgram :v_s7_reuse_qty ; pl:op "gt" ; pl:line 22 ; pl:canonical "gt(s7_reuse_qty_t_15,s7_reuse_qty_gross_1)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_t_15 ;
+  prov:used :s7_reuse_qty_gross_1 .
+:s7_reuse_qty_op41 a prov:Activity, pl:Operation ; rdfs:label "+ L23" ; pl:inProgram :v_s7_reuse_qty ; pl:op "add" ; pl:line 23 ; pl:canonical "add(s7_reuse_qty_top_1,const:1)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_top_1 ;
+  pl:guardedBy :s7_reuse_qty_t_16 .
+:s7_reuse_qty_op42 a prov:Activity, pl:Operation ; rdfs:label "merge L22" ; pl:inProgram :v_s7_reuse_qty ; pl:op "merge" ; pl:line 22 ; pl:canonical "merge(s7_reuse_qty_top_1,s7_reuse_qty_top_2)" ; pl:mayRaise false ;
+  pl:inLoop :s7_reuse_qty_loop1 ;
+  prov:used :s7_reuse_qty_top_1 ;
+  prov:used :s7_reuse_qty_top_2 ;
+  pl:guardedBy :s7_reuse_qty_t_16 .
+:v_s7_reuse_qty pl:returns :s7_reuse_qty_gross_1 .
+:v_s7_reuse_qty pl:returns :s7_reuse_qty_premium_1 .
+:v_s7_reuse_qty pl:returns :s7_reuse_qty_units_1 .
+:v_s7_reuse_qty pl:returns :s7_reuse_qty_top_1 .

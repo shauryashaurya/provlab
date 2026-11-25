@@ -1,0 +1,401 @@
+{
+ "schema": "optimization-case",
+ "id": "order_report",
+ "title": "Revenue report over order rows",
+ "captureDir": "t16",
+ "origin": "written for this tutorial",
+ "programs": {
+  "base": "base.py",
+  "float_base": "float_base.py",
+  "int_base": "int_base.py"
+ },
+ "final": "s7_reuse_qty",
+ "rules": {
+  "remove_dead_code": {
+   "label": "Remove a computation nothing depends on",
+   "preconditions": [
+    "value_not_in_output_lineage",
+    "removed_operation_cannot_raise"
+   ]
+  },
+  "reuse_common_value": {
+   "label": "Reuse a value instead of computing it again",
+   "preconditions": [
+    "same_operation_on_same_value_versions"
+   ]
+  },
+  "simplify_predicate": {
+   "label": "Drop a condition implied by another",
+   "preconditions": [
+    "dropped_condition_is_implied"
+   ]
+  },
+  "hoist_invariant": {
+   "label": "Move a computation out of a loop",
+   "preconditions": [
+    "inputs_not_written_in_loop",
+    "hoisted_operation_cannot_raise"
+   ]
+  },
+  "reorder_conditions": {
+   "label": "Evaluate a cheaper condition first",
+   "preconditions": [
+    "division_still_guarded_by_nonzero_test"
+   ]
+  },
+  "fuse_loops": {
+   "label": "Merge two loops over the same rows",
+   "preconditions": [
+    "first_loop_writes_nothing_second_reads",
+    "second_loop_writes_nothing_first_reads",
+    "loops_do_not_write_same_variable"
+   ]
+  },
+  "factor_division": {
+   "label": "Divide before multiplying",
+   "preconditions": [
+    "division_is_exact"
+   ]
+  },
+  "reassociate_addition": {
+   "label": "Change the grouping of an addition",
+   "preconditions": [
+    "addition_is_associative_for_type"
+   ]
+  }
+ },
+ "assumptions": [
+  {
+   "id": "rows_reiterable",
+   "statement": "rows can be read more than once and yields the same items each time",
+   "scope": "rule:fuse_loops"
+  },
+  {
+   "id": "rows_not_mutated",
+   "statement": "nothing changes rows or its items while the function runs",
+   "scope": "rows"
+  },
+  {
+   "id": "fields_are_ints",
+   "statement": "every row has integer qty, price, discount and pack fields",
+   "scope": "rows"
+  },
+  {
+   "id": "params_are_ints",
+   "statement": "tax_bp, batch, limit and the arguments of int_total are integers",
+   "scope": "all"
+  },
+  {
+   "id": "only_division_raises",
+   "statement": "integer division by zero is the only exception modeled",
+   "scope": "rows"
+  },
+  {
+   "id": "no_resource_limits",
+   "statement": "time, memory and recursion limits are not modeled",
+   "scope": "all"
+  }
+ ],
+ "slices": {
+  "read": [
+   "qty",
+   "price",
+   "net_amount",
+   "taxed"
+  ],
+  "versions": [
+   "price",
+   "list_amount",
+   "net_amount"
+  ],
+  "control": [
+   "gross"
+  ],
+  "effects": [
+   "fee",
+   "check",
+   "premium"
+  ],
+  "dead": [
+   "list_amount",
+   "unused",
+   "check"
+  ],
+  "reuse": [
+   "net_amount",
+   "taxed"
+  ],
+  "hoist": [
+   "rate",
+   "fee"
+  ],
+  "guard": [
+   "premium"
+  ],
+  "loops": [
+   "units",
+   "top"
+  ]
+ },
+ "assumptionTest": {
+  "id": "one_shot_iterator",
+  "assumption": "rows_reiterable",
+  "parent": "s5_reorder",
+  "candidate": "s6_fuse",
+  "rows": [
+   {
+    "qty": 12,
+    "price": 3,
+    "discount": 1,
+    "pack": 1
+   }
+  ],
+  "args": {
+   "tax_bp": 0,
+   "batch": 1,
+   "limit": 0
+  }
+ },
+ "steps": [
+  {
+   "id": "s1_dead",
+   "parent": "base",
+   "rule": "remove_dead_code",
+   "pre": [
+    "dead",
+    [
+     "unused",
+     "list_amount"
+    ]
+   ],
+   "edits": [
+    {
+     "find": "        list_amount = qty * price\n        unused = list_amount * 2\n",
+     "replace": ""
+    }
+   ]
+  },
+  {
+   "id": "s2_reuse",
+   "parent": "s1_dead",
+   "rule": "reuse_common_value",
+   "pre": [
+    "same",
+    "net_amount",
+    null
+   ],
+   "edits": [
+    {
+     "find": "taxed = (qty * price) * rate // 10000",
+     "replace": "taxed = net_amount * rate // 10000"
+    }
+   ]
+  },
+  {
+   "id": "s3_simplify",
+   "parent": "s2_reuse",
+   "rule": "simplify_predicate",
+   "pre": [
+    "implied",
+    "qty > 10",
+    "qty > 0"
+   ],
+   "edits": [
+    {
+     "find": "if qty > 0 and qty > 10:",
+     "replace": "if qty > 10:"
+    }
+   ]
+  },
+  {
+   "id": "s4_hoist",
+   "parent": "s3_simplify",
+   "rule": "hoist_invariant",
+   "pre": [
+    "hoist",
+    "rate"
+   ],
+   "edits": [
+    {
+     "find": "        rate = 10000 + tax_bp\n",
+     "replace": ""
+    },
+    {
+     "find": "    top = 0\n    for r in rows:",
+     "replace": "    top = 0\n    rate = 10000 + tax_bp\n    for r in rows:"
+    }
+   ]
+  },
+  {
+   "id": "s5_reorder",
+   "parent": "s4_hoist",
+   "rule": "reorder_conditions",
+   "pre": [
+    "guarded"
+   ],
+   "edits": [
+    {
+     "find": "qty != 0 and net_amount // qty > limit and r[\"discount\"] < 50",
+     "replace": "qty != 0 and r[\"discount\"] < 50 and net_amount // qty > limit"
+    }
+   ]
+  },
+  {
+   "id": "s6_fuse",
+   "parent": "s5_reorder",
+   "rule": "fuse_loops",
+   "pre": [
+    "fuse",
+    0
+   ],
+   "edits": [
+    {
+     "find": "            premium = premium + 1\n    for r in rows:\n        if r[\"qty\"] > 10:",
+     "replace": "            premium = premium + 1\n        if r[\"qty\"] > 10:"
+    }
+   ]
+  },
+  {
+   "id": "s7_reuse_qty",
+   "parent": "s6_fuse",
+   "rule": "reuse_common_value",
+   "pre": [
+    "same",
+    "qty",
+    "field:qty"
+   ],
+   "edits": [
+    {
+     "find": "        if r[\"qty\"] > 10:\n            units = units + r[\"qty\"]",
+     "replace": "        if qty > 10:\n            units = units + qty"
+    }
+   ]
+  },
+  {
+   "id": "x_dead_guard",
+   "parent": "s1_dead",
+   "rule": "remove_dead_code",
+   "pre": [
+    "dead",
+    [
+     "check"
+    ]
+   ],
+   "edits": [
+    {
+     "find": "        check = price // r[\"pack\"]\n",
+     "replace": ""
+    }
+   ]
+  },
+  {
+   "id": "x_text_reuse",
+   "parent": "base",
+   "rule": "reuse_common_value",
+   "pre": [
+    "same",
+    "net_amount",
+    "list_amount"
+   ],
+   "edits": [
+    {
+     "find": "net_amount = qty * price",
+     "replace": "net_amount = list_amount"
+    }
+   ]
+  },
+  {
+   "id": "x_divide_first",
+   "parent": "s2_reuse",
+   "rule": "factor_division",
+   "pre": [
+    "exact",
+    10000
+   ],
+   "edits": [
+    {
+     "find": "taxed = net_amount * rate // 10000",
+     "replace": "taxed = net_amount // 10000 * rate"
+    }
+   ]
+  },
+  {
+   "id": "x_hoist_fee",
+   "parent": "s4_hoist",
+   "rule": "hoist_invariant",
+   "pre": [
+    "hoist",
+    "fee"
+   ],
+   "edits": [
+    {
+     "find": "        fee = 1000 // batch\n",
+     "replace": ""
+    },
+    {
+     "find": "    rate = 10000 + tax_bp\n",
+     "replace": "    rate = 10000 + tax_bp\n    fee = 1000 // batch\n"
+    }
+   ]
+  },
+  {
+   "id": "x_reorder_guard",
+   "parent": "s5_reorder",
+   "rule": "reorder_conditions",
+   "pre": [
+    "guarded"
+   ],
+   "edits": [
+    {
+     "find": "qty != 0 and r[\"discount\"] < 50 and net_amount // qty > limit",
+     "replace": "net_amount // qty > limit and qty != 0 and r[\"discount\"] < 50"
+    }
+   ]
+  },
+  {
+   "id": "x_fuse_top",
+   "parent": "s7_reuse_qty",
+   "rule": "fuse_loops",
+   "pre": [
+    "fuse",
+    0
+   ],
+   "edits": [
+    {
+     "find": "            units = units + qty\n    for r in rows:\n",
+     "replace": "            units = units + qty\n"
+    }
+   ]
+  },
+  {
+   "id": "x_float_assoc",
+   "parent": "float_base",
+   "rule": "reassociate_addition",
+   "pre": [
+    "assoc",
+    "float"
+   ],
+   "edits": [
+    {
+     "find": "(a + b) + c",
+     "replace": "a + (b + c)"
+    }
+   ]
+  },
+  {
+   "id": "s_int_assoc",
+   "parent": "int_base",
+   "rule": "reassociate_addition",
+   "pre": [
+    "assoc",
+    "int"
+   ],
+   "edits": [
+    {
+     "find": "(a + b) + c",
+     "replace": "a + (b + c)"
+    }
+   ]
+  }
+ ]
+}

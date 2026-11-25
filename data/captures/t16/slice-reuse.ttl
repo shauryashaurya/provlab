@@ -1,0 +1,39 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:base_rate_0 a prov:Entity, pl:Value ; rdfs:label "rate v0" ; pl:inProgram :v_base ; pl:varName "rate" ; pl:version 0 ; pl:line 7 .
+:base_qty_0 a prov:Entity, pl:Value ; rdfs:label "qty v0" ; pl:inProgram :v_base ; pl:varName "qty" ; pl:version 0 ; pl:line 9 .
+:base_price_1 a prov:Entity, pl:Value ; rdfs:label "price v1" ; pl:inProgram :v_base ; pl:varName "price" ; pl:version 1 ; pl:line 14 .
+:base_net_amount_0 a prov:Entity, pl:Value ; rdfs:label "net_amount v0" ; pl:inProgram :v_base ; pl:varName "net_amount" ; pl:version 0 ; pl:line 15 ;
+  prov:wasGeneratedBy :base_op17 ;
+  prov:wasDerivedFrom :base_qty_0 ;
+  prov:wasDerivedFrom :base_price_1 .
+:base_t_2 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L16" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 2 ; pl:line 16 ;
+  prov:wasGeneratedBy :base_op18 ;
+  prov:wasDerivedFrom :base_qty_0 ;
+  prov:wasDerivedFrom :base_price_1 .
+:base_t_3 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L16" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 3 ; pl:line 16 ;
+  prov:wasGeneratedBy :base_op19 ;
+  prov:wasDerivedFrom :base_t_2 ;
+  prov:wasDerivedFrom :base_rate_0 .
+:base_taxed_0 a prov:Entity, pl:Value ; rdfs:label "taxed v0" ; pl:inProgram :v_base ; pl:varName "taxed" ; pl:version 0 ; pl:line 16 ;
+  prov:wasGeneratedBy :base_op20 ;
+  prov:wasDerivedFrom :base_t_3 .
+:base_op17 a prov:Activity, pl:Operation ; rdfs:label "* L15" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 15 ; pl:canonical "mul(base_qty_0,base_price_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 ;
+  prov:used :base_price_1 .
+:base_op18 a prov:Activity, pl:Operation ; rdfs:label "* L16" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 16 ; pl:canonical "mul(base_qty_0,base_price_1)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_qty_0 ;
+  prov:used :base_price_1 .
+:base_op19 a prov:Activity, pl:Operation ; rdfs:label "* L16" ; pl:inProgram :v_base ; pl:op "mul" ; pl:line 16 ; pl:canonical "mul(base_t_2,base_rate_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_2 ;
+  prov:used :base_rate_0 .
+:base_op20 a prov:Activity, pl:Operation ; rdfs:label "// L16" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 16 ; pl:canonical "floordiv(base_t_3,const:10000)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_3 .

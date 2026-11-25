@@ -1,0 +1,41 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:col_customer_c_custkey a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_custkey" .
+:col_customer_c_mktsegment a prov:Entity, pl:Column ;
+  rdfs:label "customer.c_mktsegment" .
+:col_lineitem_l_discount a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_discount" .
+:col_lineitem_l_extendedprice a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_extendedprice" .
+:col_lineitem_l_orderkey a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_orderkey" .
+:col_lineitem_l_quantity a prov:Entity, pl:Column ;
+  rdfs:label "lineitem.l_quantity" .
+:col_orders_o_custkey a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_custkey" .
+:col_orders_o_orderkey a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_orderkey" .
+:col_orders_o_orderstatus a prov:Entity, pl:Column ;
+  rdfs:label "orders.o_orderstatus" .
+:v1_out_c_mktsegment a prov:Entity, pl:OutputColumn ;
+  rdfs:label "c_mktsegment" ;
+  prov:wasDerivedFrom :col_customer_c_mktsegment .
+:v1_out_band a prov:Entity, pl:OutputColumn ;
+  rdfs:label "band" ;
+  prov:wasInfluencedBy :col_lineitem_l_quantity .
+:v1_out_total a prov:Entity, pl:OutputColumn ;
+  rdfs:label "total" ;
+  prov:wasDerivedFrom :col_lineitem_l_discount, :col_lineitem_l_extendedprice .
+:v1_out_line_count a prov:Entity, pl:OutputColumn ;
+  rdfs:label "line_count" .
+:v1_out_order_count a prov:Entity, pl:OutputColumn ;
+  rdfs:label "order_count" ;
+  prov:wasDerivedFrom :col_orders_o_orderkey .
+:v1_output a prov:Entity, pl:OutputTable ;
+  rdfs:label "all output rows" ;
+  prov:wasInfluencedBy :col_customer_c_custkey, :col_customer_c_mktsegment, :col_lineitem_l_discount, :col_lineitem_l_extendedprice, :col_lineitem_l_orderkey, :col_lineitem_l_quantity, :col_orders_o_custkey, :col_orders_o_orderkey, :col_orders_o_orderstatus .

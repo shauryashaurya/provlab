@@ -1,0 +1,13 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_x_text_reuse a prov:Plan ; prov:wasRevisionOf :v_base .
+:v_base a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_x_text_reuse a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_text_reuse" ; prov:used :v_base, :v_x_text_reuse ; prov:wasAssociatedWith :z3 .
+:verdict_x_text_reuse a prov:Entity, pl:Verdict ; rdfs:label "x_text_reuse: refuted" ; pl:about :v_x_text_reuse ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_text_reuse ; prov:wasDerivedFrom :v_base, :v_x_text_reuse ;
+  pl:counterexample "{\"args\": {\"batch\": -1, \"limit\": 0, \"tax_bp\": 0}, \"rows\": [{\"discount\": -1, \"pack\": -1, \"price\": 0, \"qty\": -1}]}" ; pl:counterexampleRows 1 .
+:check_x_text_reuse_same_operation_on_same_value_versions a prov:Entity, pl:PreconditionCheck ; rdfs:label "same operation on same value versions: fails" ; prov:wasDerivedFrom :v_x_text_reuse ; pl:about :v_x_text_reuse ; pl:precondition :pre_same_operation_on_same_value_versions ; pl:holds false .

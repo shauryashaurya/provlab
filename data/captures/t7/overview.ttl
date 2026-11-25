@@ -1,0 +1,115 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:pushdown_valid_baseline a prov:Plan, pl:PipelineVersion .
+:pushdown_valid_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :pushdown_valid_baseline ;
+  pl:appliesRule :rule_push_filter_before_join .
+:pushdown_valid_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :pushdown_valid_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:pushdown_valid_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :pushdown_valid_decide ;
+  pl:status """rejected""" ;
+  pl:reason """plan_unchanged""" ;
+  pl:savedMedianMs 24.3 ;
+  pl:savedMedianMsDefaults 180.6 ;
+  pl:holdsUnderDefaults false ;
+  pl:about :pushdown_valid_candidate .
+:pushdown_invalid_baseline a prov:Plan, pl:PipelineVersion .
+:pushdown_invalid_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :pushdown_invalid_baseline ;
+  pl:appliesRule :rule_push_filter_before_join .
+:pushdown_invalid_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :pushdown_invalid_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:pushdown_invalid_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :pushdown_invalid_decide ;
+  pl:status """rejected""" ;
+  pl:reason """output_differs""" ;
+  pl:savedMedianMs 1269.6 ;
+  pl:savedMedianMsDefaults 4539.8 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :pushdown_invalid_candidate .
+:repartition_baseline a prov:Plan, pl:PipelineVersion .
+:repartition_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :repartition_baseline ;
+  pl:appliesRule :rule_remove_redundant_exchange .
+:repartition_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :repartition_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:repartition_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :repartition_decide ;
+  pl:status """accepted""" ;
+  pl:reason """exact_match""" ;
+  pl:savedMedianMs 7573.4 ;
+  pl:savedMedianMsDefaults 23005.7 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :repartition_candidate .
+:repeated_scan_baseline a prov:Plan, pl:PipelineVersion .
+:repeated_scan_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :repeated_scan_baseline ;
+  pl:appliesRule :rule_merge_aggregates_over_same_input .
+:repeated_scan_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :repeated_scan_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:repeated_scan_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :repeated_scan_decide ;
+  pl:status """rejected""" ;
+  pl:reason """no_measured_improvement""" ;
+  pl:savedMedianMs 189.3 ;
+  pl:savedMedianMsDefaults 188.5 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :repeated_scan_candidate .
+:join_strategy_baseline a prov:Plan, pl:PipelineVersion .
+:join_strategy_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :join_strategy_baseline ;
+  pl:appliesRule :rule_broadcast_small_join_side .
+:join_strategy_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :join_strategy_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:join_strategy_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :join_strategy_decide ;
+  pl:status """accepted""" ;
+  pl:reason """exact_match""" ;
+  pl:savedMedianMs 2135.5 ;
+  pl:savedMedianMsDefaults -6.4 ;
+  pl:holdsUnderDefaults false ;
+  pl:about :join_strategy_candidate .
+:skew_baseline a prov:Plan, pl:PipelineVersion .
+:skew_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :skew_baseline ;
+  pl:appliesRule :rule_repartition_on_high_cardinality_key .
+:skew_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :skew_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:skew_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :skew_decide ;
+  pl:status """accepted""" ;
+  pl:reason """exact_match""" ;
+  pl:savedMedianMs 2491.4 ;
+  pl:savedMedianMsDefaults 2358.8 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :skew_candidate .
+:udf_baseline a prov:Plan, pl:PipelineVersion .
+:udf_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :udf_baseline ;
+  pl:appliesRule :rule_replace_row_udf_with_expression .
+:udf_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :udf_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:udf_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :udf_decide ;
+  pl:status """needs_approval""" ;
+  pl:reason """output_type_changes""" ;
+  pl:savedMedianMs 7890 ;
+  pl:savedMedianMsDefaults 7819.7 ;
+  pl:holdsUnderDefaults true ;
+  pl:about :udf_candidate .
+:decision_rule a prov:SoftwareAgent .
+:pushdown_invalid_candidate pl:failedPrecondition "join_type_and_null_semantics_permit_rewrite" .
+:shuffle_partitions_candidate a prov:Plan, pl:ChangeProposal ;
+  pl:proposedFor :join_strategy_baseline ;
+  pl:appliesRule :rule_tune_shuffle_partitions .

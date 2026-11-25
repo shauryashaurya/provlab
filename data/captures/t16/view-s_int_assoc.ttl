@@ -1,0 +1,16 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:v_s_int_assoc a prov:Plan ; prov:wasRevisionOf :v_int_base .
+:v_int_base a prov:Plan .
+:z3 a prov:SoftwareAgent .
+:proof_s_int_assoc a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s_int_assoc" ; prov:used :v_int_base, :v_s_int_assoc ; prov:wasAssociatedWith :z3 .
+:verdict_s_int_assoc a prov:Entity, pl:Verdict ; rdfs:label "s_int_assoc: proved" ; pl:about :v_s_int_assoc ; pl:status "proved" ; prov:wasGeneratedBy :proof_s_int_assoc ; prov:wasDerivedFrom :v_int_base, :v_s_int_assoc ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s_int_assoc_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s_int_assoc .
+:verdict_s_int_assoc prov:wasDerivedFrom :ob_s_int_assoc_final_results_equal .
+:check_s_int_assoc_addition_is_associative_for_type a prov:Entity, pl:PreconditionCheck ; rdfs:label "addition is associative for type: holds" ; prov:wasDerivedFrom :v_s_int_assoc ; pl:about :v_s_int_assoc ; pl:precondition :pre_addition_is_associative_for_type ; pl:holds true .

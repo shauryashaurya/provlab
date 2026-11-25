@@ -1,0 +1,47 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:extractor a prov:SoftwareAgent ; pl:tool "Python ast" ; pl:version "3.11.14" .
+:z3 a prov:SoftwareAgent ; pl:tool "Z3" ; pl:version "5.4.1" .
+:auditor a prov:SoftwareAgent ; pl:tool "Python interpreter" ; pl:version "3.11.14" .
+:rule_remove_dead_code a prov:Plan, pl:RewriteRule ; pl:label "Remove a computation nothing depends on" ;
+  pl:precondition :pre_value_not_in_output_lineage ;
+  pl:precondition :pre_removed_operation_cannot_raise .
+:pre_value_not_in_output_lineage a pl:Precondition ; pl:label "value_not_in_output_lineage" .
+:pre_removed_operation_cannot_raise a pl:Precondition ; pl:label "removed_operation_cannot_raise" .
+:rule_reuse_common_value a prov:Plan, pl:RewriteRule ; pl:label "Reuse a value instead of computing it again" ;
+  pl:precondition :pre_same_operation_on_same_value_versions .
+:pre_same_operation_on_same_value_versions a pl:Precondition ; pl:label "same_operation_on_same_value_versions" .
+:rule_simplify_predicate a prov:Plan, pl:RewriteRule ; pl:label "Drop a condition implied by another" ;
+  pl:precondition :pre_dropped_condition_is_implied .
+:pre_dropped_condition_is_implied a pl:Precondition ; pl:label "dropped_condition_is_implied" .
+:rule_hoist_invariant a prov:Plan, pl:RewriteRule ; pl:label "Move a computation out of a loop" ;
+  pl:precondition :pre_inputs_not_written_in_loop ;
+  pl:precondition :pre_hoisted_operation_cannot_raise .
+:pre_inputs_not_written_in_loop a pl:Precondition ; pl:label "inputs_not_written_in_loop" .
+:pre_hoisted_operation_cannot_raise a pl:Precondition ; pl:label "hoisted_operation_cannot_raise" .
+:rule_reorder_conditions a prov:Plan, pl:RewriteRule ; pl:label "Evaluate a cheaper condition first" ;
+  pl:precondition :pre_division_still_guarded_by_nonzero_test .
+:pre_division_still_guarded_by_nonzero_test a pl:Precondition ; pl:label "division_still_guarded_by_nonzero_test" .
+:rule_fuse_loops a prov:Plan, pl:RewriteRule ; pl:label "Merge two loops over the same rows" ;
+  pl:precondition :pre_first_loop_writes_nothing_second_reads ;
+  pl:precondition :pre_second_loop_writes_nothing_first_reads ;
+  pl:precondition :pre_loops_do_not_write_same_variable .
+:pre_first_loop_writes_nothing_second_reads a pl:Precondition ; pl:label "first_loop_writes_nothing_second_reads" .
+:pre_second_loop_writes_nothing_first_reads a pl:Precondition ; pl:label "second_loop_writes_nothing_first_reads" .
+:pre_loops_do_not_write_same_variable a pl:Precondition ; pl:label "loops_do_not_write_same_variable" .
+:rule_factor_division a prov:Plan, pl:RewriteRule ; pl:label "Divide before multiplying" ;
+  pl:precondition :pre_division_is_exact .
+:pre_division_is_exact a pl:Precondition ; pl:label "division_is_exact" .
+:rule_reassociate_addition a prov:Plan, pl:RewriteRule ; pl:label "Change the grouping of an addition" ;
+  pl:precondition :pre_addition_is_associative_for_type .
+:pre_addition_is_associative_for_type a pl:Precondition ; pl:label "addition_is_associative_for_type" .
+:assumption_rows_reiterable a prov:Entity, pl:Assumption ; pl:statement "rows can be read more than once and yields the same items each time" .
+:assumption_rows_not_mutated a prov:Entity, pl:Assumption ; pl:statement "nothing changes rows or its items while the function runs" .
+:assumption_fields_are_ints a prov:Entity, pl:Assumption ; pl:statement "every row has integer qty, price, discount and pack fields" .
+:assumption_params_are_ints a prov:Entity, pl:Assumption ; pl:statement "tax_bp, batch, limit and the arguments of int_total are integers" .
+:assumption_only_division_raises a prov:Entity, pl:Assumption ; pl:statement "integer division by zero is the only exception modeled" .
+:assumption_no_resource_limits a prov:Entity, pl:Assumption ; pl:statement "time, memory and recursion limits are not modeled" .

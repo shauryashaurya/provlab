@@ -1,0 +1,152 @@
+{
+ "schema": "spark-optimization-case",
+ "id": "t7_spark",
+ "title": "Spark rewrites over generated TPC-H",
+ "captureDir": "t7",
+ "origin": "written for this tutorial",
+ "pipelines": "scenarios.py",
+ "data": {
+  "generator": "tpchgen-cli",
+  "scaleFactor": "1",
+  "tables": [
+   "lineitem",
+   "orders",
+   "customer"
+  ]
+ },
+ "rounds": 5,
+ "isolatedConf": {
+  "spark.sql.adaptive.enabled": "false",
+  "spark.sql.autoBroadcastJoinThreshold": "-1",
+  "spark.sql.shuffle.partitions": "64",
+  "spark.ui.port": "4051",
+  "spark.driver.memory": "8g",
+  "spark.ui.showConsoleProgress": "false"
+ },
+ "defaultConf": {
+  "spark.sql.adaptive.enabled": "true",
+  "spark.sql.autoBroadcastJoinThreshold": "10485760",
+  "spark.sql.shuffle.partitions": "200"
+ },
+ "rules": {
+  "push_filter_before_join": {
+   "preconditions": [
+    "predicate_references_only_the_input_it_moves_to",
+    "join_type_and_null_semantics_permit_rewrite",
+    "predicate_is_pure"
+   ]
+  },
+  "remove_redundant_exchange": {
+   "preconditions": [
+    "no_consumer_depends_on_the_removed_partitioning",
+    "operator_above_requires_its_own_distribution"
+   ]
+  },
+  "merge_aggregates_over_same_input": {
+   "preconditions": [
+    "same_input_and_filter",
+    "same_grouping_keys",
+    "grouping_keys_not_null_or_join_is_null_safe"
+   ]
+  },
+  "broadcast_small_join_side": {
+   "preconditions": [
+    "build_side_fits_in_driver_and_executor_memory",
+    "join_type_allows_broadcasting_that_side"
+   ]
+  },
+  "repartition_on_high_cardinality_key": {
+   "preconditions": [
+    "no_consumer_depends_on_the_old_partitioning",
+    "new_key_spreads_rows_evenly"
+   ]
+  },
+  "replace_row_udf_with_expression": {
+   "preconditions": [
+    "udf_is_pure",
+    "null_behavior_matches",
+    "numeric_type_change_is_approved"
+   ]
+  },
+  "tune_shuffle_partitions": {
+   "preconditions": [
+    "partition_count_suits_the_data_volume"
+   ]
+  }
+ },
+ "scenarios": [
+  {
+   "id": "pushdown_valid",
+   "rule": "push_filter_before_join",
+   "tolerance": 0,
+   "inputs": [
+    "lineitem",
+    "orders"
+   ],
+   "base": "pushdown_valid_base",
+   "candidate": "pushdown_valid_cand"
+  },
+  {
+   "id": "pushdown_invalid",
+   "rule": "push_filter_before_join",
+   "tolerance": 0,
+   "inputs": [
+    "customer",
+    "orders"
+   ],
+   "base": "pushdown_invalid_base",
+   "candidate": "pushdown_invalid_cand"
+  },
+  {
+   "id": "repartition",
+   "rule": "remove_redundant_exchange",
+   "tolerance": 0,
+   "inputs": [
+    "lineitem"
+   ],
+   "base": "repartition_base",
+   "candidate": "repartition_cand"
+  },
+  {
+   "id": "repeated_scan",
+   "rule": "merge_aggregates_over_same_input",
+   "tolerance": 0,
+   "inputs": [
+    "lineitem"
+   ],
+   "base": "repeated_scan_base",
+   "candidate": "repeated_scan_cand"
+  },
+  {
+   "id": "join_strategy",
+   "rule": "broadcast_small_join_side",
+   "tolerance": 0,
+   "inputs": [
+    "orders",
+    "customer"
+   ],
+   "base": "join_strategy_base",
+   "candidate": "join_strategy_cand"
+  },
+  {
+   "id": "skew",
+   "rule": "repartition_on_high_cardinality_key",
+   "tolerance": 0,
+   "inputs": [
+    "orders"
+   ],
+   "base": "skew_base",
+   "candidate": "skew_cand"
+  },
+  {
+   "id": "udf",
+   "rule": "replace_row_udf_with_expression",
+   "tolerance": 0.01,
+   "inputs": [
+    "lineitem"
+   ],
+   "base": "udf_base",
+   "candidate": "udf_cand"
+  }
+ ]
+}

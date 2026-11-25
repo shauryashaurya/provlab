@@ -1,0 +1,20 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:base_tax_bp_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "tax_bp" ; pl:inProgram :v_base ; pl:varName "tax_bp" ; pl:version 0 ; pl:line 1 .
+:base_batch_0 a prov:Entity, pl:Value, pl:Parameter ; rdfs:label "batch" ; pl:inProgram :v_base ; pl:varName "batch" ; pl:version 0 ; pl:line 1 .
+:base_rate_0 a prov:Entity, pl:Value ; rdfs:label "rate v0" ; pl:inProgram :v_base ; pl:varName "rate" ; pl:version 0 ; pl:line 7 ;
+  prov:wasGeneratedBy :base_op7 ;
+  prov:wasDerivedFrom :base_tax_bp_0 .
+:base_fee_0 a prov:Entity, pl:Value ; rdfs:label "fee v0" ; pl:inProgram :v_base ; pl:varName "fee" ; pl:version 0 ; pl:line 8 ;
+  prov:wasGeneratedBy :base_op8 ;
+  prov:wasDerivedFrom :base_batch_0 .
+:base_op7 a prov:Activity, pl:Operation ; rdfs:label "+ L7" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 7 ; pl:canonical "add(const:10000,base_tax_bp_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_tax_bp_0 .
+:base_op8 a prov:Activity, pl:Operation ; rdfs:label "// L8" ; pl:inProgram :v_base ; pl:op "floordiv" ; pl:line 8 ; pl:canonical "floordiv(const:1000,base_batch_0)" ; pl:mayRaise true ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_batch_0 .

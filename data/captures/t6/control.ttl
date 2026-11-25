@@ -1,0 +1,236 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:cond a prov:Plan, pl:PipelineVersion ;
+  rdfs:label "pipeline cond" ;
+  pl:function "revenue_conditional" .
+:cond_op_orders_0 a prov:Plan, pl:Operation ;
+  rdfs:label "read orders L56" ;
+  pl:inPipeline :cond ;
+  pl:line 56 ;
+  pl:logicalOp "LogicalRelation" ;
+  pl:sourceText "orders = tables['orders']" ;
+  pl:executed true ;
+  pl:inputValue :tbl_orders .
+:cond_orders_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "orders v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cond ;
+  pl:varName "orders" ;
+  pl:version 0 ;
+  pl:line 56 ;
+  pl:producedBy :cond_op_orders_0 ;
+  prov:wasDerivedFrom :tbl_orders .
+:cond_op_lineitem_0 a prov:Plan, pl:Operation ;
+  rdfs:label "read lineitem L57" ;
+  pl:inPipeline :cond ;
+  pl:line 57 ;
+  pl:logicalOp "LogicalRelation" ;
+  pl:sourceText "lineitem = tables['lineitem']" ;
+  pl:executed true ;
+  pl:inputValue :tbl_lineitem .
+:cond_lineitem_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "lineitem v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cond ;
+  pl:varName "lineitem" ;
+  pl:version 0 ;
+  pl:line 57 ;
+  pl:producedBy :cond_op_lineitem_0 ;
+  prov:wasDerivedFrom :tbl_lineitem .
+:cond_op_valid_0 a prov:Plan, pl:Operation ;
+  rdfs:label "filter L58" ;
+  pl:inPipeline :cond ;
+  pl:line 58 ;
+  pl:method "filter" ;
+  pl:logicalOp "Filter" ;
+  pl:sourceText "valid = orders.filter(F.col('o_orderstatus') == 'F')" ;
+  pl:executed true ;
+  pl:inputValue :cond_orders_0 .
+:cond_valid_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "valid v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cond ;
+  pl:varName "valid" ;
+  pl:version 0 ;
+  pl:line 58 ;
+  pl:producedBy :cond_op_valid_0 ;
+  prov:wasDerivedFrom :cond_orders_0 .
+:cond_op_lines_0 a prov:Plan, pl:Operation ;
+  rdfs:label "assign L59" ;
+  pl:inPipeline :cond ;
+  pl:line 59 ;
+  pl:sourceText "lines = lineitem" ;
+  pl:executed true ;
+  pl:inputValue :cond_lineitem_0 .
+:cond_lines_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "lines v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cond ;
+  pl:varName "lines" ;
+  pl:version 0 ;
+  pl:line 59 ;
+  pl:producedBy :cond_op_lines_0 ;
+  prov:wasDerivedFrom :cond_lineitem_0 .
+:cond_op_lines_1 a prov:Plan, pl:Operation ;
+  rdfs:label "filter L61" ;
+  pl:inPipeline :cond ;
+  pl:line 61 ;
+  pl:method "filter" ;
+  pl:sourceText "lines = lines.filter(F.col('l_returnflag') != 'R')" ;
+  pl:executed false ;
+  pl:branchCondition "exclude_returns" ;
+  pl:inputValue :cond_lines_0 .
+:cond_lines_1 a pl:PossibleValue, pl:DataFrameValue ;
+  rdfs:label "lines v1 (not run)" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cond ;
+  pl:varName "lines" ;
+  pl:version 1 ;
+  pl:line 61 ;
+  pl:producedBy :cond_op_lines_1 ;
+  pl:mayDeriveFrom :cond_lines_0 .
+:cond_op_joined_0 a prov:Plan, pl:Operation ;
+  rdfs:label "join L62" ;
+  pl:inPipeline :cond ;
+  pl:line 62 ;
+  pl:method "join" ;
+  pl:logicalOp "Join" ;
+  pl:sourceText "joined = valid.join(lines, F.col('o_orderkey') == F.col('l_orderkey'))" ;
+  pl:executed true ;
+  pl:inputValue :cond_lines_0, :cond_valid_0 .
+:cond_joined_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "joined v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cond ;
+  pl:varName "joined" ;
+  pl:version 0 ;
+  pl:line 62 ;
+  pl:producedBy :cond_op_joined_0 ;
+  prov:wasDerivedFrom :cond_lines_0, :cond_valid_0 .
+:cond_op_revenue_0 a prov:Plan, pl:Operation ;
+  rdfs:label "groupBy + agg L63" ;
+  pl:inPipeline :cond ;
+  pl:line 63 ;
+  pl:method "groupBy", "agg" ;
+  pl:logicalOp "Aggregate" ;
+  pl:sourceText "revenue = joined.groupBy('o_orderpriority').agg(F.sum(F.col('l_extendedprice') * (1 - F.col('l_discount'))).alias('total'))" ;
+  pl:executed true ;
+  pl:inputValue :cond_joined_0 .
+:cond_revenue_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "revenue v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :cond ;
+  pl:varName "revenue" ;
+  pl:version 0 ;
+  pl:line 63 ;
+  pl:producedBy :cond_op_revenue_0 ;
+  prov:wasDerivedFrom :cond_joined_0 .
+:run_cond a prov:Activity, pl:Run ;
+  rdfs:label "Spark run cond" ;
+  pl:durationMs "4468.1"^^xsd:decimal ;
+  pl:jobs 1 ;
+  pl:stages 4 ;
+  pl:shuffleWriteBytes 82087592 ;
+  prov:used :cond, :tbl_lineitem, :tbl_orders ;
+  prov:wasAssociatedWith :spark .
+:cond_output prov:wasGeneratedBy :run_cond ;
+  pl:realizes :cond_revenue_0 .
+:count_cond a prov:Activity, pl:CountRun ;
+  rdfs:label "row counts cond" ;
+  prov:used :cond ;
+  prov:wasAssociatedWith :spark .
+:rc_cond_orders_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "orders v0: 1500000 rows" ;
+  pl:of :cond_orders_0 ;
+  pl:rows 1500000 ;
+  prov:wasGeneratedBy :count_cond .
+:rc_cond_lineitem_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "lineitem v0: 6001215 rows" ;
+  pl:of :cond_lineitem_0 ;
+  pl:rows 6001215 ;
+  prov:wasGeneratedBy :count_cond .
+:rc_cond_valid_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "valid v0: 729413 rows" ;
+  pl:of :cond_valid_0 ;
+  pl:rows 729413 ;
+  prov:wasGeneratedBy :count_cond .
+:rc_cond_lines_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "lines v0: 6001215 rows" ;
+  pl:of :cond_lines_0 ;
+  pl:rows 6001215 ;
+  prov:wasGeneratedBy :count_cond .
+:rc_cond_joined_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "joined v0: 2901744 rows" ;
+  pl:of :cond_joined_0 ;
+  pl:rows 2901744 ;
+  prov:wasGeneratedBy :count_cond .
+:rc_cond_revenue_0 a prov:Entity, pl:RowCount ;
+  rdfs:label "revenue v0: 5 rows" ;
+  pl:of :cond_revenue_0 ;
+  pl:rows 5 ;
+  prov:wasGeneratedBy :count_cond .
+:cond_output a prov:Entity, pl:OutputTable ;
+  rdfs:label "cond output" ;
+  pl:projection "G3" ;
+  pl:inPipeline :cond .
+:cond_out_o_orderpriority_dep0 a prov:Derivation ;
+  rdfs:label "VALUE" ;
+  prov:entity :col_orders_o_orderpriority ;
+  prov:hadRole :role_VALUE ;
+  pl:certainty "CONFIRMED" .
+:cond_out_o_orderpriority a prov:Entity, pl:OutputColumn ;
+  rdfs:label "cond.o_orderpriority" ;
+  pl:projection "G3" ;
+  pl:columnName "o_orderpriority" ;
+  pl:dataType "string" ;
+  pl:columnOf :cond_output ;
+  prov:wasDerivedFrom :col_orders_o_orderpriority ;
+  prov:qualifiedDerivation :cond_out_o_orderpriority_dep0 .
+:cond_out_total_dep0 a prov:Derivation ;
+  rdfs:label "AGGREGATE_INPUT" ;
+  prov:entity :col_lineitem_l_discount ;
+  prov:hadRole :role_AGGREGATE_INPUT ;
+  pl:certainty "CONFIRMED" .
+:cond_out_total_dep1 a prov:Derivation ;
+  rdfs:label "AGGREGATE_INPUT" ;
+  prov:entity :col_lineitem_l_extendedprice ;
+  prov:hadRole :role_AGGREGATE_INPUT ;
+  pl:certainty "CONFIRMED" .
+:cond_out_total a prov:Entity, pl:OutputColumn ;
+  rdfs:label "cond.total" ;
+  pl:projection "G3" ;
+  pl:columnName "total" ;
+  pl:dataType "decimal(38,4)" ;
+  pl:columnOf :cond_output ;
+  prov:wasDerivedFrom :col_lineitem_l_discount, :col_lineitem_l_extendedprice ;
+  prov:qualifiedDerivation :cond_out_total_dep0, :cond_out_total_dep1 .
+:cond_infl0 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_lineitem_l_orderkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:cond_infl1 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_orders_o_orderkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:cond_infl2 a prov:EntityInfluence ;
+  rdfs:label "GROUP_KEY" ;
+  prov:entity :col_orders_o_orderpriority ;
+  prov:hadRole :role_GROUP_KEY ;
+  pl:viaOperation "Aggregate" ;
+  pl:certainty "CONFIRMED" .
+:cond_infl3 a prov:EntityInfluence ;
+  rdfs:label "PREDICATE" ;
+  prov:entity :col_orders_o_orderstatus ;
+  prov:hadRole :role_PREDICATE ;
+  pl:viaOperation "Filter" ;
+  pl:certainty "CONFIRMED" .
+:cond_output prov:wasInfluencedBy :col_lineitem_l_orderkey, :col_orders_o_orderkey, :col_orders_o_orderpriority, :col_orders_o_orderstatus ;
+  prov:qualifiedInfluence :cond_infl0, :cond_infl1, :cond_infl2, :cond_infl3 .

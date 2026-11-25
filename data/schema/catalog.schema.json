@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "PROV lab catalog",
+ "description": "Lists the tutorials in navigation order and where external W3C sources are fetched from.",
+ "type": "object",
+ "required": ["schemaVersion", "sources", "tutorials"],
+ "additionalProperties": false,
+ "properties": {
+  "schemaVersion": { "const": 1 },
+  "sources": {
+   "type": "object",
+   "required": ["commit", "raw", "blob", "ontology", "termExamples"],
+   "additionalProperties": false,
+   "properties": {
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Pinned commit of github.com/w3c/prov" },
+    "raw": { "type": "string", "format": "uri", "description": "Base URL for file contents at the pinned commit" },
+    "blob": { "type": "string", "format": "uri", "description": "Base URL for human-readable links at the pinned commit" },
+    "ontology": {
+     "type": "array", "minItems": 1,
+     "description": "Ontology locations, tried in order at startup",
+     "items": { "type": "object", "required": ["label", "url"], "additionalProperties": false, "properties": { "label": { "type": "string" }, "url": { "type": "string" } } }
+    },
+    "termExamples": { "type": "string", "description": "Repository path of the official per-term examples" }
+   }
+  },
+  "tutorials": {
+   "type": "array", "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": ["id", "title", "short", "file"],
+    "additionalProperties": false,
+    "properties": {
+     "id": { "type": "string", "pattern": "^t[0-9]+$" },
+     "title": { "type": "string" },
+     "short": { "type": "string", "description": "Label in the navigation bar" },
+     "file": { "type": "string", "pattern": "^tutorials/t[0-9]+\\.json$" }
+    }
+   }
+  }
+ }
+}

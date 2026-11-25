@@ -1,0 +1,1168 @@
+{
+ "manifest": {
+  "spark": "4.3.0",
+  "python": "3.11.14",
+  "java": "21.0.9",
+  "generator": "tpchgen-cli 4.0.0",
+  "scaleFactor": "1",
+  "master": "local[8]",
+  "rounds": 5,
+  "conf": {
+   "spark.sql.adaptive.enabled": "false",
+   "spark.sql.autoBroadcastJoinThreshold": "-1",
+   "spark.sql.shuffle.partitions": "64",
+   "spark.ui.port": "4051",
+   "spark.driver.memory": "8g",
+   "spark.ui.showConsoleProgress": "false"
+  },
+  "inputs": {
+   "lineitem": {
+    "sha256": "e48f1ecdb0c0353b274f2311855d8a81f6c5d503e68f93b72f92096ba1ed1863",
+    "bytes": 231672087,
+    "rows": 6001215
+   },
+   "orders": {
+    "sha256": "aca56cd0122f61cc470e2dc228ef5dcf93c5b161dbfbf90f0e544037270abbc6",
+    "bytes": 63489711,
+    "rows": 1500000
+   },
+   "customer": {
+    "sha256": "d0aa6cc1de7bc48f4e5598281f4e6a11048636cdf5952346c4c905754674f9f5",
+    "bytes": 13924285,
+    "rows": 150000
+   }
+  },
+  "code": {
+   "scenarios.py": "b9877c120eb4d18999dac776fcb1b5953c5280c1026c320ccf17c5923177c0b3",
+   "run.py": "61bb0dc56d4dbc1320a48cb58f7863db8a6b78b3a00050e3ca4a23b3a6ca5260"
+  }
+ },
+ "scenarios": [
+  {
+   "id": "pushdown_valid",
+   "rule": "push_filter_before_join",
+   "tolerance": 0,
+   "status": "rejected",
+   "reason": "plan_unchanged",
+   "plansIdentical": true,
+   "baseSchema": {
+    "o_orderpriority": "string",
+    "revenue": "decimal(25,2)"
+   },
+   "candSchema": {
+    "o_orderpriority": "string",
+    "revenue": "decimal(25,2)"
+   },
+   "defaults": {
+    "baseMs": [
+     5661.3,
+     5854.0,
+     6016.3,
+     6089.2,
+     6106.7
+    ],
+    "candMs": [
+     5835.7,
+     5476.0,
+     5829.9,
+     5941.7,
+     5917.3
+    ],
+    "baseMedianMs": 6016.3,
+    "candMedianMs": 5835.7,
+    "improved": false,
+    "baseJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 1
+    },
+    "candJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 1
+    }
+   },
+   "comparison": {
+    "exact": true,
+    "withinTolerance": true,
+    "maxAbsDiff": 0.0
+   },
+   "outputRows": [
+    5,
+    5
+   ],
+   "baseOutput": [
+    [
+     "1-URGENT",
+     "6940638276.45"
+    ],
+    [
+     "2-HIGH",
+     "7062776313.62"
+    ],
+    [
+     "3-MEDIUM",
+     "6978554690.53"
+    ],
+    [
+     "4-NOT SPECIFIED",
+     "6954396580.35"
+    ],
+    [
+     "5-LOW",
+     "7028036138.58"
+    ]
+   ],
+   "candOutput": [
+    [
+     "1-URGENT",
+     "6940638276.45"
+    ],
+    [
+     "2-HIGH",
+     "7062776313.62"
+    ],
+    [
+     "3-MEDIUM",
+     "6978554690.53"
+    ],
+    [
+     "4-NOT SPECIFIED",
+     "6954396580.35"
+    ],
+    [
+     "5-LOW",
+     "7028036138.58"
+    ]
+   ],
+   "basePlan": {
+    "text": "*(6) HashAggregate(keys=[o_orderpriority], functions=[sum(l_extendedprice)], output=[o_orderpriority, revenue])\n+- Exchange hashpartitioning(o_orderpriority, 64), ENSURE_REQUIREMENTS, \n   +- *(5) HashAggregate(keys=[o_orderpriority], functions=[partial_sum(l_extendedprice)], output=[o_orderpriority, sum, isEmpty])\n      +- *(5) Project [l_extendedprice, o_orderpriority]\n         +- *(5) SortMergeJoin [l_orderkey], [o_orderkey], Inner\n            :- *(2) Sort [l_orderkey ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(l_orderkey, 64), ENSURE_REQUIREMENTS, \n            :     +- *(1) Filter isnotnull(l_orderkey)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [l_orderkey,l_extendedprice] Batched: true, DataFilters: [isnotnull(l_orderkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_extendedprice:decimal(15,2)>\n            +- *(4) Sort [o_orderkey ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(o_orderkey, 64), ENSURE_REQUIREMENTS, \n                  +- *(3) Project [o_orderkey, o_orderpriority]\n                     +- *(3) Filter (((isnotnull(o_orderdate) AND (o_orderdate >= 1995-01-01)) AND (o_orderdate <= 1995-12-31)) AND isnotnull(o_orderkey))\n                        +- *(3) ColumnarToRow\n                           +- FileScan parquet [o_orderkey,o_orderdate,o_orderpriority] Batched: true, DataFilters: [isnotnull(o_orderdate), (o_orderdate >= 1995-01-01), (o_orderdate <= 1995-12-31), isnot..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1995-01-01), LessThanOrEqual(o_orderdate,..., ReadSchema: struct<o_orderkey:bigint,o_orderdate:date,o_orderpriority:string>\n",
+    "exchanges": 3,
+    "scans": 2,
+    "sortMerge": 1,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "candPlan": {
+    "text": "*(6) HashAggregate(keys=[o_orderpriority], functions=[sum(l_extendedprice)], output=[o_orderpriority, revenue])\n+- Exchange hashpartitioning(o_orderpriority, 64), ENSURE_REQUIREMENTS, \n   +- *(5) HashAggregate(keys=[o_orderpriority], functions=[partial_sum(l_extendedprice)], output=[o_orderpriority, sum, isEmpty])\n      +- *(5) Project [l_extendedprice, o_orderpriority]\n         +- *(5) SortMergeJoin [l_orderkey], [o_orderkey], Inner\n            :- *(2) Sort [l_orderkey ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(l_orderkey, 64), ENSURE_REQUIREMENTS, \n            :     +- *(1) Filter isnotnull(l_orderkey)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [l_orderkey,l_extendedprice] Batched: true, DataFilters: [isnotnull(l_orderkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_extendedprice:decimal(15,2)>\n            +- *(4) Sort [o_orderkey ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(o_orderkey, 64), ENSURE_REQUIREMENTS, \n                  +- *(3) Project [o_orderkey, o_orderpriority]\n                     +- *(3) Filter (((isnotnull(o_orderdate) AND (o_orderdate >= 1995-01-01)) AND (o_orderdate <= 1995-12-31)) AND isnotnull(o_orderkey))\n                        +- *(3) ColumnarToRow\n                           +- FileScan parquet [o_orderkey,o_orderdate,o_orderpriority] Batched: true, DataFilters: [isnotnull(o_orderdate), (o_orderdate >= 1995-01-01), (o_orderdate <= 1995-12-31), isnot..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1995-01-01), LessThanOrEqual(o_orderdate,..., ReadSchema: struct<o_orderkey:bigint,o_orderdate:date,o_orderpriority:string>\n",
+    "exchanges": 3,
+    "scans": 2,
+    "sortMerge": 1,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "baseRuns": [
+    {
+     "ms": 3280.0,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 3265.2,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 2893.4,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 3079.0,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 2933.7,
+     "shuffleBytes": 56282096
+    }
+   ],
+   "candRuns": [
+    {
+     "ms": 3322.7,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 3055.1,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 2936.6,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 2882.8,
+     "shuffleBytes": 56282096
+    },
+    {
+     "ms": 3054.7,
+     "shuffleBytes": 56282096
+    }
+   ],
+   "baseMedianMs": 3079.0,
+   "candMedianMs": 3054.7
+  },
+  {
+   "id": "pushdown_invalid",
+   "rule": "push_filter_before_join",
+   "tolerance": 0,
+   "status": "rejected",
+   "reason": "output_differs",
+   "plansIdentical": false,
+   "baseSchema": {
+    "c_mktsegment": "string",
+    "customers": "bigint"
+   },
+   "candSchema": {
+    "c_mktsegment": "string",
+    "customers": "bigint"
+   },
+   "defaults": {
+    "baseMs": [
+     4284.6,
+     4734.6,
+     5014.3,
+     4330.5,
+     4768.3
+    ],
+    "candMs": [
+     238.2,
+     153.9,
+     194.8,
+     148.9,
+     231.5
+    ],
+    "baseMedianMs": 4734.6,
+    "candMedianMs": 194.8,
+    "improved": true,
+    "baseJoins": {
+     "sortMerge": 1,
+     "broadcastHash": 0
+    },
+    "candJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    }
+   },
+   "comparison": {
+    "exact": false,
+    "withinTolerance": false,
+    "maxAbsDiff": 20177.0
+   },
+   "outputRows": [
+    5,
+    5
+   ],
+   "baseOutput": [
+    [
+     "AUTOMOBILE",
+     "9876"
+    ],
+    [
+     "BUILDING",
+     "9965"
+    ],
+    [
+     "FURNITURE",
+     "10002"
+    ],
+    [
+     "HOUSEHOLD",
+     "10161"
+    ],
+    [
+     "MACHINERY",
+     "10000"
+    ]
+   ],
+   "candOutput": [
+    [
+     "AUTOMOBILE",
+     "29752"
+    ],
+    [
+     "BUILDING",
+     "30142"
+    ],
+    [
+     "FURNITURE",
+     "29968"
+    ],
+    [
+     "HOUSEHOLD",
+     "30189"
+    ],
+    [
+     "MACHINERY",
+     "29949"
+    ]
+   ],
+   "basePlan": {
+    "text": "*(6) HashAggregate(keys=[c_mktsegment], functions=[count(1)], output=[c_mktsegment, customers])\n+- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, \n   +- *(5) HashAggregate(keys=[c_mktsegment], functions=[partial_count(1)], output=[c_mktsegment, count])\n      +- *(5) Project [c_mktsegment]\n         +- *(5) Filter isnull(o_orderkey)\n            +- *(5) SortMergeJoin [c_custkey], [o_custkey], LeftOuter\n               :- *(2) Sort [c_custkey ASC NULLS FIRST], false, 0\n               :  +- Exchange hashpartitioning(c_custkey, 64), ENSURE_REQUIREMENTS, \n               :     +- *(1) ColumnarToRow\n               :        +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>\n               +- *(4) Sort [o_custkey ASC NULLS FIRST], false, 0\n                  +- Exchange hashpartitioning(o_custkey, 64), ENSURE_REQUIREMENTS, \n                     +- *(3) Filter isnotnull(o_custkey)\n                        +- *(3) ColumnarToRow\n                           +- FileScan parquet [o_orderkey,o_custkey] Batched: true, DataFilters: [isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint>\n",
+    "exchanges": 3,
+    "scans": 2,
+    "sortMerge": 1,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "candPlan": {
+    "text": "*(6) HashAggregate(keys=[c_mktsegment], functions=[count(1)], output=[c_mktsegment, customers])\n+- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, \n   +- *(5) HashAggregate(keys=[c_mktsegment], functions=[partial_count(1)], output=[c_mktsegment, count])\n      +- *(5) Project [c_mktsegment]\n         +- *(5) SortMergeJoin [c_custkey], [o_custkey], LeftOuter\n            :- *(2) Sort [c_custkey ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(c_custkey, 64), ENSURE_REQUIREMENTS, \n            :     +- *(1) ColumnarToRow\n            :        +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>\n            +- *(4) Sort [o_custkey ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(o_custkey, 64), ENSURE_REQUIREMENTS, \n                  +- *(3) Project [o_custkey]\n                     +- *(3) Filter (isnull(o_orderkey) AND isnotnull(o_custkey))\n                        +- *(3) ColumnarToRow\n                           +- FileScan parquet [o_orderkey,o_custkey] Batched: true, DataFilters: [isnull(o_orderkey), isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNull(o_orderkey), IsNotNull(o_custkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint>\n",
+    "exchanges": 3,
+    "scans": 2,
+    "sortMerge": 1,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "baseRuns": [
+    {
+     "ms": 2848.4,
+     "shuffleBytes": 17247522
+    },
+    {
+     "ms": 2868.5,
+     "shuffleBytes": 17247522
+    },
+    {
+     "ms": 2914.0,
+     "shuffleBytes": 17247522
+    },
+    {
+     "ms": 2757.6,
+     "shuffleBytes": 17247522
+    },
+    {
+     "ms": 2586.6,
+     "shuffleBytes": 17247522
+    }
+   ],
+   "candRuns": [
+    {
+     "ms": 1578.8,
+     "shuffleBytes": 1434330
+    },
+    {
+     "ms": 1502.5,
+     "shuffleBytes": 1434330
+    },
+    {
+     "ms": 1650.9,
+     "shuffleBytes": 1434330
+    },
+    {
+     "ms": 1511.4,
+     "shuffleBytes": 1434330
+    },
+    {
+     "ms": 1612.6,
+     "shuffleBytes": 1434330
+    }
+   ],
+   "baseMedianMs": 2848.4,
+   "candMedianMs": 1578.8
+  },
+  {
+   "id": "repartition",
+   "rule": "remove_redundant_exchange",
+   "tolerance": 0,
+   "status": "accepted",
+   "reason": "exact_match",
+   "plansIdentical": false,
+   "baseSchema": {
+    "l_suppkey": "bigint",
+    "qty": "decimal(25,2)"
+   },
+   "candSchema": {
+    "l_suppkey": "bigint",
+    "qty": "decimal(25,2)"
+   },
+   "defaults": {
+    "baseMs": [
+     27885.7,
+     27451.2,
+     26867.3,
+     23380.9,
+     25008.6
+    ],
+    "candMs": [
+     4059.6,
+     1913.5,
+     3945.2,
+     1972.5,
+     3861.6
+    ],
+    "baseMedianMs": 26867.3,
+    "candMedianMs": 3861.6,
+    "improved": true,
+    "baseJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    },
+    "candJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    }
+   },
+   "comparison": {
+    "exact": true,
+    "withinTolerance": true,
+    "maxAbsDiff": 0.0
+   },
+   "outputRows": [
+    10000,
+    10000
+   ],
+   "baseOutput": [
+    [
+     "1",
+     "16177.00"
+    ],
+    [
+     "10",
+     "15456.00"
+    ],
+    [
+     "100",
+     "14955.00"
+    ],
+    [
+     "1000",
+     "14873.00"
+    ],
+    [
+     "10000",
+     "14662.00"
+    ],
+    [
+     "1001",
+     "15574.00"
+    ]
+   ],
+   "candOutput": [
+    [
+     "1",
+     "16177.00"
+    ],
+    [
+     "10",
+     "15456.00"
+    ],
+    [
+     "100",
+     "14955.00"
+    ],
+    [
+     "1000",
+     "14873.00"
+    ],
+    [
+     "10000",
+     "14662.00"
+    ],
+    [
+     "1001",
+     "15574.00"
+    ]
+   ],
+   "basePlan": {
+    "text": "*(3) HashAggregate(keys=[l_suppkey], functions=[sum(l_quantity)], output=[l_suppkey, qty])\n+- Exchange hashpartitioning(l_suppkey, 64), ENSURE_REQUIREMENTS, \n   +- *(2) HashAggregate(keys=[l_suppkey], functions=[partial_sum(l_quantity)], output=[l_suppkey, sum, isEmpty])\n      +- Exchange RoundRobinPartitioning(64), REPARTITION_BY_NUM, \n         +- *(1) ColumnarToRow\n            +- FileScan parquet [l_suppkey,l_quantity] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_suppkey:bigint,l_quantity:decimal(15,2)>\n",
+    "exchanges": 2,
+    "scans": 1,
+    "sortMerge": 0,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "candPlan": {
+    "text": "*(2) HashAggregate(keys=[l_suppkey], functions=[sum(l_quantity)], output=[l_suppkey, qty])\n+- Exchange hashpartitioning(l_suppkey, 64), ENSURE_REQUIREMENTS, \n   +- *(1) HashAggregate(keys=[l_suppkey], functions=[partial_sum(l_quantity)], output=[l_suppkey, sum, isEmpty])\n      +- *(1) ColumnarToRow\n         +- FileScan parquet [l_suppkey,l_quantity] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_suppkey:bigint,l_quantity:decimal(15,2)>\n",
+    "exchanges": 1,
+    "scans": 1,
+    "sortMerge": 0,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "baseRuns": [
+    {
+     "ms": 9033.7,
+     "shuffleBytes": 58046163
+    },
+    {
+     "ms": 9185.5,
+     "shuffleBytes": 58046163
+    },
+    {
+     "ms": 8828.1,
+     "shuffleBytes": 58046163
+    },
+    {
+     "ms": 9147.3,
+     "shuffleBytes": 58046163
+    },
+    {
+     "ms": 8779.6,
+     "shuffleBytes": 58046163
+    }
+   ],
+   "candRuns": [
+    {
+     "ms": 1697.9,
+     "shuffleBytes": 1139565
+    },
+    {
+     "ms": 827.4,
+     "shuffleBytes": 1139565
+    },
+    {
+     "ms": 1460.3,
+     "shuffleBytes": 1139565
+    },
+    {
+     "ms": 875.4,
+     "shuffleBytes": 1139565
+    },
+    {
+     "ms": 1469.4,
+     "shuffleBytes": 1139565
+    }
+   ],
+   "baseMedianMs": 9033.7,
+   "candMedianMs": 1460.3
+  },
+  {
+   "id": "repeated_scan",
+   "rule": "merge_aggregates_over_same_input",
+   "tolerance": 0,
+   "status": "rejected",
+   "reason": "no_measured_improvement",
+   "plansIdentical": false,
+   "baseSchema": {
+    "l_returnflag": "string",
+    "l_linestatus": "string",
+    "qty": "decimal(25,2)",
+    "price": "decimal(25,2)"
+   },
+   "candSchema": {
+    "l_returnflag": "string",
+    "l_linestatus": "string",
+    "qty": "decimal(25,2)",
+    "price": "decimal(25,2)"
+   },
+   "defaults": {
+    "baseMs": [
+     1048.1,
+     882.4,
+     890.0,
+     938.2,
+     875.2
+    ],
+    "candMs": [
+     698.9,
+     628.0,
+     714.8,
+     701.5,
+     713.1
+    ],
+    "baseMedianMs": 890.0,
+    "candMedianMs": 701.5,
+    "improved": true,
+    "baseJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 1
+    },
+    "candJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    }
+   },
+   "comparison": {
+    "exact": true,
+    "withinTolerance": true,
+    "maxAbsDiff": 0.0
+   },
+   "outputRows": [
+    4,
+    4
+   ],
+   "baseOutput": [
+    [
+     "F",
+     "A",
+     "56586554400.73",
+     "37734107.00"
+    ],
+    [
+     "F",
+     "N",
+     "1487504710.38",
+     "991417.00"
+    ],
+    [
+     "F",
+     "R",
+     "56568041380.90",
+     "37719753.00"
+    ],
+    [
+     "O",
+     "N",
+     "111701729697.74",
+     "74476040.00"
+    ]
+   ],
+   "candOutput": [
+    [
+     "F",
+     "A",
+     "56586554400.73",
+     "37734107.00"
+    ],
+    [
+     "F",
+     "N",
+     "1487504710.38",
+     "991417.00"
+    ],
+    [
+     "F",
+     "R",
+     "56568041380.90",
+     "37719753.00"
+    ],
+    [
+     "O",
+     "N",
+     "111701729697.74",
+     "74476040.00"
+    ]
+   ],
+   "basePlan": {
+    "text": "*(5) Project [l_returnflag, l_linestatus, qty, price]\n+- *(5) SortMergeJoin [l_returnflag, l_linestatus], [l_returnflag, l_linestatus], Inner\n   :- *(2) Sort [l_returnflag ASC NULLS FIRST, l_linestatus ASC NULLS FIRST], false, 0\n   :  +- *(2) HashAggregate(keys=[l_returnflag, l_linestatus], functions=[sum(l_quantity)], output=[l_returnflag, l_linestatus, qty])\n   :     +- Exchange hashpartitioning(l_returnflag, l_linestatus, 64), ENSURE_REQUIREMENTS, \n   :        +- *(1) HashAggregate(keys=[l_returnflag, l_linestatus], functions=[partial_sum(l_quantity)], output=[l_returnflag, l_linestatus, sum, isEmpty])\n   :           +- *(1) Project [l_quantity, l_returnflag, l_linestatus]\n   :              +- *(1) Filter (((isnotnull(l_shipdate) AND (l_shipdate <= 1998-09-02)) AND isnotnull(l_returnflag)) AND isnotnull(l_linestatus))\n   :                 +- *(1) ColumnarToRow\n   :                    +- FileScan parquet [l_quantity,l_returnflag,l_linestatus,l_shipdate] Batched: true, DataFilters: [isnotnull(l_shipdate), (l_shipdate <= 1998-09-02), isnotnull(l_returnflag), isnotnull(l_..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(l_shipdate), LessThanOrEqual(l_shipdate,1998-09-02), IsNotNull(l_returnflag), IsNotNul..., ReadSchema: struct<l_quantity:decimal(15,2),l_returnflag:string,l_linestatus:string,l_shipdate:date>\n   +- *(4) Sort [l_returnflag ASC NULLS FIRST, l_linestatus ASC NULLS FIRST], false, 0\n      +- *(4) HashAggregate(keys=[l_returnflag, l_linestatus], functions=[sum(l_extendedprice)], output=[l_returnflag, l_linestatus, price])\n         +- Exchange hashpartitioning(l_returnflag, l_linestatus, 64), ENSURE_REQUIREMENTS, \n            +- *(3) HashAggregate(keys=[l_returnflag, l_linestatus], functions=[partial_sum(l_extendedprice)], output=[l_returnflag, l_linestatus, sum, isEmpty])\n               +- *(3) Project [l_extendedprice, l_returnflag, l_linestatus]\n                  +- *(3) Filter (((isnotnull(l_shipdate) AND (l_shipdate <= 1998-09-02)) AND isnotnull(l_returnflag)) AND isnotnull(l_linestatus))\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [l_extendedprice,l_returnflag,l_linestatus,l_shipdate] Batched: true, DataFilters: [isnotnull(l_shipdate), (l_shipdate <= 1998-09-02), isnotnull(l_returnflag), isnotnul..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(l_shipdate), LessThanOrEqual(l_shipdate,1998-09-02), IsNotNull(l_returnflag), IsNotNul..., ReadSchema: struct<l_extendedprice:decimal(15,2),l_returnflag:string,l_linestatus:string,l_shipdate:date>\n",
+    "exchanges": 2,
+    "scans": 2,
+    "sortMerge": 1,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "candPlan": {
+    "text": "*(2) HashAggregate(keys=[l_returnflag, l_linestatus], functions=[sum(l_quantity), sum(l_extendedprice)], output=[l_returnflag, l_linestatus, qty, price])\n+- Exchange hashpartitioning(l_returnflag, l_linestatus, 64), ENSURE_REQUIREMENTS, \n   +- *(1) HashAggregate(keys=[l_returnflag, l_linestatus], functions=[partial_sum(l_quantity), partial_sum(l_extendedprice)], output=[l_returnflag, l_linestatus, sum, isEmpty, sum, isEmpty])\n      +- *(1) Project [l_quantity, l_extendedprice, l_returnflag, l_linestatus]\n         +- *(1) Filter (isnotnull(l_shipdate) AND (l_shipdate <= 1998-09-02))\n            +- *(1) ColumnarToRow\n               +- FileScan parquet [l_quantity,l_extendedprice,l_returnflag,l_linestatus,l_shipdate] Batched: true, DataFilters: [isnotnull(l_shipdate), (l_shipdate <= 1998-09-02)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(l_shipdate), LessThanOrEqual(l_shipdate,1998-09-02)], ReadSchema: struct<l_quantity:decimal(15,2),l_extendedprice:decimal(15,2),l_returnflag:string,l_linestatus:st...\n",
+    "exchanges": 1,
+    "scans": 1,
+    "sortMerge": 0,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "baseRuns": [
+    {
+     "ms": 1307.2,
+     "shuffleBytes": 6578
+    },
+    {
+     "ms": 901.2,
+     "shuffleBytes": 6578
+    },
+    {
+     "ms": 957.6,
+     "shuffleBytes": 6578
+    },
+    {
+     "ms": 872.3,
+     "shuffleBytes": 6578
+    },
+    {
+     "ms": 880.6,
+     "shuffleBytes": 6578
+    }
+   ],
+   "candRuns": [
+    {
+     "ms": 959.3,
+     "shuffleBytes": 3817
+    },
+    {
+     "ms": 731.8,
+     "shuffleBytes": 3817
+    },
+    {
+     "ms": 711.9,
+     "shuffleBytes": 3817
+    },
+    {
+     "ms": 646.4,
+     "shuffleBytes": 3817
+    },
+    {
+     "ms": 682.8,
+     "shuffleBytes": 3817
+    }
+   ],
+   "baseMedianMs": 901.2,
+   "candMedianMs": 711.9
+  },
+  {
+   "id": "join_strategy",
+   "rule": "broadcast_small_join_side",
+   "tolerance": 0,
+   "status": "accepted",
+   "reason": "exact_match",
+   "plansIdentical": false,
+   "baseSchema": {
+    "c_mktsegment": "string",
+    "total": "decimal(25,2)"
+   },
+   "candSchema": {
+    "c_mktsegment": "string",
+    "total": "decimal(25,2)"
+   },
+   "defaults": {
+    "baseMs": [
+     431.7,
+     438.8,
+     408.7,
+     472.1,
+     476.6
+    ],
+    "candMs": [
+     393.2,
+     435.8,
+     445.2,
+     453.3,
+     451.6
+    ],
+    "baseMedianMs": 438.8,
+    "candMedianMs": 445.2,
+    "improved": false,
+    "baseJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 1
+    },
+    "candJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 1
+    }
+   },
+   "comparison": {
+    "exact": true,
+    "withinTolerance": true,
+    "maxAbsDiff": 0.0
+   },
+   "outputRows": [
+    5,
+    5
+   ],
+   "baseOutput": [
+    [
+     "AUTOMOBILE",
+     "45015338814.22"
+    ],
+    [
+     "BUILDING",
+     "45906757526.35"
+    ],
+    [
+     "FURNITURE",
+     "45312936950.84"
+    ],
+    [
+     "HOUSEHOLD",
+     "45393204061.23"
+    ],
+    [
+     "MACHINERY",
+     "45201069094.82"
+    ]
+   ],
+   "candOutput": [
+    [
+     "AUTOMOBILE",
+     "45015338814.22"
+    ],
+    [
+     "BUILDING",
+     "45906757526.35"
+    ],
+    [
+     "FURNITURE",
+     "45312936950.84"
+    ],
+    [
+     "HOUSEHOLD",
+     "45393204061.23"
+    ],
+    [
+     "MACHINERY",
+     "45201069094.82"
+    ]
+   ],
+   "basePlan": {
+    "text": "*(6) HashAggregate(keys=[c_mktsegment], functions=[sum(o_totalprice)], output=[c_mktsegment, total])\n+- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, \n   +- *(5) HashAggregate(keys=[c_mktsegment], functions=[partial_sum(o_totalprice)], output=[c_mktsegment, sum, isEmpty])\n      +- *(5) Project [o_totalprice, c_mktsegment]\n         +- *(5) SortMergeJoin [o_custkey], [c_custkey], Inner\n            :- *(2) Sort [o_custkey ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(o_custkey, 64), ENSURE_REQUIREMENTS, \n            :     +- *(1) Filter isnotnull(o_custkey)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [o_custkey,o_totalprice] Batched: true, DataFilters: [isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey)], ReadSchema: struct<o_custkey:bigint,o_totalprice:decimal(15,2)>\n            +- *(4) Sort [c_custkey ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(c_custkey, 64), ENSURE_REQUIREMENTS, \n                  +- *(3) Filter isnotnull(c_custkey)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [isnotnull(c_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>\n",
+    "exchanges": 3,
+    "scans": 2,
+    "sortMerge": 1,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "candPlan": {
+    "text": "*(3) HashAggregate(keys=[c_mktsegment], functions=[sum(o_totalprice)], output=[c_mktsegment, total])\n+- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, \n   +- *(2) HashAggregate(keys=[c_mktsegment], functions=[partial_sum(o_totalprice)], output=[c_mktsegment, sum, isEmpty])\n      +- *(2) Project [o_totalprice, c_mktsegment]\n         +- *(2) BroadcastHashJoin [o_custkey], [c_custkey], Inner, BuildRight, false, false\n            :- *(2) Filter isnotnull(o_custkey)\n            :  +- *(2) ColumnarToRow\n            :     +- FileScan parquet [o_custkey,o_totalprice] Batched: true, DataFilters: [isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey)], ReadSchema: struct<o_custkey:bigint,o_totalprice:decimal(15,2)>\n            +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), \n               +- *(1) Filter isnotnull(c_custkey)\n                  +- *(1) ColumnarToRow\n                     +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [isnotnull(c_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>\n",
+    "exchanges": 2,
+    "scans": 2,
+    "sortMerge": 0,
+    "broadcastHash": 1,
+    "pythonEval": 0
+   },
+   "baseRuns": [
+    {
+     "ms": 2561.4,
+     "shuffleBytes": 19265669
+    },
+    {
+     "ms": 2627.5,
+     "shuffleBytes": 19265669
+    },
+    {
+     "ms": 2637.2,
+     "shuffleBytes": 19265669
+    },
+    {
+     "ms": 2720.3,
+     "shuffleBytes": 19265669
+    },
+    {
+     "ms": 2862.1,
+     "shuffleBytes": 19265669
+    }
+   ],
+   "candRuns": [
+    {
+     "ms": 539.6,
+     "shuffleBytes": 4003
+    },
+    {
+     "ms": 514.2,
+     "shuffleBytes": 4003
+    },
+    {
+     "ms": 465.9,
+     "shuffleBytes": 4003
+    },
+    {
+     "ms": 501.7,
+     "shuffleBytes": 4003
+    },
+    {
+     "ms": 467.0,
+     "shuffleBytes": 4003
+    }
+   ],
+   "baseMedianMs": 2637.2,
+   "candMedianMs": 501.7
+  },
+  {
+   "id": "skew",
+   "rule": "repartition_on_high_cardinality_key",
+   "tolerance": 0,
+   "status": "accepted",
+   "reason": "exact_match",
+   "plansIdentical": false,
+   "baseSchema": {
+    "o_orderstatus": "string",
+    "hashed": "bigint"
+   },
+   "candSchema": {
+    "o_orderstatus": "string",
+    "hashed": "bigint"
+   },
+   "defaults": {
+    "baseMs": [
+     5041.6,
+     4591.6,
+     4540.8,
+     4537.1,
+     4507.2
+    ],
+    "candMs": [
+     2041.9,
+     2182.0,
+     2271.3,
+     2206.4,
+     2074.4
+    ],
+    "baseMedianMs": 4540.8,
+    "candMedianMs": 2182.0,
+    "improved": true,
+    "baseJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    },
+    "candJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    }
+   },
+   "comparison": {
+    "exact": true,
+    "withinTolerance": true,
+    "maxAbsDiff": 0.0
+   },
+   "outputRows": [
+    3,
+    3
+   ],
+   "baseOutput": [
+    [
+     "4933504",
+     "P"
+    ],
+    [
+     "93364864",
+     "F"
+    ],
+    [
+     "93701632",
+     "O"
+    ]
+   ],
+   "candOutput": [
+    [
+     "4933504",
+     "P"
+    ],
+    [
+     "93364864",
+     "F"
+    ],
+    [
+     "93701632",
+     "O"
+    ]
+   ],
+   "basePlan": {
+    "text": "*(2) HashAggregate(keys=[o_orderstatus], functions=[sum(h)], output=[o_orderstatus, hashed])\n+- *(2) Project [o_orderstatus, length(sha2(cast(repeat(o_comment, 40) as binary), 512)) AS h]\n   +- Exchange hashpartitioning(o_orderstatus, 8), REPARTITION_BY_NUM, \n      +- *(1) ColumnarToRow\n         +- FileScan parquet [o_orderstatus,o_comment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<o_orderstatus:string,o_comment:string>\n",
+    "exchanges": 1,
+    "scans": 1,
+    "sortMerge": 0,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "candPlan": {
+    "text": "*(3) HashAggregate(keys=[o_orderstatus], functions=[sum(h)], output=[o_orderstatus, hashed])\n+- Exchange hashpartitioning(o_orderstatus, 64), ENSURE_REQUIREMENTS, \n   +- *(2) HashAggregate(keys=[o_orderstatus], functions=[partial_sum(h)], output=[o_orderstatus, sum])\n      +- *(2) Project [o_orderstatus, length(sha2(cast(repeat(o_comment, 40) as binary), 512)) AS h]\n         +- Exchange hashpartitioning(o_orderkey, 8), REPARTITION_BY_NUM, \n            +- *(1) ColumnarToRow\n               +- FileScan parquet [o_orderkey,o_orderstatus,o_comment] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<o_orderkey:bigint,o_orderstatus:string,o_comment:string>\n",
+    "exchanges": 2,
+    "scans": 1,
+    "sortMerge": 0,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "baseRuns": [
+    {
+     "ms": 5051.9,
+     "shuffleBytes": 47031123
+    },
+    {
+     "ms": 4600.0,
+     "shuffleBytes": 47031123
+    },
+    {
+     "ms": 4598.5,
+     "shuffleBytes": 47031123
+    },
+    {
+     "ms": 4930.6,
+     "shuffleBytes": 47031123
+    },
+    {
+     "ms": 4017.4,
+     "shuffleBytes": 47031123
+    }
+   ],
+   "candRuns": [
+    {
+     "ms": 2216.7,
+     "shuffleBytes": 55500596
+    },
+    {
+     "ms": 2215.7,
+     "shuffleBytes": 55500596
+    },
+    {
+     "ms": 2105.2,
+     "shuffleBytes": 55500596
+    },
+    {
+     "ms": 2108.6,
+     "shuffleBytes": 55500596
+    },
+    {
+     "ms": 1454.7,
+     "shuffleBytes": 55500596
+    }
+   ],
+   "baseMedianMs": 4600.0,
+   "candMedianMs": 2108.6,
+   "basePartitions": {
+    "nonEmptyPartitions": 3,
+    "maxPartitionRows": 732044,
+    "minPartitionRows": 38543
+   },
+   "candPartitions": {
+    "nonEmptyPartitions": 8,
+    "maxPartitionRows": 188082,
+    "minPartitionRows": 187103
+   }
+  },
+  {
+   "id": "udf",
+   "rule": "replace_row_udf_with_expression",
+   "tolerance": 0.01,
+   "status": "needs_approval",
+   "reason": "output_type_changes",
+   "plansIdentical": false,
+   "baseSchema": {
+    "l_returnflag": "string",
+    "net": "double"
+   },
+   "candSchema": {
+    "l_returnflag": "string",
+    "net": "decimal(38,4)"
+   },
+   "defaults": {
+    "baseMs": [
+     8443.6,
+     8441.7,
+     8163.0,
+     8453.5,
+     8442.1
+    ],
+    "candMs": [
+     622.4,
+     620.4,
+     649.3,
+     623.2,
+     555.9
+    ],
+    "baseMedianMs": 8442.1,
+    "candMedianMs": 622.4,
+    "improved": true,
+    "baseJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    },
+    "candJoins": {
+     "sortMerge": 0,
+     "broadcastHash": 0
+    }
+   },
+   "comparison": {
+    "exact": false,
+    "withinTolerance": true,
+    "maxAbsDiff": 0.00129
+   },
+   "outputRows": [
+    3,
+    3
+   ],
+   "baseOutput": [
+    [
+     "A",
+     "53758257134.869576"
+    ],
+    [
+     "N",
+     "110602674065.52481"
+    ],
+    [
+     "R",
+     "53741292684.604095"
+    ]
+   ],
+   "candOutput": [
+    [
+     "A",
+     "53758257134.8700"
+    ],
+    [
+     "N",
+     "110602674065.5261"
+    ],
+    [
+     "R",
+     "53741292684.6040"
+    ]
+   ],
+   "basePlan": {
+    "text": "*(3) HashAggregate(keys=[l_returnflag], functions=[sum(pythonUDF0)], output=[l_returnflag, net])\n+- Exchange hashpartitioning(l_returnflag, 64), ENSURE_REQUIREMENTS, \n   +- *(2) HashAggregate(keys=[l_returnflag], functions=[partial_sum(pythonUDF0)], output=[l_returnflag, sum])\n      +- *(2) Project [l_returnflag, pythonUDF0]\n         +- BatchEvalPython [net_price(l_extendedprice, l_discount)], [pythonUDF0]\n            +- *(1) ColumnarToRow\n               +- FileScan parquet [l_extendedprice,l_discount,l_returnflag] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_extendedprice:decimal(15,2),l_discount:decimal(15,2),l_returnflag:string>\n",
+    "exchanges": 1,
+    "scans": 1,
+    "sortMerge": 0,
+    "broadcastHash": 0,
+    "pythonEval": 1
+   },
+   "candPlan": {
+    "text": "*(2) HashAggregate(keys=[l_returnflag], functions=[sum((l_extendedprice * (1 - l_discount)))], output=[l_returnflag, net])\n+- Exchange hashpartitioning(l_returnflag, 64), ENSURE_REQUIREMENTS, \n   +- *(1) HashAggregate(keys=[l_returnflag], functions=[partial_sum((l_extendedprice * (1 - l_discount)))], output=[l_returnflag, sum, isEmpty])\n      +- *(1) ColumnarToRow\n         +- FileScan parquet [l_extendedprice,l_discount,l_returnflag] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_extendedprice:decimal(15,2),l_discount:decimal(15,2),l_returnflag:string>\n",
+    "exchanges": 1,
+    "scans": 1,
+    "sortMerge": 0,
+    "broadcastHash": 0,
+    "pythonEval": 0
+   },
+   "baseRuns": [
+    {
+     "ms": 8215.5,
+     "shuffleBytes": 1824
+    },
+    {
+     "ms": 8285.8,
+     "shuffleBytes": 1824
+    },
+    {
+     "ms": 8506.9,
+     "shuffleBytes": 1824
+    },
+    {
+     "ms": 8474.7,
+     "shuffleBytes": 1824
+    },
+    {
+     "ms": 8515.3,
+     "shuffleBytes": 1824
+    }
+   ],
+   "candRuns": [
+    {
+     "ms": 1086.8,
+     "shuffleBytes": 2251
+    },
+    {
+     "ms": 611.8,
+     "shuffleBytes": 2251
+    },
+    {
+     "ms": 584.7,
+     "shuffleBytes": 2251
+    },
+    {
+     "ms": 556.0,
+     "shuffleBytes": 2251
+    },
+    {
+     "ms": 556.3,
+     "shuffleBytes": 2251
+    }
+   ],
+   "baseMedianMs": 8474.7,
+   "candMedianMs": 584.7
+  }
+ ],
+ "redundancy": [
+  {
+   "id": "reordered_projection",
+   "sameSemantics": false,
+   "hashesEqual": false,
+   "optimizedSameResult": true,
+   "rows": [
+    599890,
+    599890
+   ]
+  },
+  {
+   "id": "different_threshold",
+   "sameSemantics": false,
+   "hashesEqual": false,
+   "optimizedSameResult": false,
+   "rows": [
+    599890,
+    719528
+   ]
+  }
+ ]
+}

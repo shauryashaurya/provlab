@@ -1,0 +1,63 @@
+{
+ "schemaVersion": 1,
+ "sources": {
+  "commit": "aa82bd71b6bb1f7b735bf3f7f5b948fae87764f0",
+  "raw": "https://raw.githubusercontent.com/w3c/prov/aa82bd71b6bb1f7b735bf3f7f5b948fae87764f0/",
+  "blob": "https://github.com/w3c/prov/blob/aa82bd71b6bb1f7b735bf3f7f5b948fae87764f0/",
+  "ontology": [
+   {
+    "label": "w3.org namespace document",
+    "url": "https://www.w3.org/ns/prov.ttl"
+   },
+   {
+    "label": "W3C PROV repository, release prov-20130430",
+    "url": "https://raw.githubusercontent.com/w3c/prov/aa82bd71b6bb1f7b735bf3f7f5b948fae87764f0/namespace/releases/prov-20130430/prov.ttl"
+   }
+  ],
+  "termExamples": "examples/eg-24-prov-o-html-examples/rdf/create/rdf/"
+ },
+ "tutorials": [
+  {
+   "id": "t0",
+   "title": "Foundations of PROV",
+   "short": "Foundations",
+   "file": "tutorials/t0.json"
+  },
+  {
+   "id": "t1",
+   "title": "Query the PROV-O running example",
+   "short": "Querying",
+   "file": "tutorials/t1.json"
+  },
+  {
+   "id": "t2",
+   "title": "Audit real provenance: versions, quotes and errors",
+   "short": "Auditing",
+   "file": "tutorials/t2.json"
+  },
+  {
+   "id": "t5",
+   "title": "Data lineage in a Spark pipeline",
+   "short": "Data lineage",
+   "file": "tutorials/t5.json"
+  },
+  {
+   "id": "t6",
+   "title": "Modeling data engineering logic",
+   "short": "Code as a graph",
+   "file": "tutorials/t6.json"
+  },
+  {
+   "id": "t7",
+   "title": "Code optimization",
+   "short": "Code optimization",
+   "file": "tutorials/t7.json"
+  },
+  {
+   "id": "t16",
+   "title": "Optimizing code with PROV",
+   "short": "Optimize with PROV",
+   "file": "tutorials/t16.json"
+  }
+ ]
+}

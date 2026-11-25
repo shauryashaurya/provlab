@@ -1,0 +1,42 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:base_gross_0 a prov:Entity, pl:Value ; rdfs:label "gross v0" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 0 ; pl:line 2 ;
+  prov:wasGeneratedBy :base_op0 .
+:base_gross_1 a prov:Entity, pl:Value ; rdfs:label "gross v1" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 1 ; pl:line 6 ;
+  prov:wasGeneratedBy :base_op5 ;
+  prov:wasDerivedFrom :base_gross_0 ;
+  pl:loopBackFrom :base_gross_3 .
+:base_fee_0 a prov:Entity, pl:Value ; rdfs:label "fee v0" ; pl:inProgram :v_base ; pl:varName "fee" ; pl:version 0 ; pl:line 8 .
+:base_taxed_0 a prov:Entity, pl:Value ; rdfs:label "taxed v0" ; pl:inProgram :v_base ; pl:varName "taxed" ; pl:version 0 ; pl:line 16 .
+:base_t_7 a prov:Entity, pl:Value, pl:Intermediate ; rdfs:label "temp L18" ; pl:inProgram :v_base ; pl:varName "t" ; pl:version 7 ; pl:line 18 ;
+  prov:wasGeneratedBy :base_op24 ;
+  prov:wasDerivedFrom :base_gross_1 ;
+  prov:wasDerivedFrom :base_taxed_0 .
+:base_gross_2 a prov:Entity, pl:Value ; rdfs:label "gross v2" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 2 ; pl:line 18 ;
+  prov:wasGeneratedBy :base_op25 ;
+  prov:wasDerivedFrom :base_t_7 ;
+  prov:wasDerivedFrom :base_fee_0 .
+:base_gross_3 a prov:Entity, pl:Value ; rdfs:label "gross v3" ; pl:inProgram :v_base ; pl:varName "gross" ; pl:version 3 ; pl:line 17 ;
+  prov:wasGeneratedBy :base_op26 ;
+  prov:wasDerivedFrom :base_gross_1 ;
+  prov:wasDerivedFrom :base_gross_2 .
+:base_op0 a prov:Activity, pl:Operation ; rdfs:label "const L2" ; pl:inProgram :v_base ; pl:op "const" ; pl:line 2 ; pl:canonical "const(const:0)" ; pl:mayRaise false .
+:base_op5 a prov:Activity, pl:Operation ; rdfs:label "phi L6" ; pl:inProgram :v_base ; pl:op "phi" ; pl:line 6 ; pl:canonical "phi(base_gross_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_gross_0 .
+:base_op24 a prov:Activity, pl:Operation ; rdfs:label "+ L18" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 18 ; pl:canonical "add(base_gross_1,base_taxed_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_gross_1 ;
+  prov:used :base_taxed_0 .
+:base_op25 a prov:Activity, pl:Operation ; rdfs:label "+ L18" ; pl:inProgram :v_base ; pl:op "add" ; pl:line 18 ; pl:canonical "add(base_t_7,base_fee_0)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_t_7 ;
+  prov:used :base_fee_0 .
+:base_op26 a prov:Activity, pl:Operation ; rdfs:label "merge L17" ; pl:inProgram :v_base ; pl:op "merge" ; pl:line 17 ; pl:canonical "merge(base_gross_1,base_gross_2)" ; pl:mayRaise false ;
+  pl:inLoop :base_loop0 ;
+  prov:used :base_gross_1 ;
+  prov:used :base_gross_2 .

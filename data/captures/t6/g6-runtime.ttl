@@ -1,0 +1,176 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:g6_v1_durationMs a prov:Entity, pl:Measurement ;
+  rdfs:label "durationMs: 63457.8" ;
+  pl:projection "G6" ;
+  pl:scope "whole run" ;
+  pl:metric "durationMs" ;
+  pl:value "63457.8"^^xsd:decimal ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_shuffleWriteBytes a prov:Entity, pl:Measurement ;
+  rdfs:label "shuffleWriteBytes: 130935439" ;
+  pl:projection "G6" ;
+  pl:scope "whole run" ;
+  pl:metric "shuffleWriteBytes" ;
+  pl:value "130935439"^^xsd:decimal ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows39 a prov:Entity, pl:Measurement ;
+  rdfs:label "Scan parquet: 150,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "150000"^^xsd:decimal ;
+  pl:operatorName "Scan parquet" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows37 a prov:Entity, pl:Measurement ;
+  rdfs:label "Filter: 150,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "150000"^^xsd:decimal ;
+  pl:operatorName "Filter" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows35 a prov:Entity, pl:Measurement ;
+  rdfs:label "BroadcastExchange: 150,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "150000"^^xsd:decimal ;
+  pl:operatorName "BroadcastExchange" ;
+  pl:measures :g4_v1_p24 ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows34 a prov:Entity, pl:Measurement ;
+  rdfs:label "Scan parquet: 6,001,215 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "6001215"^^xsd:decimal ;
+  pl:operatorName "Scan parquet" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows32 a prov:Entity, pl:Measurement ;
+  rdfs:label "Filter: 6,001,215 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "6001215"^^xsd:decimal ;
+  pl:operatorName "Filter" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows26 a prov:Entity, pl:Measurement ;
+  rdfs:label "Scan parquet: 1,500,000 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "1500000"^^xsd:decimal ;
+  pl:operatorName "Scan parquet" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows24 a prov:Entity, pl:Measurement ;
+  rdfs:label "Filter: 729,413 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "729413"^^xsd:decimal ;
+  pl:operatorName "Filter" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows18 a prov:Entity, pl:Measurement ;
+  rdfs:label "SortMergeJoin: 2,901,744 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "2901744"^^xsd:decimal ;
+  pl:operatorName "SortMergeJoin" ;
+  pl:measures :g4_v1_p13 ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows16 a prov:Entity, pl:Measurement ;
+  rdfs:label "BroadcastHashJoin: 2,901,744 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "2901744"^^xsd:decimal ;
+  pl:operatorName "BroadcastHashJoin" ;
+  pl:measures :g4_v1_p11 ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows13 a prov:Entity, pl:Measurement ;
+  rdfs:label "BatchEvalPython: 2,901,744 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "2901744"^^xsd:decimal ;
+  pl:operatorName "BatchEvalPython" ;
+  pl:measures :g4_v1_p9 ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows11 a prov:Entity, pl:Measurement ;
+  rdfs:label "HashAggregate: 1,239,958 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "1239958"^^xsd:decimal ;
+  pl:operatorName "HashAggregate" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows8 a prov:Entity, pl:Measurement ;
+  rdfs:label "HashAggregate: 1,239,958 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "1239958"^^xsd:decimal ;
+  pl:operatorName "HashAggregate" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows7 a prov:Entity, pl:Measurement ;
+  rdfs:label "HashAggregate: 640 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "640"^^xsd:decimal ;
+  pl:operatorName "HashAggregate" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_rows4 a prov:Entity, pl:Measurement ;
+  rdfs:label "HashAggregate: 20 rows" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "number of output rows" ;
+  pl:value "20"^^xsd:decimal ;
+  pl:operatorName "HashAggregate" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_shuffle29 a prov:Entity, pl:Measurement ;
+  rdfs:label "Exchange: 87.9 MiB" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "shuffle bytes written" ;
+  pl:valueText "87.9 MiB" ;
+  pl:operatorName "Exchange" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_shuffle21 a prov:Entity, pl:Measurement ;
+  rdfs:label "Exchange: 7.9 MiB" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "shuffle bytes written" ;
+  pl:valueText "7.9 MiB" ;
+  pl:operatorName "Exchange" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_shuffle9 a prov:Entity, pl:Measurement ;
+  rdfs:label "Exchange: 29.1 MiB" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "shuffle bytes written" ;
+  pl:valueText "29.1 MiB" ;
+  pl:operatorName "Exchange" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_shuffle5 a prov:Entity, pl:Measurement ;
+  rdfs:label "Exchange: 63.3 KiB" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "shuffle bytes written" ;
+  pl:valueText "63.3 KiB" ;
+  pl:operatorName "Exchange" ;
+  prov:wasGeneratedBy :run_v1 .
+:g6_v1_shuffle2 a prov:Entity, pl:Measurement ;
+  rdfs:label "Exchange: 1090.0 B" ;
+  pl:projection "G6" ;
+  pl:scope "operator" ;
+  pl:metric "shuffle bytes written" ;
+  pl:valueText "1090.0 B" ;
+  pl:operatorName "Exchange" ;
+  prov:wasGeneratedBy :run_v1 .

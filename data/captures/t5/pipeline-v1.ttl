@@ -1,0 +1,187 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:v1 a prov:Plan, pl:PipelineVersion ;
+  rdfs:label "pipeline v1" ;
+  pl:function "revenue_v1" ;
+  pl:change "original pipeline, net computed as float" .
+:v1_op_orders_0 a prov:Plan, pl:Operation ;
+  rdfs:label "read orders L14" ;
+  pl:inPipeline :v1 ;
+  pl:line 14 ;
+  pl:logicalOp "LogicalRelation" ;
+  pl:sourceText "orders = tables['orders']" ;
+  pl:executed true ;
+  pl:inputValue :tbl_orders .
+:v1_orders_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "orders v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "orders" ;
+  pl:version 0 ;
+  pl:line 14 ;
+  pl:producedBy :v1_op_orders_0 ;
+  prov:wasDerivedFrom :tbl_orders .
+:v1_op_lineitem_0 a prov:Plan, pl:Operation ;
+  rdfs:label "read lineitem L15" ;
+  pl:inPipeline :v1 ;
+  pl:line 15 ;
+  pl:logicalOp "LogicalRelation" ;
+  pl:sourceText "lineitem = tables['lineitem']" ;
+  pl:executed true ;
+  pl:inputValue :tbl_lineitem .
+:v1_lineitem_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "lineitem v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "lineitem" ;
+  pl:version 0 ;
+  pl:line 15 ;
+  pl:producedBy :v1_op_lineitem_0 ;
+  prov:wasDerivedFrom :tbl_lineitem .
+:v1_op_customer_0 a prov:Plan, pl:Operation ;
+  rdfs:label "read customer L16" ;
+  pl:inPipeline :v1 ;
+  pl:line 16 ;
+  pl:logicalOp "LogicalRelation" ;
+  pl:sourceText "customer = tables['customer']" ;
+  pl:executed true ;
+  pl:inputValue :tbl_customer .
+:v1_customer_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "customer v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "customer" ;
+  pl:version 0 ;
+  pl:line 16 ;
+  pl:producedBy :v1_op_customer_0 ;
+  prov:wasDerivedFrom :tbl_customer .
+:v1_op_valid_0 a prov:Plan, pl:Operation ;
+  rdfs:label "filter L17" ;
+  pl:inPipeline :v1 ;
+  pl:line 17 ;
+  pl:method "filter" ;
+  pl:logicalOp "Filter" ;
+  pl:sourceText "valid = orders.filter(F.col('o_orderstatus') == 'F')" ;
+  pl:executed true ;
+  pl:inputValue :v1_orders_0 .
+:v1_valid_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "valid v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "valid" ;
+  pl:version 0 ;
+  pl:line 17 ;
+  pl:producedBy :v1_op_valid_0 ;
+  prov:wasDerivedFrom :v1_orders_0 .
+:v1_op_lines_0 a prov:Plan, pl:Operation ;
+  rdfs:label "withColumn L18" ;
+  pl:inPipeline :v1 ;
+  pl:line 18 ;
+  pl:method "withColumn" ;
+  pl:logicalOp "Project" ;
+  pl:sourceText "lines = lineitem.withColumn('net', F.col('l_extendedprice').cast('float') * (1 - F.col('l_discount').cast('float')))" ;
+  pl:executed true ;
+  pl:inputValue :v1_lineitem_0 .
+:v1_lines_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "lines v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "lines" ;
+  pl:version 0 ;
+  pl:line 18 ;
+  pl:producedBy :v1_op_lines_0 ;
+  prov:wasDerivedFrom :v1_lineitem_0 .
+:v1_op_joined_0 a prov:Plan, pl:Operation ;
+  rdfs:label "join L19" ;
+  pl:inPipeline :v1 ;
+  pl:line 19 ;
+  pl:method "join" ;
+  pl:logicalOp "Join" ;
+  pl:sourceText "joined = valid.join(lines, F.col('o_orderkey') == F.col('l_orderkey'))" ;
+  pl:executed true ;
+  pl:inputValue :v1_lines_0, :v1_valid_0 .
+:v1_joined_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "joined v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "joined" ;
+  pl:version 0 ;
+  pl:line 19 ;
+  pl:producedBy :v1_op_joined_0 ;
+  prov:wasDerivedFrom :v1_lines_0, :v1_valid_0 .
+:v1_op_joined_1 a prov:Plan, pl:Operation ;
+  rdfs:label "join L20" ;
+  pl:inPipeline :v1 ;
+  pl:line 20 ;
+  pl:method "join" ;
+  pl:logicalOp "Join" ;
+  pl:sourceText "joined = joined.join(customer, F.col('o_custkey') == F.col('c_custkey'))" ;
+  pl:executed true ;
+  pl:inputValue :v1_customer_0, :v1_joined_0 .
+:v1_joined_1 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "joined v1" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "joined" ;
+  pl:version 1 ;
+  pl:line 20 ;
+  pl:producedBy :v1_op_joined_1 ;
+  prov:wasDerivedFrom :v1_customer_0, :v1_joined_0 .
+:v1_op_joined_2 a prov:Plan, pl:Operation ;
+  rdfs:label "withColumn L21" ;
+  pl:inPipeline :v1 ;
+  pl:line 21 ;
+  pl:method "withColumn" ;
+  pl:logicalOp "Project" ;
+  pl:sourceText "joined = joined.withColumn('band', size_band(F.col('l_quantity')))" ;
+  pl:executed true ;
+  pl:inputValue :v1_joined_1 .
+:v1_joined_2 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "joined v2" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "joined" ;
+  pl:version 2 ;
+  pl:line 21 ;
+  pl:producedBy :v1_op_joined_2 ;
+  prov:wasDerivedFrom :v1_joined_1 .
+:v1_op_revenue_0 a prov:Plan, pl:Operation ;
+  rdfs:label "groupBy + agg L22" ;
+  pl:inPipeline :v1 ;
+  pl:line 22 ;
+  pl:method "groupBy", "agg" ;
+  pl:logicalOp "Aggregate" ;
+  pl:sourceText "revenue = joined.groupBy('c_mktsegment', 'band').agg(F.sum('net').alias('total'), F.count('*').alias('line_count'), F.countDistinct('o_orderkey').alias('order_count'))" ;
+  pl:executed true ;
+  pl:inputValue :v1_joined_2 .
+:v1_revenue_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "revenue v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "revenue" ;
+  pl:version 0 ;
+  pl:line 22 ;
+  pl:producedBy :v1_op_revenue_0 ;
+  prov:wasDerivedFrom :v1_joined_2 .
+:v1_op_ranked_0 a prov:Plan, pl:Operation ;
+  rdfs:label "orderBy L23" ;
+  pl:inPipeline :v1 ;
+  pl:line 23 ;
+  pl:method "orderBy" ;
+  pl:logicalOp "Sort" ;
+  pl:sourceText "ranked = revenue.orderBy(F.col('total').desc())" ;
+  pl:executed true ;
+  pl:inputValue :v1_revenue_0 .
+:v1_ranked_0 a prov:Entity, pl:DataFrameValue ;
+  rdfs:label "ranked v0" ;
+  pl:projection "G2" ;
+  pl:inPipeline :v1 ;
+  pl:varName "ranked" ;
+  pl:version 0 ;
+  pl:line 23 ;
+  pl:producedBy :v1_op_ranked_0 ;
+  prov:wasDerivedFrom :v1_revenue_0 .

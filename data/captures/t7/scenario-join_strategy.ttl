@@ -1,0 +1,127 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:t7#> .
+
+:join_strategy_baseline a prov:Plan, pl:PipelineVersion .
+:join_strategy_candidate a prov:Plan, pl:ChangeProposal ;
+  prov:wasRevisionOf :join_strategy_baseline ;
+  pl:appliesRule :rule_broadcast_small_join_side .
+:join_strategy_decide a prov:Activity, pl:DecisionStep ;
+  prov:used :join_strategy_candidate ;
+  prov:wasAssociatedWith :decision_rule .
+:join_strategy_decision a prov:Entity, pl:Decision ;
+  prov:wasGeneratedBy :join_strategy_decide ;
+  pl:status """accepted""" ;
+  pl:reason """exact_match""" ;
+  pl:savedMedianMs 2135.5 ;
+  pl:savedMedianMsDefaults -6.4 ;
+  pl:holdsUnderDefaults false ;
+  pl:about :join_strategy_candidate .
+:join_strategy_base_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"total\": \"decimal(25,2)\"}""" .
+:join_strategy_cand_output a prov:Entity, pl:OutputSnapshot ;
+  pl:rowCount 5 ;
+  pl:schema """{\"c_mktsegment\": \"string\", \"total\": \"decimal(25,2)\"}""" .
+:join_strategy_difftest a prov:Activity, pl:DifferentialTest ;
+  prov:used :join_strategy_base_output, :join_strategy_cand_output .
+:join_strategy_evidence a prov:Entity, pl:ValidationResult ;
+  prov:wasGeneratedBy :join_strategy_difftest ;
+  pl:exactMatch true ;
+  pl:withinTolerance true ;
+  pl:tolerance 0 ;
+  pl:maxAbsDiff 0 ;
+  pl:typeChanged false .
+:join_strategy_base_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_orders, :tpch_customer ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :join_strategy_base_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 2637.2 ;
+  pl:minMs 2561.4 ;
+  pl:maxMs 2862.1 ;
+  pl:medianShuffleBytes 19265669 ;
+  pl:exchanges 3 ;
+  pl:scans 2 ;
+  pl:sortMergeJoins 1 ;
+  pl:broadcastJoins 0 ;
+  pl:pythonEvals 0 .
+:join_strategy_base_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :join_strategy_baseline .
+:join_strategy_cand_bench a prov:Activity, pl:Benchmark ;
+  prov:used :tpch_orders, :tpch_customer ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :join_strategy_cand_assoc ;
+  pl:scope """isolated""" ;
+  pl:runs 5 ;
+  pl:medianMs 501.7 ;
+  pl:minMs 465.9 ;
+  pl:maxMs 539.6 ;
+  pl:medianShuffleBytes 4003 ;
+  pl:exchanges 2 ;
+  pl:scans 2 ;
+  pl:sortMergeJoins 0 ;
+  pl:broadcastJoins 1 ;
+  pl:pythonEvals 0 .
+:join_strategy_cand_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :join_strategy_candidate .
+:join_strategy_base_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_orders, :tpch_customer ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :join_strategy_base_collect_assoc .
+:join_strategy_base_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :join_strategy_baseline .
+:join_strategy_base_output prov:wasGeneratedBy :join_strategy_base_collect .
+:join_strategy_cand_collect a prov:Activity, pl:OutputCollection ;
+  prov:used :tpch_orders, :tpch_customer ;
+  prov:wasAssociatedWith :spark ;
+  prov:qualifiedAssociation :join_strategy_cand_collect_assoc .
+:join_strategy_cand_collect_assoc a prov:Association ;
+  prov:agent :spark ;
+  prov:hadPlan :join_strategy_candidate .
+:join_strategy_cand_output prov:wasGeneratedBy :join_strategy_cand_collect .
+:join_strategy_base_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :join_strategy_base_bench .
+:join_strategy_cand_measurement a prov:Entity, pl:Measurement ;
+  prov:wasGeneratedBy :join_strategy_cand_bench .
+:join_strategy_decide prov:used :join_strategy_evidence, :join_strategy_base_measurement, :join_strategy_cand_measurement .
+:join_strategy_decision prov:wasDerivedFrom :join_strategy_evidence .
+:join_strategy_baseline pl:sourceCode """def join_strategy_base(t):
+    return t['orders'].join(t['customer'], F.col('o_custkey') == F.col('c_custkey')).groupBy('c_mktsegment').agg(F.sum('o_totalprice').alias('total'))""" ;
+  pl:physicalPlan """*(6) HashAggregate(keys=[c_mktsegment], functions=[sum(o_totalprice)], output=[c_mktsegment, total])
++- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, 
+   +- *(5) HashAggregate(keys=[c_mktsegment], functions=[partial_sum(o_totalprice)], output=[c_mktsegment, sum, isEmpty])
+      +- *(5) Project [o_totalprice, c_mktsegment]
+         +- *(5) SortMergeJoin [o_custkey], [c_custkey], Inner
+            :- *(2) Sort [o_custkey ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(o_custkey, 64), ENSURE_REQUIREMENTS, 
+            :     +- *(1) Filter isnotnull(o_custkey)
+            :        +- *(1) ColumnarToRow
+            :           +- FileScan parquet [o_custkey,o_totalprice] Batched: true, DataFilters: [isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey)], ReadSchema: struct<o_custkey:bigint,o_totalprice:decimal(15,2)>
+            +- *(4) Sort [c_custkey ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(c_custkey, 64), ENSURE_REQUIREMENTS, 
+                  +- *(3) Filter isnotnull(c_custkey)
+                     +- *(3) ColumnarToRow
+                        +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [isnotnull(c_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>
+""" .
+:join_strategy_candidate pl:sourceCode """def join_strategy_cand(t):
+    return t['orders'].join(F.broadcast(t['customer']), F.col('o_custkey') == F.col('c_custkey')).groupBy('c_mktsegment').agg(F.sum('o_totalprice').alias('total'))""" ;
+  pl:physicalPlan """*(3) HashAggregate(keys=[c_mktsegment], functions=[sum(o_totalprice)], output=[c_mktsegment, total])
++- Exchange hashpartitioning(c_mktsegment, 64), ENSURE_REQUIREMENTS, 
+   +- *(2) HashAggregate(keys=[c_mktsegment], functions=[partial_sum(o_totalprice)], output=[c_mktsegment, sum, isEmpty])
+      +- *(2) Project [o_totalprice, c_mktsegment]
+         +- *(2) BroadcastHashJoin [o_custkey], [c_custkey], Inner, BuildRight, false, false
+            :- *(2) Filter isnotnull(o_custkey)
+            :  +- *(2) ColumnarToRow
+            :     +- FileScan parquet [o_custkey,o_totalprice] Batched: true, DataFilters: [isnotnull(o_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey)], ReadSchema: struct<o_custkey:bigint,o_totalprice:decimal(15,2)>
+            +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), 
+               +- *(1) Filter isnotnull(c_custkey)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [c_custkey,c_mktsegment] Batched: true, DataFilters: [isnotnull(c_custkey)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/DATA, PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_mktsegment:string>
+""" .
+:decision_rule a prov:SoftwareAgent .

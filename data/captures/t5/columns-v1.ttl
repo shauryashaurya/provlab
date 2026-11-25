@@ -1,0 +1,129 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix : <urn:provlab:ckg#> .
+
+:v1_output a prov:Entity, pl:OutputTable ;
+  rdfs:label "v1 output" ;
+  pl:projection "G3" ;
+  pl:inPipeline :v1 .
+:v1_out_c_mktsegment_dep0 a prov:Derivation ;
+  rdfs:label "VALUE" ;
+  prov:entity :col_customer_c_mktsegment ;
+  prov:hadRole :role_VALUE ;
+  pl:certainty "CONFIRMED" .
+:v1_out_c_mktsegment a prov:Entity, pl:OutputColumn ;
+  rdfs:label "v1.c_mktsegment" ;
+  pl:projection "G3" ;
+  pl:columnName "c_mktsegment" ;
+  pl:dataType "string" ;
+  pl:columnOf :v1_output ;
+  prov:wasDerivedFrom :col_customer_c_mktsegment ;
+  prov:qualifiedDerivation :v1_out_c_mktsegment_dep0 .
+:v1_out_band_dep0 a prov:EntityInfluence ;
+  rdfs:label "VALUE (may)" ;
+  prov:entity :col_lineitem_l_quantity ;
+  prov:hadRole :role_VALUE ;
+  pl:certainty "MAY" .
+:v1_out_band a prov:Entity, pl:OutputColumn ;
+  rdfs:label "v1.band" ;
+  pl:projection "G3" ;
+  pl:columnName "band" ;
+  pl:dataType "string" ;
+  pl:columnOf :v1_output ;
+  prov:wasInfluencedBy :col_lineitem_l_quantity ;
+  prov:qualifiedInfluence :v1_out_band_dep0 .
+:v1_out_total_dep0 a prov:Derivation ;
+  rdfs:label "AGGREGATE_INPUT" ;
+  prov:entity :col_lineitem_l_discount ;
+  prov:hadRole :role_AGGREGATE_INPUT ;
+  pl:certainty "CONFIRMED" .
+:v1_out_total_dep1 a prov:Derivation ;
+  rdfs:label "AGGREGATE_INPUT" ;
+  prov:entity :col_lineitem_l_extendedprice ;
+  prov:hadRole :role_AGGREGATE_INPUT ;
+  pl:certainty "CONFIRMED" .
+:v1_out_total a prov:Entity, pl:OutputColumn ;
+  rdfs:label "v1.total" ;
+  pl:projection "G3" ;
+  pl:columnName "total" ;
+  pl:dataType "double" ;
+  pl:columnOf :v1_output ;
+  prov:wasDerivedFrom :col_lineitem_l_discount, :col_lineitem_l_extendedprice ;
+  prov:qualifiedDerivation :v1_out_total_dep0, :v1_out_total_dep1 .
+:v1_out_line_count a prov:Entity, pl:OutputColumn ;
+  rdfs:label "v1.line_count" ;
+  pl:projection "G3" ;
+  pl:columnName "line_count" ;
+  pl:dataType "bigint" ;
+  pl:columnOf :v1_output .
+:v1_out_order_count_dep0 a prov:Derivation ;
+  rdfs:label "CARDINALITY" ;
+  prov:entity :col_orders_o_orderkey ;
+  prov:hadRole :role_CARDINALITY ;
+  pl:certainty "CONFIRMED" .
+:v1_out_order_count a prov:Entity, pl:OutputColumn ;
+  rdfs:label "v1.order_count" ;
+  pl:projection "G3" ;
+  pl:columnName "order_count" ;
+  pl:dataType "bigint" ;
+  pl:columnOf :v1_output ;
+  prov:wasDerivedFrom :col_orders_o_orderkey ;
+  prov:qualifiedDerivation :v1_out_order_count_dep0 .
+:v1_infl0 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_customer_c_custkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:v1_infl1 a prov:EntityInfluence ;
+  rdfs:label "GROUP_KEY" ;
+  prov:entity :col_customer_c_mktsegment ;
+  prov:hadRole :role_GROUP_KEY ;
+  pl:viaOperation "Aggregate" ;
+  pl:certainty "CONFIRMED" .
+:v1_infl2 a prov:EntityInfluence ;
+  rdfs:label "ORDERING" ;
+  prov:entity :col_lineitem_l_discount ;
+  prov:hadRole :role_ORDERING ;
+  pl:viaOperation "Sort" ;
+  pl:certainty "CONFIRMED" .
+:v1_infl3 a prov:EntityInfluence ;
+  rdfs:label "ORDERING" ;
+  prov:entity :col_lineitem_l_extendedprice ;
+  prov:hadRole :role_ORDERING ;
+  pl:viaOperation "Sort" ;
+  pl:certainty "CONFIRMED" .
+:v1_infl4 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_lineitem_l_orderkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:v1_infl5 a prov:EntityInfluence ;
+  rdfs:label "GROUP_KEY (may)" ;
+  prov:entity :col_lineitem_l_quantity ;
+  prov:hadRole :role_GROUP_KEY ;
+  pl:viaOperation "Aggregate" ;
+  pl:certainty "MAY" .
+:v1_infl6 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_orders_o_custkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:v1_infl7 a prov:EntityInfluence ;
+  rdfs:label "JOIN_KEY" ;
+  prov:entity :col_orders_o_orderkey ;
+  prov:hadRole :role_JOIN_KEY ;
+  pl:viaOperation "Join" ;
+  pl:certainty "CONFIRMED" .
+:v1_infl8 a prov:EntityInfluence ;
+  rdfs:label "PREDICATE" ;
+  prov:entity :col_orders_o_orderstatus ;
+  prov:hadRole :role_PREDICATE ;
+  pl:viaOperation "Filter" ;
+  pl:certainty "CONFIRMED" .
+:v1_output prov:wasInfluencedBy :col_customer_c_custkey, :col_customer_c_mktsegment, :col_lineitem_l_discount, :col_lineitem_l_extendedprice, :col_lineitem_l_orderkey, :col_lineitem_l_quantity, :col_orders_o_custkey, :col_orders_o_orderkey, :col_orders_o_orderstatus ;
+  prov:qualifiedInfluence :v1_infl0, :v1_infl1, :v1_infl2, :v1_infl3, :v1_infl4, :v1_infl5, :v1_infl6, :v1_infl7, :v1_infl8 .

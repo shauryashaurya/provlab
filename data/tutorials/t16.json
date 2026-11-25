@@ -1,0 +1,1018 @@
+{
+ "id": "t16",
+ "title": "Optimizing code with PROV",
+ "short": "Optimize with PROV",
+ "track": "Computational knowledge graph",
+ "engine": "sparql",
+ "intro": "Understand a function as a provenance graph, find waste, and prove each optimization equivalent without running the code.",
+ "parts": [
+  "Understand the code",
+  "Find the waste",
+  "Prove each rewrite",
+  "Justify the change"
+ ],
+ "lessons": [
+  {
+   "part": 0,
+   "title": "The code as a dependency record",
+   "question": "What does this function actually depend on?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-base.ttl",
+     "label": "Static model of the original function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/slice-read.ttl",
+     "label": "Part of the model drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "order_report, the function we will optimize",
+     "to": "base"
+    }
+   ],
+   "body": "<p>This tutorial optimizes one function and justifies every change <b>without running it</b>. Before changing code you need a precise account of what it does, so the first step turns the source into a provenance graph.</p>\n<p>A static extractor reads the syntax tree. Each value becomes a <code>prov:Entity</code> and each operation a <code>prov:Activity</code>. An edge records which value was computed from which.</p>\n<p>Be careful what this graph claims. PROV normally records what happened, and <code>order_report</code> has not run. The operations here form a <b>static model</b> of what any run would do, stored in <code>model-base.ttl</code>. They are typed <code>prov:Activity</code> so the graph can use PROV relations, but the only one of these activities that really happened is <code>:extract_base</code>, the extraction itself.</p>",
+   "worked": {
+    "text": "Follow derivation edges backwards from taxed. The + means one or more steps, and intermediate results are filtered out.",
+    "query": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT DISTINCT ?name WHERE {\n  :base_taxed_0 prov:wasDerivedFrom+ ?v .\n  ?v pl:varName ?name\n  FILTER(?name != \"t\")\n}"
+   },
+   "predict": {
+    "q": "taxed is computed from qty * price, a few lines after list_amount = qty * price. Does taxed depend on list_amount?",
+    "options": [
+     "Yes, it is the same expression",
+     "No, the graph has no path from taxed to list_amount",
+     "Only when qty is positive"
+    ],
+    "answer": 1,
+    "why": "The worked query lists what taxed derives from, and list_amount is not in it. Matching text does not create a dependency."
+   },
+   "exercises": [
+    {
+     "prompt": "Which values does the function return? List each returned value with its variable name.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?value ?name WHERE { :v_base pl:returns ?value . ?value pl:varName ?name }"
+    },
+    {
+     "prompt": "Which named variables does net_amount (:base_net_amount_0) derive from, directly or indirectly?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT DISTINCT ?name WHERE { :base_net_amount_0 prov:wasDerivedFrom+ ?v . ?v pl:varName ?name FILTER(?name != \"t\") }"
+    }
+   ],
+   "takeaway": "You can turn source code into a graph of values and operations, and say what that graph does and does not claim."
+  },
+  {
+   "part": 0,
+   "title": "One name, several values",
+   "question": "When is \"price\" not the same price?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-base.ttl",
+     "label": "Static model of the original function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/slice-versions.ttl",
+     "label": "Part of the model drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "order_report",
+     "to": "base",
+     "mark": [
+      10,
+      11,
+      14,
+      15
+     ]
+    }
+   ],
+   "body": "<p>A variable name is a label that can be moved. Line 14 reassigns <code>price</code>, so <code>price</code> on line 11 and <code>price</code> on line 15 are different values that share a name.</p>\n<p>The model gives each assignment its own entity: <code>:base_price_0</code>, then <code>:base_price_1</code>. Compilers call this form static single assignment. In PROV terms, it is the rule you already know: never mutate an entity, mint a new one.</p>\n<p>This matters for optimization because two expressions are only interchangeable if they use the same <i>versions</i> of their inputs.</p>",
+   "predict": {
+    "q": "Lines 11 and 15 both contain qty * price. Do they use the same version of price?",
+    "options": [
+     "Yes",
+     "No, line 11 uses version 0 and line 15 uses version 1",
+     "It depends on the row"
+    ],
+    "answer": 1,
+    "why": "The reassignment on line 14 creates version 1 before line 15 reads it."
+   },
+   "exercises": [
+    {
+     "prompt": "List every version of price in the original function, with its version number and line.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?value ?version ?line WHERE { ?value pl:inProgram :v_base ; pl:varName \"price\" ; pl:version ?version ; pl:line ?line }"
+    },
+    {
+     "prompt": "For :base_list_amount_0 and :base_net_amount_0, which version of price does each derive from directly?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?amount ?version WHERE { VALUES ?amount { :base_list_amount_0 :base_net_amount_0 } ?amount prov:wasDerivedFrom ?p . ?p pl:varName \"price\" ; pl:version ?version }"
+    }
+   ],
+   "takeaway": "You can compare two expressions by the value versions they read rather than by their text."
+  },
+  {
+   "part": 0,
+   "title": "Data and control",
+   "question": "Can a value affect a result without flowing into it?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-base.ttl",
+     "label": "Static model of the original function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/slice-control.ttl",
+     "label": "Part of the model drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "order_report",
+     "to": "base",
+     "mark": [
+      17,
+      18
+     ]
+    }
+   ],
+   "body": "<p>On line 18, <code>gross</code> is computed from <code>taxed</code> and <code>fee</code>. That is <b>data</b> dependence. But line 17 decides whether line 18 happens at all. The condition changes <code>gross</code> without being an input to it. That is <b>control</b> dependence.</p>\n<p>PROV has the right distinction. Data inputs are <code>prov:wasDerivedFrom</code>. A deciding condition is the weaker <code>prov:wasInfluencedBy</code>. If you dropped control edges, a condition would look unused and an optimizer could delete it.</p>\n<p>After the <code>if</code>, a <code>merge</code> operation produces one value from \"changed\" and \"unchanged\". At the top of a loop, a <code>phi</code> operation does the same for \"first iteration\" and \"came round again\", and <code>pl:loopBackFrom</code> records that second path.</p>",
+   "predict": {
+    "q": "If an analysis follows only wasDerivedFrom, what would it conclude about the condition on line 17?",
+    "options": [
+     "That it affects gross",
+     "That nothing depends on it",
+     "That it can raise an exception"
+    ],
+    "answer": 1,
+    "why": "The condition reaches gross only through wasInfluencedBy, so a data-only analysis would treat it as unused."
+   },
+   "exercises": [
+    {
+     "prompt": "List the versions of gross in the original function, with the kind of operation that generated each.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?value ?kind WHERE { ?value pl:inProgram :v_base ; pl:varName \"gross\" ; prov:wasGeneratedBy ?o . ?o pl:op ?kind }"
+    },
+    {
+     "prompt": "Which versions of gross are influenced by a condition, and by which value?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?value ?condition WHERE { ?value pl:inProgram :v_base ; pl:varName \"gross\" ; prov:wasInfluencedBy ?condition . ?condition prov:wasGeneratedBy/pl:op \"and\" }"
+    },
+    {
+     "prompt": "The loop feeds gross back into itself. Which value does the phi version of gross receive on the next iteration?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?phi ?from WHERE { ?phi pl:varName \"gross\" ; pl:inProgram :v_base ; pl:loopBackFrom ?from }"
+    }
+   ],
+   "takeaway": "You can separate what flows into a value from what decides it, and you know why an optimizer needs both."
+  },
+  {
+   "part": 0,
+   "title": "What an operation can do besides compute",
+   "question": "Which lines could end the function early?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-base.ttl",
+     "label": "Static model of the original function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/slice-effects.ttl",
+     "label": "Part of the model drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "order_report",
+     "to": "base",
+     "mark": [
+      8,
+      13,
+      19
+     ]
+    }
+   ],
+   "body": "<p>Removing or moving an operation is only safe if nobody can observe the difference. A return value is one observable result. <b>An exception is another.</b> This tutorial models one kind of failure: integer division by something that might be zero. Real Python could also raise on a missing field or a wrong type, and the last lesson lists those as assumptions.</p>\n<p>The model marks these with <code>pl:mayRaise</code>. Dividing by a non-zero constant, as in <code>// 10000</code>, is not marked.</p>\n<p>A short-circuit <code>and</code> protects what comes after it. On line 19, <code>qty != 0</code> runs first, and the division by <code>qty</code> only happens if it was true. The model records this with <code>pl:guardedBy</code>.</p>",
+   "predict": {
+    "q": "How many operations does the model mark as able to raise?",
+    "options": [
+     "One",
+     "Three",
+     "Four"
+    ],
+    "answer": 1,
+    "why": "Lines 8, 13 and 19 each divide by a value that can be zero. The fourth division, by the constant 10000, cannot raise."
+   },
+   "exercises": [
+    {
+     "prompt": "List the operations that may raise, with their line numbers.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?op ?line WHERE { ?op pl:inProgram :v_base ; pl:mayRaise true ; pl:line ?line }"
+    },
+    {
+     "prompt": "Which raising operation is protected by a not-equal test? Return the operation and its line.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?op ?line WHERE { ?op pl:inProgram :v_base ; pl:mayRaise true ; pl:line ?line ; pl:guardedBy ?g . ?g prov:wasGeneratedBy ?test . ?test pl:op \"ne\" }"
+    }
+   ],
+   "takeaway": "You can list the observable behavior of a function, including the ways it can fail."
+  },
+  {
+   "part": 1,
+   "title": "Find work nothing uses",
+   "question": "Which computations never reach the output?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-base.ttl",
+     "label": "Static model of the original function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/slice-dead.ttl",
+     "label": "Part of the model drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "order_report",
+     "to": "base",
+     "mark": [
+      11,
+      12,
+      13
+     ]
+    }
+   ],
+   "body": "<p>Provenance answers this directly. Start at the returned values and walk backwards along data, control and loop edges. Anything you never reach has <b>no influence on the result</b>.</p>\n<p>Notice what that does and does not establish. It shows that a value is not used. It does not show that the operation producing it can be deleted, because of what you saw in the last lesson.</p>",
+   "worked": {
+    "text": "The path alternates over all three kinds of dependency, and * includes the starting value. Anything no output can reach is dead.",
+    "query": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT DISTINCT ?name WHERE {\n  ?x pl:inProgram :v_base ; pl:varName ?name\n  FILTER(?name != \"t\")\n  FILTER NOT EXISTS {\n    :v_base pl:returns ?out .\n    ?out (prov:wasDerivedFrom|prov:wasInfluencedBy|pl:loopBackFrom)* ?x\n  }\n}"
+   },
+   "predict": {
+    "q": "check = price // r[\"pack\"] is never read. Can you delete it?",
+    "options": [
+     "Yes, nothing uses it",
+     "No, it can raise, so deleting it changes behavior when pack is 0",
+     "Only outside the loop"
+    ],
+    "answer": 1,
+    "why": "Its value is dead, but its possible exception is observable. A later lesson shows the input where deleting it changes the outcome."
+   },
+   "exercises": [
+    {
+     "prompt": "Find the dead named values that are safe to consider removing: dead, and generated by an operation that cannot raise.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT DISTINCT ?name WHERE { ?x pl:inProgram :v_base ; pl:varName ?name ; prov:wasGeneratedBy ?o . ?o pl:mayRaise false FILTER(?name != \"t\") FILTER NOT EXISTS { :v_base pl:returns ?out . ?out (prov:wasDerivedFrom|prov:wasInfluencedBy|pl:loopBackFrom)* ?x } }"
+    },
+    {
+     "prompt": "Find dead named values whose operation may raise, with the line number.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT DISTINCT ?name ?line WHERE { ?x pl:inProgram :v_base ; pl:varName ?name ; prov:wasGeneratedBy ?o . ?o pl:mayRaise true ; pl:line ?line FILTER(?name != \"t\") FILTER NOT EXISTS { :v_base pl:returns ?out . ?out (prov:wasDerivedFrom|prov:wasInfluencedBy|pl:loopBackFrom)* ?x } }"
+    }
+   ],
+   "takeaway": "You can find dead code with a lineage query, and separate dead values from operations that are safe to remove."
+  },
+  {
+   "part": 1,
+   "title": "Find repeated work",
+   "question": "Where is the same thing computed twice?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-base.ttl",
+     "label": "Static model of the original function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/slice-reuse.ttl",
+     "label": "Part of the model drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "order_report",
+     "to": "base",
+     "mark": [
+      15,
+      16
+     ]
+    }
+   ],
+   "body": "<p>Each operation has a <code>pl:canonical</code> form: its kind plus the exact <i>versions</i> of its inputs, such as <code>mul(base_qty_0,base_price_1)</code>. Two operations with the same canonical form compute the same thing from the same values.</p>\n<p>That beats searching the source for repeated text. Lines 11 and 15 have identical text and different canonical forms. Lines 15 and 16 contain the same product and share one.</p>",
+   "predict": {
+    "q": "Which line repeats the multiplication on line 15?",
+    "options": [
+     "Line 11",
+     "Line 16",
+     "Both"
+    ],
+    "answer": 1,
+    "why": "Line 16 uses qty and price version 1, as line 15 does. Line 11 uses price version 0."
+   },
+   "exercises": [
+    {
+     "prompt": "Find computations that appear more than once: group by canonical form and return the form and count. Exclude the phi, merge, iter and const operations.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?form (COUNT(?o) AS ?times) WHERE { ?o pl:inProgram :v_base ; pl:canonical ?form ; pl:op ?kind FILTER(?kind NOT IN (\"phi\", \"merge\", \"iter\", \"const\")) } GROUP BY ?form HAVING (COUNT(?o) > 1)"
+    },
+    {
+     "prompt": "On which lines does the canonical form \"mul(base_qty_0,base_price_1)\" appear?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?line WHERE { ?o pl:canonical \"mul(base_qty_0,base_price_1)\" ; pl:line ?line }"
+    }
+   ],
+   "takeaway": "You can find true redundancy by comparing operations on value versions."
+  },
+  {
+   "part": 1,
+   "title": "Find work repeated on every row",
+   "question": "What gets recomputed for no reason inside the loop?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-base.ttl",
+     "label": "Static model of the original function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/slice-hoist.ttl",
+     "label": "Part of the model drawn in the graph",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "order_report",
+     "to": "base",
+     "mark": [
+      7,
+      8
+     ]
+    }
+   ],
+   "body": "<p>An operation inside a loop is <b>loop-invariant</b> if none of its inputs were produced inside that loop. It would compute the same value on every iteration, so one computation before the loop looks sufficient.</p>\n<p>In the graph, that is a check on inputs: does this operation use anything generated by an operation in the same loop?</p>",
+   "predict": {
+    "q": "Both rate and fee are loop-invariant. Can both safely move above the loop?",
+    "options": [
+     "Yes, invariant code can always move",
+     "No, fee divides by batch, so moving it can raise when the loop would not have run",
+     "Neither can move"
+    ],
+    "answer": 1,
+    "why": "With no rows, the original never evaluates 1000 // batch. Moved above the loop, it always runs."
+   },
+   "exercises": [
+    {
+     "prompt": "Find loop-invariant operations: in a loop, using nothing generated in that loop. Return line and kind, and exclude phi and iter.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?line ?kind WHERE { ?o pl:inProgram :v_base ; pl:inLoop ?loop ; pl:op ?kind ; pl:line ?line FILTER(?kind NOT IN (\"phi\", \"iter\")) FILTER NOT EXISTS { ?o prov:used ?v . ?v prov:wasGeneratedBy ?g . ?g pl:inLoop ?loop } }"
+    },
+    {
+     "prompt": "Of those, which may raise? Return the line.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?line WHERE { ?o pl:inProgram :v_base ; pl:inLoop ?loop ; pl:op ?kind ; pl:line ?line ; pl:mayRaise true FILTER(?kind NOT IN (\"phi\", \"iter\")) FILTER NOT EXISTS { ?o prov:used ?v . ?v prov:wasGeneratedBy ?g . ?g pl:inLoop ?loop } }"
+    }
+   ],
+   "takeaway": "You now have a list of candidate optimizations. Each one is still only a hypothesis."
+  },
+  {
+   "part": 2,
+   "title": "A rewrite is a claim to prove",
+   "question": "What would it take to trust a change you have not run?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-s1_dead.ttl",
+     "label": "Proof of s1_dead",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-x_dead_guard.ttl",
+     "label": "Proof of x_dead_guard",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Candidate 1: remove the unused values",
+     "from": "base",
+     "to": "s1_dead"
+    },
+    {
+     "label": "Candidate 2: also remove check",
+     "from": "s1_dead",
+     "to": "x_dead_guard"
+    }
+   ],
+   "body": "<p>A candidate is a new version of the code, modeled as a <code>prov:Plan</code> that is a <code>prov:wasRevisionOf</code> its parent. The claim to establish is <b>equivalence</b>: for every input, both versions return the same result or raise the same exception.</p>\n<p>Testing samples inputs. A solver can reason about all of them. Each version is interpreted over symbols instead of numbers and handed to <b>Z3</b> in two stages:</p>\n<ul><li>It searches small inputs, up to 3 rows, for a difference. If it finds one, the rewrite is <b>refuted</b>, and that input is the evidence.</li><li>Otherwise it tries to discharge a set of proof obligations. If all hold, the rewrite is <b>proved</b> for all inputs covered by the model.</li><li>If neither settles it, the verdict is <b>unknown</b>, and the rewrite is not applied.</li></ul>\n<p>Separately, each rule's <b>preconditions</b> are computed from the code model, with the solver for the arithmetic ones. They are the reason you expect the rewrite to work. The solver is the independent check on that reasoning.</p>",
+   "predict": {
+    "q": "The solver is asked about candidate 2, which deletes the dead division. What will it report?",
+    "options": [
+     "Proved, since the value is unused",
+     "Refuted, with an input where pack is 0",
+     "It cannot decide"
+    ],
+    "answer": 1,
+    "why": "With pack = 0 the parent raises ZeroDivisionError and the candidate returns normally."
+   },
+   "exercises": [
+    {
+     "prompt": "Return the status of the verdict about :v_s1_dead and about :v_x_dead_guard.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?status WHERE { VALUES ?version { :v_s1_dead :v_x_dead_guard } ?d pl:about ?version ; pl:status ?status }"
+    },
+    {
+     "prompt": "Which precondition failed for :v_x_dead_guard?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?precondition WHERE { ?c pl:about :v_x_dead_guard ; pl:precondition ?precondition ; pl:holds false }"
+    },
+    {
+     "prompt": "Return the counterexample the solver found for :v_x_dead_guard.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?input WHERE { ?d pl:about :v_x_dead_guard ; pl:counterexample ?input }"
+    }
+   ],
+   "takeaway": "You can state an optimization as an equivalence claim and read a solver verdict and its evidence."
+  },
+  {
+   "part": 2,
+   "title": "Same text, different value",
+   "question": "How does a proof catch a plausible wrong reuse?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-s2_reuse.ttl",
+     "label": "Proof of s2_reuse",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-x_text_reuse.ttl",
+     "label": "Proof of x_text_reuse",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Correct: reuse net_amount, same value versions",
+     "from": "s1_dead",
+     "to": "s2_reuse"
+    },
+    {
+     "label": "Wrong: reuse list_amount, same text",
+     "from": "base",
+     "to": "x_text_reuse"
+    }
+   ],
+   "body": "<p>Both candidates replace a repeated <code>qty * price</code> with an existing variable. Read side by side they look like the same refactor.</p>\n<p>The precondition is <code>same_operation_on_same_value_versions</code>, which is exactly the canonical-form comparison from the previous part. The first candidate passes it. The second reuses a product computed <i>before</i> the discount was applied.</p>",
+   "predict": {
+    "q": "Which candidate will the solver refute?",
+    "options": [
+     "The one reusing net_amount",
+     "The one reusing list_amount",
+     "Neither"
+    ],
+    "answer": 1,
+    "why": "list_amount uses price version 0, so whenever qty and discount are both non-zero the two products differ."
+   },
+   "exercises": [
+    {
+     "prompt": "For both candidates, return whether the precondition held and the final status.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?holds ?status WHERE { VALUES ?version { :v_s2_reuse :v_x_text_reuse } ?c pl:about ?version ; pl:holds ?holds . ?d pl:about ?version ; pl:status ?status }"
+    },
+    {
+     "prompt": "How many proof obligations did :v_s2_reuse discharge, and how many were valid?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT (COUNT(?o) AS ?total) (SUM(IF(?r = \"valid\", 1, 0)) AS ?valid) WHERE { :verdict_s2_reuse prov:wasDerivedFrom ?o . ?o a pl:Obligation ; pl:result ?r }"
+    }
+   ],
+   "takeaway": "You can tell a valid reuse from a textual coincidence, and support the difference with a proof."
+  },
+  {
+   "part": 2,
+   "title": "Proving a loop by induction",
+   "question": "How can a finite proof cover a list of any length?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-s4_hoist.ttl",
+     "label": "Proof of s4_hoist",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-x_hoist_fee.ttl",
+     "label": "Proof of x_hoist_fee",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Valid: hoist rate",
+     "from": "s3_simplify",
+     "to": "s4_hoist"
+    },
+    {
+     "label": "Invalid: hoist fee",
+     "from": "s4_hoist",
+     "to": "x_hoist_fee"
+    }
+   ],
+   "body": "<p>You cannot check every list length one at a time. <b>Induction</b> replaces that with two finite questions for each loop:</p>\n<ol><li><b>Base case:</b> are the two versions in matching states when the loop starts?</li><li><b>Inductive step:</b> if they match before an iteration, for any row, do they still match after it?</li></ol>\n<p>If both hold, they match after zero rows, then one, then two, and so on for any length. A last obligation checks that matching states return equal results. The proof record keeps each of these as a separate <code>pl:Obligation</code> entity.</p>\n<p>A zero-row list is the classic trap for moving code out of a loop, because the original would never have run that code.</p>",
+   "predict": {
+    "q": "How many rows does the shortest input that breaks the fee hoist have?",
+    "options": [
+     "Zero",
+     "One",
+     "Two"
+    ],
+    "answer": 0,
+    "why": "With no rows and batch = 0, the original returns zeros and the hoisted version raises ZeroDivisionError."
+   },
+   "exercises": [
+    {
+     "prompt": "Count the obligations for :verdict_s4_hoist by kind.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?kind (COUNT(?o) AS ?n) WHERE { :verdict_s4_hoist prov:wasDerivedFrom ?o . ?o a pl:Obligation ; pl:kind ?kind } GROUP BY ?kind"
+    },
+    {
+     "prompt": "How many rows are in the counterexample for :v_x_hoist_fee, and what is the input?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?rows ?input WHERE { ?d pl:about :v_x_hoist_fee ; pl:counterexampleRows ?rows ; pl:counterexample ?input }"
+    }
+   ],
+   "takeaway": "You can justify a loop transformation for any input length with a base case and an inductive step."
+  },
+  {
+   "part": 2,
+   "title": "Arithmetic is not algebra",
+   "question": "Is (a + b) + c always a + (b + c)?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-x_divide_first.ttl",
+     "label": "Proof of x_divide_first",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-x_float_assoc.ttl",
+     "label": "Proof of x_float_assoc",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-s_int_assoc.ttl",
+     "label": "Proof of s_int_assoc",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Divide first, to keep numbers small",
+     "from": "s2_reuse",
+     "to": "x_divide_first"
+    },
+    {
+     "label": "Regroup a float sum",
+     "from": "float_base",
+     "to": "x_float_assoc"
+    },
+    {
+     "label": "Regroup an integer sum",
+     "from": "int_base",
+     "to": "s_int_assoc"
+    }
+   ],
+   "body": "<p>Algebra you learned on paper holds for ideal numbers. Code uses specific number types, and a rewrite must be valid for <b>those types</b>.</p>\n<p>Python integers do not overflow, so regrouping an integer addition is safe. Floats round after every operation, so the grouping can change the result. Integer division discards a remainder, so dividing earlier discards something different.</p>\n<p>The solver models unbounded integers, floor division, and finite IEEE 754 double inputs compared by exact bit value.</p>",
+   "predict": {
+    "q": "Which regrouping does the solver prove?",
+    "options": [
+     "Float",
+     "Integer",
+     "Both"
+    ],
+    "answer": 1,
+    "why": "The integer version is proved. For floats it finds specific values where the two groupings give different doubles."
+   },
+   "exercises": [
+    {
+     "prompt": "Return the status of the three candidates in this lesson.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?status WHERE { VALUES ?version { :v_x_divide_first :v_x_float_assoc :v_s_int_assoc } ?d pl:about ?version ; pl:status ?status }"
+    },
+    {
+     "prompt": "Return the float counterexample.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?input WHERE { ?d pl:about :v_x_float_assoc ; pl:counterexample ?input }"
+    }
+   ],
+   "takeaway": "You check a rewrite against the actual semantics of the types involved."
+  },
+  {
+   "part": 2,
+   "title": "Evaluation order",
+   "question": "When can you swap two conditions?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-s3_simplify.ttl",
+     "label": "Proof of s3_simplify",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-s5_reorder.ttl",
+     "label": "Proof of s5_reorder",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-x_reorder_guard.ttl",
+     "label": "Proof of x_reorder_guard",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Drop an implied condition",
+     "from": "s2_reuse",
+     "to": "s3_simplify"
+    },
+    {
+     "label": "Valid: test discount before dividing",
+     "from": "s4_hoist",
+     "to": "s5_reorder"
+    },
+    {
+     "label": "Invalid: divide before the zero test",
+     "from": "s5_reorder",
+     "to": "x_reorder_guard"
+    }
+   ],
+   "body": "<p><code>and</code> is commutative in logic but not in Python, because it stops at the first false operand. Moving a cheap test before an expensive one saves work, as long as nothing that was protected loses its protection.</p>\n<p>The first candidate here removes <code>qty &gt; 0</code>, because <code>qty &gt; 10</code> already implies it. The second moves the discount test ahead of the division, still after <code>qty != 0</code>. The third moves the division ahead of its guard.</p>",
+   "predict": {
+    "q": "The third candidate computes net_amount // qty before testing qty != 0. On which rows does behavior change?",
+    "options": [
+     "Rows with qty = 0",
+     "Rows with a large discount",
+     "No rows"
+    ],
+    "answer": 0,
+    "why": "At qty = 0 the division now runs and raises, where the original stopped at the guard."
+   },
+   "exercises": [
+    {
+     "prompt": "For the three candidates, return whether the precondition held and the verdict.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?holds ?status WHERE { VALUES ?version { :v_s3_simplify :v_s5_reorder :v_x_reorder_guard } ?c pl:about ?version ; pl:holds ?holds . ?d pl:about ?version ; pl:status ?status }"
+    },
+    {
+     "prompt": "Return the counterexample for :v_x_reorder_guard.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?input WHERE { ?d pl:about :v_x_reorder_guard ; pl:counterexample ?input }"
+    }
+   ],
+   "takeaway": "You can reorder conditions for speed while preserving the guards that make them safe."
+  },
+  {
+   "part": 2,
+   "title": "Merging loops",
+   "question": "When can two passes over the data become one?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-s6_fuse.ttl",
+     "label": "Proof of s6_fuse",
+     "display": true
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-x_fuse_top.ttl",
+     "label": "Proof of x_fuse_top",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Valid: merge the units loop",
+     "from": "s5_reorder",
+     "to": "s6_fuse"
+    },
+    {
+     "label": "Invalid: merge the top loop",
+     "from": "s7_reuse_qty",
+     "to": "x_fuse_top"
+    }
+   ],
+   "body": "<p>Merging moves work. In two loops, all of the first loop's iterations finish before the second starts. Merged, they interleave. So the second loop's work on row 1 now runs <i>before</i> the first loop's work on row 2.</p>\n<p>That is safe if those two pieces of work can swap. The proof asks the solver exactly this, for <b>any two rows and any state</b>: does running them in either order give the same result? This is the <code>commutation</code> obligation. The step from \"any two can swap\" to \"the loops can merge\" is a standard argument that the solver does not check itself.</p>\n<p>The top loop compares each row with the <i>final</i> <code>gross</code>. Merged, it would see a running total.</p>",
+   "predict": {
+    "q": "Why can the top loop not be merged with the first one?",
+    "options": [
+     "It uses a different variable for the row",
+     "It reads gross, which the first loop writes",
+     "Three loops cannot be merged"
+    ],
+    "answer": 1,
+    "why": "The precondition first_loop_writes_nothing_second_reads fails, and the solver finds a two-row input where top changes."
+   },
+   "exercises": [
+    {
+     "prompt": "Which obligation of :verdict_s6_fuse is the commutation check, and what was its result?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?o ?result WHERE { :verdict_s6_fuse prov:wasDerivedFrom ?o . ?o pl:kind \"commutation\" ; pl:result ?result }"
+    },
+    {
+     "prompt": "Which precondition failed for :v_x_fuse_top, and how many rows does its counterexample have?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?precondition ?rows WHERE { ?c pl:about :v_x_fuse_top ; pl:precondition ?precondition ; pl:holds false . ?d pl:about :v_x_fuse_top ; pl:counterexampleRows ?rows }"
+    }
+   ],
+   "takeaway": "You can decide whether two loops can merge by asking whether their iterations commute."
+  },
+  {
+   "part": 3,
+   "title": "From proved steps to a proved result",
+   "question": "What did the whole sequence of changes achieve?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/model-s7_reuse_qty.ttl",
+     "label": "Static model of the optimized function"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-chain.ttl",
+     "label": "Proof of chain",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "Original to optimized, all accepted changes",
+     "from": "base",
+     "to": "s7_reuse_qty"
+    }
+   ],
+   "body": "<p>Each step was proved equivalent to its parent. Equivalence is <b>transitive</b>: if A equals B and B equals C, then A equals C. So following <code>prov:wasRevisionOf</code> from the final version back to the original gives a complete justification, as long as every link was proved.</p>\n<p>How much better is it? Without running anything, count the operations in each version. <code>pl:opsPerRow</code> is a static upper bound on arithmetic, comparison, boolean and field-read work per row, summed across all loops and counting every branch.</p>\n<p>That count is not a time measurement. The optimized code does less of this work per row, at the price of one extra fixed operation before the loop. The count cannot say how many milliseconds that saves.</p>",
+   "predict": {
+    "q": "Did the optimization reduce the number of divisions per row?",
+    "options": [
+     "Yes, by one",
+     "No, it is still 4",
+     "It removed all of them"
+    ],
+    "answer": 1,
+    "why": "The dead division had to stay because it can raise, and the fee division could not be moved out of the loop. The savings come from other operations."
+   },
+   "exercises": [
+    {
+     "prompt": "List every version from :v_s7_reuse_qty back to the original, with its verdict status. (The original has no verdict, so use OPTIONAL.)",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?status WHERE { :v_s7_reuse_qty prov:wasRevisionOf* ?version OPTIONAL { ?d pl:about ?version ; pl:status ?status } }"
+    },
+    {
+     "prompt": "Compare :v_base and :v_s7_reuse_qty: return operations per row, fixed operations, passes over the data and divisions per row.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?perRow ?fixed ?passes ?divisions WHERE { VALUES ?version { :v_base :v_s7_reuse_qty } ?version pl:opsPerRow ?perRow ; pl:fixedOps ?fixed ; pl:passes ?passes ; pl:divisionsPerRow ?divisions }"
+    },
+    {
+     "prompt": "Which rejected candidates were not applied? Return every refuted version and the rule it tried to apply.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?rule WHERE { ?d pl:about ?version ; pl:status \"refuted\" . ?version pl:appliesRule ?rule }"
+    }
+   ],
+   "takeaway": "You can compose proved steps into one justified change and estimate its benefit without running it."
+  },
+  {
+   "part": 3,
+   "title": "What the proof does not cover",
+   "question": "Should you still run it?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t16/common.ttl",
+     "label": "Tools, rewrite rules and assumptions"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/versions.ttl",
+     "label": "Every version of the code"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/proofs.ttl",
+     "label": "Solver verdicts and proof obligations"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/audit.ttl",
+     "label": "Execution audit, run after all verdicts"
+    },
+    {
+     "local": true,
+     "path": "captures/t16/view-chain.ttl",
+     "label": "Proof of chain",
+     "display": true
+    }
+   ],
+   "code": [
+    {
+     "label": "The merged-loop step, valid under its assumptions",
+     "from": "s5_reorder",
+     "to": "s6_fuse"
+    }
+   ],
+   "body": "<p>A proof is only as strong as its model. Every proved verdict names the <b>assumptions</b> it relies on. The merged-loop step, for example, assumes that <code>rows</code> can be read more than once. Your justification has to carry those assumptions with it.</p>\n<p>After every verdict was recorded, a separate <b>audit</b> finally executed the code. It ran each pair on 5,000 random inputs and replayed each counterexample. This is a check on the proof pipeline, not part of the proofs.</p>\n<p>The audit also tested one assumption directly, by passing a one-shot iterator instead of a list to the merged-loop step. The original reads the iterator in its first loop, leaving nothing for the later ones. The merged version computes <code>units</code> in that first pass, so it gets 12 instead of 0, while its <code>top</code> loop still sees nothing. So this proved rewrite changes behavior for an input <b>outside its stated assumptions</b>.</p>",
+   "predict": {
+    "q": "The merged-loop step was proved equivalent. You pass it a generator instead of a list. Is the proof still a guarantee?",
+    "options": [
+     "Yes, it was proved for all inputs",
+     "No, it assumed rows can be read more than once",
+     "Yes, generators are lists"
+    ],
+    "answer": 1,
+    "why": "The audit shows the step agrees on a list and differs on a one-shot iterator with the same rows."
+   },
+   "exercises": [
+    {
+     "prompt": "List the assumptions that the proof of :v_s6_fuse relies on.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?statement WHERE { :verdict_s6_fuse pl:assumes ?a . ?a pl:statement ?statement }"
+    },
+    {
+     "prompt": "Did the audit agree with the verdicts? Count audit results by pl:agrees.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?agrees (COUNT(?a) AS ?n) WHERE { ?a a pl:AuditResult ; pl:agrees ?agrees } GROUP BY ?agrees"
+    },
+    {
+     "prompt": "For each refuted candidate, how many of the 5,000 random inputs exposed the difference?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?version ?found WHERE { ?d pl:about ?version ; pl:status \"refuted\" . ?a pl:checksVerdict ?d ; pl:randomDifferences ?found }"
+    },
+    {
+     "prompt": "Return the four outcomes of the assumption test: parent and candidate, on a list and on an iterator.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t16#>\nSELECT ?listParent ?listCandidate ?iterParent ?iterCandidate WHERE { :audit_iterator pl:listParent ?listParent ; pl:listCandidate ?listCandidate ; pl:iteratorParent ?iterParent ; pl:iteratorCandidate ?iterCandidate }"
+    }
+   ],
+   "takeaway": "You can ship an optimization with its proof, its assumptions and the evidence that checked them."
+  }
+ ]
+}

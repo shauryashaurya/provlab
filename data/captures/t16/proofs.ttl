@@ -1,0 +1,198 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix pl: <urn:provlab:vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <urn:provlab:t16#> .
+
+:proof_s1_dead a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s1_dead" ; prov:used :v_base, :v_s1_dead ; prov:wasAssociatedWith :z3 .
+:verdict_s1_dead a prov:Entity, pl:Verdict ; rdfs:label "s1_dead: proved" ; pl:about :v_s1_dead ; pl:status "proved" ; prov:wasGeneratedBy :proof_s1_dead ; prov:wasDerivedFrom :v_base, :v_s1_dead ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s1_dead_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s1_dead .
+:verdict_s1_dead prov:wasDerivedFrom :ob_s1_dead_loop0_base_case .
+:ob_s1_dead_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s1_dead .
+:verdict_s1_dead prov:wasDerivedFrom :ob_s1_dead_loop0_inductive_step .
+:ob_s1_dead_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s1_dead .
+:verdict_s1_dead prov:wasDerivedFrom :ob_s1_dead_loop1_base_case .
+:ob_s1_dead_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s1_dead .
+:verdict_s1_dead prov:wasDerivedFrom :ob_s1_dead_loop1_inductive_step .
+:ob_s1_dead_loop2_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop2 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s1_dead .
+:verdict_s1_dead prov:wasDerivedFrom :ob_s1_dead_loop2_base_case .
+:ob_s1_dead_loop2_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop2 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s1_dead .
+:verdict_s1_dead prov:wasDerivedFrom :ob_s1_dead_loop2_inductive_step .
+:ob_s1_dead_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s1_dead .
+:verdict_s1_dead prov:wasDerivedFrom :ob_s1_dead_final_results_equal .
+:check_s1_dead_value_not_in_output_lineage a prov:Entity, pl:PreconditionCheck ; rdfs:label "value not in output lineage: holds" ; prov:wasDerivedFrom :v_s1_dead ; pl:about :v_s1_dead ; pl:precondition :pre_value_not_in_output_lineage ; pl:holds true .
+:check_s1_dead_removed_operation_cannot_raise a prov:Entity, pl:PreconditionCheck ; rdfs:label "removed operation cannot raise: holds" ; prov:wasDerivedFrom :v_s1_dead ; pl:about :v_s1_dead ; pl:precondition :pre_removed_operation_cannot_raise ; pl:holds true .
+:proof_s2_reuse a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s2_reuse" ; prov:used :v_s1_dead, :v_s2_reuse ; prov:wasAssociatedWith :z3 .
+:verdict_s2_reuse a prov:Entity, pl:Verdict ; rdfs:label "s2_reuse: proved" ; pl:about :v_s2_reuse ; pl:status "proved" ; prov:wasGeneratedBy :proof_s2_reuse ; prov:wasDerivedFrom :v_s1_dead, :v_s2_reuse ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s2_reuse_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop0_base_case .
+:ob_s2_reuse_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop0_inductive_step .
+:ob_s2_reuse_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop1_base_case .
+:ob_s2_reuse_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop1_inductive_step .
+:ob_s2_reuse_loop2_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop2 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop2_base_case .
+:ob_s2_reuse_loop2_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop2 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_loop2_inductive_step .
+:ob_s2_reuse_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s2_reuse .
+:verdict_s2_reuse prov:wasDerivedFrom :ob_s2_reuse_final_results_equal .
+:check_s2_reuse_same_operation_on_same_value_versions a prov:Entity, pl:PreconditionCheck ; rdfs:label "same operation on same value versions: holds" ; prov:wasDerivedFrom :v_s2_reuse ; pl:about :v_s2_reuse ; pl:precondition :pre_same_operation_on_same_value_versions ; pl:holds true .
+:proof_s3_simplify a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s3_simplify" ; prov:used :v_s2_reuse, :v_s3_simplify ; prov:wasAssociatedWith :z3 .
+:verdict_s3_simplify a prov:Entity, pl:Verdict ; rdfs:label "s3_simplify: proved" ; pl:about :v_s3_simplify ; pl:status "proved" ; prov:wasGeneratedBy :proof_s3_simplify ; prov:wasDerivedFrom :v_s2_reuse, :v_s3_simplify ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s3_simplify_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s3_simplify .
+:verdict_s3_simplify prov:wasDerivedFrom :ob_s3_simplify_loop0_base_case .
+:ob_s3_simplify_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s3_simplify .
+:verdict_s3_simplify prov:wasDerivedFrom :ob_s3_simplify_loop0_inductive_step .
+:ob_s3_simplify_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s3_simplify .
+:verdict_s3_simplify prov:wasDerivedFrom :ob_s3_simplify_loop1_base_case .
+:ob_s3_simplify_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s3_simplify .
+:verdict_s3_simplify prov:wasDerivedFrom :ob_s3_simplify_loop1_inductive_step .
+:ob_s3_simplify_loop2_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop2 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s3_simplify .
+:verdict_s3_simplify prov:wasDerivedFrom :ob_s3_simplify_loop2_base_case .
+:ob_s3_simplify_loop2_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop2 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s3_simplify .
+:verdict_s3_simplify prov:wasDerivedFrom :ob_s3_simplify_loop2_inductive_step .
+:ob_s3_simplify_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s3_simplify .
+:verdict_s3_simplify prov:wasDerivedFrom :ob_s3_simplify_final_results_equal .
+:check_s3_simplify_dropped_condition_is_implied a prov:Entity, pl:PreconditionCheck ; rdfs:label "dropped condition is implied: holds" ; prov:wasDerivedFrom :v_s3_simplify ; pl:about :v_s3_simplify ; pl:precondition :pre_dropped_condition_is_implied ; pl:holds true .
+:proof_s4_hoist a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s4_hoist" ; prov:used :v_s3_simplify, :v_s4_hoist ; prov:wasAssociatedWith :z3 .
+:verdict_s4_hoist a prov:Entity, pl:Verdict ; rdfs:label "s4_hoist: proved" ; pl:about :v_s4_hoist ; pl:status "proved" ; prov:wasGeneratedBy :proof_s4_hoist ; prov:wasDerivedFrom :v_s3_simplify, :v_s4_hoist ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s4_hoist_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s4_hoist .
+:verdict_s4_hoist prov:wasDerivedFrom :ob_s4_hoist_loop0_base_case .
+:ob_s4_hoist_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s4_hoist .
+:verdict_s4_hoist prov:wasDerivedFrom :ob_s4_hoist_loop0_inductive_step .
+:ob_s4_hoist_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s4_hoist .
+:verdict_s4_hoist prov:wasDerivedFrom :ob_s4_hoist_loop1_base_case .
+:ob_s4_hoist_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s4_hoist .
+:verdict_s4_hoist prov:wasDerivedFrom :ob_s4_hoist_loop1_inductive_step .
+:ob_s4_hoist_loop2_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop2 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s4_hoist .
+:verdict_s4_hoist prov:wasDerivedFrom :ob_s4_hoist_loop2_base_case .
+:ob_s4_hoist_loop2_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop2 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s4_hoist .
+:verdict_s4_hoist prov:wasDerivedFrom :ob_s4_hoist_loop2_inductive_step .
+:ob_s4_hoist_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s4_hoist .
+:verdict_s4_hoist prov:wasDerivedFrom :ob_s4_hoist_final_results_equal .
+:check_s4_hoist_inputs_not_written_in_loop a prov:Entity, pl:PreconditionCheck ; rdfs:label "inputs not written in loop: holds" ; prov:wasDerivedFrom :v_s4_hoist ; pl:about :v_s4_hoist ; pl:precondition :pre_inputs_not_written_in_loop ; pl:holds true .
+:check_s4_hoist_hoisted_operation_cannot_raise a prov:Entity, pl:PreconditionCheck ; rdfs:label "hoisted operation cannot raise: holds" ; prov:wasDerivedFrom :v_s4_hoist ; pl:about :v_s4_hoist ; pl:precondition :pre_hoisted_operation_cannot_raise ; pl:holds true .
+:proof_s5_reorder a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s5_reorder" ; prov:used :v_s4_hoist, :v_s5_reorder ; prov:wasAssociatedWith :z3 .
+:verdict_s5_reorder a prov:Entity, pl:Verdict ; rdfs:label "s5_reorder: proved" ; pl:about :v_s5_reorder ; pl:status "proved" ; prov:wasGeneratedBy :proof_s5_reorder ; prov:wasDerivedFrom :v_s4_hoist, :v_s5_reorder ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s5_reorder_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s5_reorder .
+:verdict_s5_reorder prov:wasDerivedFrom :ob_s5_reorder_loop0_base_case .
+:ob_s5_reorder_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s5_reorder .
+:verdict_s5_reorder prov:wasDerivedFrom :ob_s5_reorder_loop0_inductive_step .
+:ob_s5_reorder_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s5_reorder .
+:verdict_s5_reorder prov:wasDerivedFrom :ob_s5_reorder_loop1_base_case .
+:ob_s5_reorder_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s5_reorder .
+:verdict_s5_reorder prov:wasDerivedFrom :ob_s5_reorder_loop1_inductive_step .
+:ob_s5_reorder_loop2_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop2 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s5_reorder .
+:verdict_s5_reorder prov:wasDerivedFrom :ob_s5_reorder_loop2_base_case .
+:ob_s5_reorder_loop2_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop2 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s5_reorder .
+:verdict_s5_reorder prov:wasDerivedFrom :ob_s5_reorder_loop2_inductive_step .
+:ob_s5_reorder_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s5_reorder .
+:verdict_s5_reorder prov:wasDerivedFrom :ob_s5_reorder_final_results_equal .
+:check_s5_reorder_division_still_guarded_by_nonzero_test a prov:Entity, pl:PreconditionCheck ; rdfs:label "division still guarded by nonzero test: holds" ; prov:wasDerivedFrom :v_s5_reorder ; pl:about :v_s5_reorder ; pl:precondition :pre_division_still_guarded_by_nonzero_test ; pl:holds true .
+:proof_s6_fuse a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s6_fuse" ; prov:used :v_s5_reorder, :v_s6_fuse ; prov:wasAssociatedWith :z3 .
+:verdict_s6_fuse a prov:Entity, pl:Verdict ; rdfs:label "s6_fuse: proved" ; pl:about :v_s6_fuse ; pl:status "proved" ; prov:wasGeneratedBy :proof_s6_fuse ; prov:wasDerivedFrom :v_s5_reorder, :v_s6_fuse ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits ;
+  pl:assumes :assumption_rows_reiterable .
+:ob_s6_fuse_loop0_iterations_commute a prov:Entity, pl:Obligation ; rdfs:label "loop0 iterations commute: valid" ; pl:kind "commutation" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop0_iterations_commute .
+:ob_s6_fuse_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop0_base_case .
+:ob_s6_fuse_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop0_inductive_step .
+:ob_s6_fuse_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop1_base_case .
+:ob_s6_fuse_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_loop1_inductive_step .
+:ob_s6_fuse_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s6_fuse .
+:verdict_s6_fuse prov:wasDerivedFrom :ob_s6_fuse_final_results_equal .
+:check_s6_fuse_first_loop_writes_nothing_second_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "first loop writes nothing second reads: holds" ; prov:wasDerivedFrom :v_s6_fuse ; pl:about :v_s6_fuse ; pl:precondition :pre_first_loop_writes_nothing_second_reads ; pl:holds true .
+:check_s6_fuse_second_loop_writes_nothing_first_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "second loop writes nothing first reads: holds" ; prov:wasDerivedFrom :v_s6_fuse ; pl:about :v_s6_fuse ; pl:precondition :pre_second_loop_writes_nothing_first_reads ; pl:holds true .
+:check_s6_fuse_loops_do_not_write_same_variable a prov:Entity, pl:PreconditionCheck ; rdfs:label "loops do not write same variable: holds" ; prov:wasDerivedFrom :v_s6_fuse ; pl:about :v_s6_fuse ; pl:precondition :pre_loops_do_not_write_same_variable ; pl:holds true .
+:proof_s7_reuse_qty a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s7_reuse_qty" ; prov:used :v_s6_fuse, :v_s7_reuse_qty ; prov:wasAssociatedWith :z3 .
+:verdict_s7_reuse_qty a prov:Entity, pl:Verdict ; rdfs:label "s7_reuse_qty: proved" ; pl:about :v_s7_reuse_qty ; pl:status "proved" ; prov:wasGeneratedBy :proof_s7_reuse_qty ; prov:wasDerivedFrom :v_s6_fuse, :v_s7_reuse_qty ;
+  pl:assumes :assumption_rows_not_mutated ;
+  pl:assumes :assumption_fields_are_ints ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_only_division_raises ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s7_reuse_qty_loop0_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop0 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s7_reuse_qty .
+:verdict_s7_reuse_qty prov:wasDerivedFrom :ob_s7_reuse_qty_loop0_base_case .
+:ob_s7_reuse_qty_loop0_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop0 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s7_reuse_qty .
+:verdict_s7_reuse_qty prov:wasDerivedFrom :ob_s7_reuse_qty_loop0_inductive_step .
+:ob_s7_reuse_qty_loop1_base_case a prov:Entity, pl:Obligation ; rdfs:label "loop1 base case: valid" ; pl:kind "base_case" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s7_reuse_qty .
+:verdict_s7_reuse_qty prov:wasDerivedFrom :ob_s7_reuse_qty_loop1_base_case .
+:ob_s7_reuse_qty_loop1_inductive_step a prov:Entity, pl:Obligation ; rdfs:label "loop1 inductive step: valid" ; pl:kind "inductive_step" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s7_reuse_qty .
+:verdict_s7_reuse_qty prov:wasDerivedFrom :ob_s7_reuse_qty_loop1_inductive_step .
+:ob_s7_reuse_qty_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s7_reuse_qty .
+:verdict_s7_reuse_qty prov:wasDerivedFrom :ob_s7_reuse_qty_final_results_equal .
+:check_s7_reuse_qty_same_operation_on_same_value_versions a prov:Entity, pl:PreconditionCheck ; rdfs:label "same operation on same value versions: holds" ; prov:wasDerivedFrom :v_s7_reuse_qty ; pl:about :v_s7_reuse_qty ; pl:precondition :pre_same_operation_on_same_value_versions ; pl:holds true .
+:proof_x_dead_guard a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_dead_guard" ; prov:used :v_s1_dead, :v_x_dead_guard ; prov:wasAssociatedWith :z3 .
+:verdict_x_dead_guard a prov:Entity, pl:Verdict ; rdfs:label "x_dead_guard: refuted" ; pl:about :v_x_dead_guard ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_dead_guard ; prov:wasDerivedFrom :v_s1_dead, :v_x_dead_guard ;
+  pl:counterexample "{\"args\": {\"batch\": 1, \"limit\": 0, \"tax_bp\": 0}, \"rows\": [{\"discount\": 0, \"pack\": 0, \"price\": 0, \"qty\": 0}]}" ; pl:counterexampleRows 1 .
+:check_x_dead_guard_value_not_in_output_lineage a prov:Entity, pl:PreconditionCheck ; rdfs:label "value not in output lineage: holds" ; prov:wasDerivedFrom :v_x_dead_guard ; pl:about :v_x_dead_guard ; pl:precondition :pre_value_not_in_output_lineage ; pl:holds true .
+:check_x_dead_guard_removed_operation_cannot_raise a prov:Entity, pl:PreconditionCheck ; rdfs:label "removed operation cannot raise: fails" ; prov:wasDerivedFrom :v_x_dead_guard ; pl:about :v_x_dead_guard ; pl:precondition :pre_removed_operation_cannot_raise ; pl:holds false .
+:proof_x_text_reuse a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_text_reuse" ; prov:used :v_base, :v_x_text_reuse ; prov:wasAssociatedWith :z3 .
+:verdict_x_text_reuse a prov:Entity, pl:Verdict ; rdfs:label "x_text_reuse: refuted" ; pl:about :v_x_text_reuse ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_text_reuse ; prov:wasDerivedFrom :v_base, :v_x_text_reuse ;
+  pl:counterexample "{\"args\": {\"batch\": -1, \"limit\": 0, \"tax_bp\": 0}, \"rows\": [{\"discount\": -1, \"pack\": -1, \"price\": 0, \"qty\": -1}]}" ; pl:counterexampleRows 1 .
+:check_x_text_reuse_same_operation_on_same_value_versions a prov:Entity, pl:PreconditionCheck ; rdfs:label "same operation on same value versions: fails" ; prov:wasDerivedFrom :v_x_text_reuse ; pl:about :v_x_text_reuse ; pl:precondition :pre_same_operation_on_same_value_versions ; pl:holds false .
+:proof_x_divide_first a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_divide_first" ; prov:used :v_s2_reuse, :v_x_divide_first ; prov:wasAssociatedWith :z3 .
+:verdict_x_divide_first a prov:Entity, pl:Verdict ; rdfs:label "x_divide_first: refuted" ; pl:about :v_x_divide_first ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_divide_first ; prov:wasDerivedFrom :v_s2_reuse, :v_x_divide_first ;
+  pl:counterexample "{\"args\": {\"batch\": 2, \"limit\": -1000, \"tax_bp\": 0}, \"rows\": [{\"discount\": 0, \"pack\": -1, \"price\": -99, \"qty\": 12}]}" ; pl:counterexampleRows 1 .
+:check_x_divide_first_division_is_exact a prov:Entity, pl:PreconditionCheck ; rdfs:label "division is exact: fails" ; prov:wasDerivedFrom :v_x_divide_first ; pl:about :v_x_divide_first ; pl:precondition :pre_division_is_exact ; pl:holds false .
+:proof_x_hoist_fee a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_hoist_fee" ; prov:used :v_s4_hoist, :v_x_hoist_fee ; prov:wasAssociatedWith :z3 .
+:verdict_x_hoist_fee a prov:Entity, pl:Verdict ; rdfs:label "x_hoist_fee: refuted" ; pl:about :v_x_hoist_fee ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_hoist_fee ; prov:wasDerivedFrom :v_s4_hoist, :v_x_hoist_fee ;
+  pl:counterexample "{\"args\": {\"batch\": 0, \"limit\": 0, \"tax_bp\": 0}, \"rows\": []}" ; pl:counterexampleRows 0 .
+:check_x_hoist_fee_inputs_not_written_in_loop a prov:Entity, pl:PreconditionCheck ; rdfs:label "inputs not written in loop: holds" ; prov:wasDerivedFrom :v_x_hoist_fee ; pl:about :v_x_hoist_fee ; pl:precondition :pre_inputs_not_written_in_loop ; pl:holds true .
+:check_x_hoist_fee_hoisted_operation_cannot_raise a prov:Entity, pl:PreconditionCheck ; rdfs:label "hoisted operation cannot raise: fails" ; prov:wasDerivedFrom :v_x_hoist_fee ; pl:about :v_x_hoist_fee ; pl:precondition :pre_hoisted_operation_cannot_raise ; pl:holds false .
+:proof_x_reorder_guard a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_reorder_guard" ; prov:used :v_s5_reorder, :v_x_reorder_guard ; prov:wasAssociatedWith :z3 .
+:verdict_x_reorder_guard a prov:Entity, pl:Verdict ; rdfs:label "x_reorder_guard: refuted" ; pl:about :v_x_reorder_guard ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_reorder_guard ; prov:wasDerivedFrom :v_s5_reorder, :v_x_reorder_guard ;
+  pl:counterexample "{\"args\": {\"batch\": 1, \"limit\": 0, \"tax_bp\": 0}, \"rows\": [{\"discount\": 0, \"pack\": -1, \"price\": 0, \"qty\": 0}]}" ; pl:counterexampleRows 1 .
+:check_x_reorder_guard_division_still_guarded_by_nonzero_test a prov:Entity, pl:PreconditionCheck ; rdfs:label "division still guarded by nonzero test: fails" ; prov:wasDerivedFrom :v_x_reorder_guard ; pl:about :v_x_reorder_guard ; pl:precondition :pre_division_still_guarded_by_nonzero_test ; pl:holds false .
+:proof_x_fuse_top a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_fuse_top" ; prov:used :v_s7_reuse_qty, :v_x_fuse_top ; prov:wasAssociatedWith :z3 .
+:verdict_x_fuse_top a prov:Entity, pl:Verdict ; rdfs:label "x_fuse_top: refuted" ; pl:about :v_x_fuse_top ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_fuse_top ; prov:wasDerivedFrom :v_s7_reuse_qty, :v_x_fuse_top ;
+  pl:counterexample "{\"args\": {\"batch\": 1000, \"limit\": 0, \"tax_bp\": 20}, \"rows\": [{\"discount\": 0, \"pack\": -1, \"price\": -99, \"qty\": 2}, {\"discount\": 1000, \"pack\": -1, \"price\": 2, \"qty\": 1000}]}" ; pl:counterexampleRows 2 .
+:check_x_fuse_top_first_loop_writes_nothing_second_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "first loop writes nothing second reads: fails" ; prov:wasDerivedFrom :v_x_fuse_top ; pl:about :v_x_fuse_top ; pl:precondition :pre_first_loop_writes_nothing_second_reads ; pl:holds false .
+:check_x_fuse_top_second_loop_writes_nothing_first_reads a prov:Entity, pl:PreconditionCheck ; rdfs:label "second loop writes nothing first reads: holds" ; prov:wasDerivedFrom :v_x_fuse_top ; pl:about :v_x_fuse_top ; pl:precondition :pre_second_loop_writes_nothing_first_reads ; pl:holds true .
+:check_x_fuse_top_loops_do_not_write_same_variable a prov:Entity, pl:PreconditionCheck ; rdfs:label "loops do not write same variable: holds" ; prov:wasDerivedFrom :v_x_fuse_top ; pl:about :v_x_fuse_top ; pl:precondition :pre_loops_do_not_write_same_variable ; pl:holds true .
+:proof_x_float_assoc a prov:Activity, pl:ProofRun ; rdfs:label "solver run: x_float_assoc" ; prov:used :v_float_base, :v_x_float_assoc ; prov:wasAssociatedWith :z3 .
+:verdict_x_float_assoc a prov:Entity, pl:Verdict ; rdfs:label "x_float_assoc: refuted" ; pl:about :v_x_float_assoc ; pl:status "refuted" ; prov:wasGeneratedBy :proof_x_float_assoc ; prov:wasDerivedFrom :v_float_base, :v_x_float_assoc ;
+  pl:counterexample "{\"args\": {\"a\": 8.872593063750681e-308, \"b\": -1.650556431997033e-308, \"c\": 1.6870543299933943e-308}, \"rows\": []}" ; pl:counterexampleRows 0 .
+:check_x_float_assoc_addition_is_associative_for_type a prov:Entity, pl:PreconditionCheck ; rdfs:label "addition is associative for type: fails" ; prov:wasDerivedFrom :v_x_float_assoc ; pl:about :v_x_float_assoc ; pl:precondition :pre_addition_is_associative_for_type ; pl:holds false .
+:proof_s_int_assoc a prov:Activity, pl:ProofRun ; rdfs:label "solver run: s_int_assoc" ; prov:used :v_int_base, :v_s_int_assoc ; prov:wasAssociatedWith :z3 .
+:verdict_s_int_assoc a prov:Entity, pl:Verdict ; rdfs:label "s_int_assoc: proved" ; pl:about :v_s_int_assoc ; pl:status "proved" ; prov:wasGeneratedBy :proof_s_int_assoc ; prov:wasDerivedFrom :v_int_base, :v_s_int_assoc ;
+  pl:assumes :assumption_params_are_ints ;
+  pl:assumes :assumption_no_resource_limits .
+:ob_s_int_assoc_final_results_equal a prov:Entity, pl:Obligation ; rdfs:label "final results equal: valid" ; pl:kind "final_result" ; pl:result "valid" ; prov:wasGeneratedBy :proof_s_int_assoc .
+:verdict_s_int_assoc prov:wasDerivedFrom :ob_s_int_assoc_final_results_equal .
+:check_s_int_assoc_addition_is_associative_for_type a prov:Entity, pl:PreconditionCheck ; rdfs:label "addition is associative for type: holds" ; prov:wasDerivedFrom :v_s_int_assoc ; pl:about :v_s_int_assoc ; pl:precondition :pre_addition_is_associative_for_type ; pl:holds true .

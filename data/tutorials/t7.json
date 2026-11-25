@@ -1,0 +1,474 @@
+{
+ "id": "t7",
+ "title": "Code optimization",
+ "short": "Code optimization",
+ "track": "Computational knowledge graph",
+ "engine": "sparql",
+ "intro": "Use provenance to decide whether a code change is really an improvement. The pipelines were written for this tutorial; the data is generated TPC-H and every measurement comes from running them on Spark.",
+ "lessons": [
+  {
+   "title": "A proposal is not a result",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/overview.ttl",
+     "label": "Change graph: proposals and decisions"
+    }
+   ],
+   "body": "<p>PROV records what happened. A proposed rewrite has not happened, so this graph models it as a <code>prov:Plan</code>, never as a <code>prov:Activity</code>. It becomes trustworthy only when activities that test it generate evidence.</p>\n<p>Each proposal that was run is a revision of a baseline pipeline, and a decision entity says what the evidence supported. One proposal here is a hand-written idea with no code that was never run. It names only a target pipeline and a rewrite rule, and it has no decision, and that absence is information: an unvalidated idea must not be reported as a saving.</p>",
+   "exercises": [
+    {
+     "prompt": "List every change proposal with its decision status. Use OPTIONAL so a proposal without a decision still appears.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?proposal ?status WHERE { ?proposal a pl:ChangeProposal OPTIONAL { ?d pl:about ?proposal ; pl:status ?status } }"
+    },
+    {
+     "prompt": "Which proposals have no decision at all?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?proposal WHERE { ?proposal a pl:ChangeProposal FILTER NOT EXISTS { ?d pl:about ?proposal } }"
+    },
+    {
+     "prompt": "With inference on: which change proposals are prov:Entity only because of inference?",
+     "needsInference": true,
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?proposal WHERE { ?proposal a pl:ChangeProposal . GRAPH <urn:inferred> { ?proposal a prov:Entity } }"
+    }
+   ],
+   "question": "When can you say a rewrite made things better?",
+   "predict": {
+    "q": "A proposal is typed as prov:Plan. What does the ontology let you conclude?",
+    "options": [
+     "It ran successfully",
+     "It is a prov:Entity",
+     "It is a prov:Activity"
+    ],
+    "answer": 1,
+    "why": "prov:Plan is a subclass of prov:Entity. A plan is a description, so nothing about it says that it ran."
+   },
+   "takeaway": "You can separate an idea from evidence, and spot a proposal that was never tested."
+  },
+  {
+   "title": "Find the bottleneck, keep the scope",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/common.ttl",
+     "label": "Input tables and the Spark agent"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-repartition.ttl",
+     "label": "Captured scenario: repartition"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-skew.ttl",
+     "label": "Captured scenario: skew"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-udf.ttl",
+     "label": "Captured scenario: udf"
+    }
+   ],
+   "body": "<p>A metric belongs to the run and plan that produced it. Each benchmark here is an activity associated with Spark under one specific plan, so a duration cannot drift away from the code it measured.</p>\n<p>Slow jobs can differ in kind. One plan moves a lot of data, one contains a Python step, and one puts most rows in a few partitions. A single duration cannot tell these apart, so the benchmarks also record plan facts, and a separate Spark job profiles the partitions.</p>",
+   "exercises": [
+    {
+     "prompt": "For each baseline pipeline, list its median duration and median shuffle bytes.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?plan ?ms ?bytes WHERE { ?b a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?plan . ?plan a pl:PipelineVersion . ?b pl:medianMs ?ms ; pl:medianShuffleBytes ?bytes }"
+    },
+    {
+     "prompt": "Which baseline plan contains a Python evaluation step, and how many shuffle bytes does it write?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?plan ?bytes WHERE { ?b a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?plan . ?plan a pl:PipelineVersion . ?b pl:pythonEvals ?n ; pl:medianShuffleBytes ?bytes FILTER(?n > 0) }"
+    },
+    {
+     "prompt": "For the skew baseline, return its largest and smallest non-empty partition in rows, and the number of non-empty partitions.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?max ?min ?parts WHERE { :skew_base_partitions pl:maxPartitionRows ?max ; pl:minPartitionRows ?min ; pl:nonEmptyPartitions ?parts }"
+    }
+   ],
+   "question": "Why is this job slow, and which run says so?",
+   "predict": {
+    "q": "udf_baseline takes 8.5 s and repartition_baseline 9.0 s. Do they shuffle similar amounts of data?",
+    "options": [
+     "Yes, similar durations mean similar work",
+     "No, one shuffles about 58 MB and the other under 2 KB",
+     "Neither shuffles"
+    ],
+    "answer": 1,
+    "why": "repartition_baseline writes 58,046,163 shuffle bytes and udf_baseline writes 1,824. The durations look alike but have different causes."
+   },
+   "takeaway": "You can tie a metric to the exact run and plan that produced it, and tell different kinds of slowness apart."
+  },
+  {
+   "title": "Rewrite rules have preconditions",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/overview.ttl",
+     "label": "Change graph: proposals and decisions"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/rules.ttl",
+     "label": "Rewrite rules and their preconditions"
+    }
+   ],
+   "body": "<p>A rewrite rule is a pattern plus the conditions under which it is safe. Filter pushdown looks universal, but it is only valid when the predicate, join type and null behavior permit it.</p>\n<p>The same rule can therefore be right for one query and wrong for another. Recording preconditions as data gives a reviewer a checklist. The automated decision in this capture does not evaluate them: it judges measured outputs, plans and timings, so an accepted candidate still needs its preconditions reviewed.</p>",
+   "exercises": [
+    {
+     "prompt": "Count the preconditions of each rewrite rule.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?rule (COUNT(?c) AS ?preconditions) WHERE { ?rule a pl:RewriteRule ; pl:precondition ?c } GROUP BY ?rule"
+    },
+    {
+     "prompt": "Which proposal failed a precondition, and which precondition of its rule was it?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?proposal ?failed WHERE { ?proposal pl:appliesRule ?rule ; pl:failedPrecondition ?failed . ?rule pl:precondition ?failed }"
+    },
+    {
+     "prompt": "List the proposals that apply :rule_push_filter_before_join, with the status and reason of each decision.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?proposal ?status ?reason WHERE { ?proposal pl:appliesRule :rule_push_filter_before_join . ?d pl:about ?proposal ; pl:status ?status ; pl:reason ?reason }"
+    }
+   ],
+   "question": "What must be true before a rewrite is safe?",
+   "predict": {
+    "q": "Can two proposals that apply the same rule be rejected for different reasons?",
+    "options": [
+     "No, a rule either works or it does not",
+     "Yes",
+     "Only if they target different tables"
+    ],
+    "answer": 1,
+    "why": "Both filter pushdowns were rejected: one because the plan did not change, the other because the output differed."
+   },
+   "takeaway": "You can read a rewrite as a pattern plus conditions, and check which condition a proposal failed."
+  },
+  {
+   "title": "Filter pushdown, and when it is wrong",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/common.ttl",
+     "label": "Input tables and the Spark agent"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-pushdown_valid.ttl",
+     "label": "Captured scenario: pushdown_valid"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-pushdown_invalid.ttl",
+     "label": "Captured scenario: pushdown_invalid"
+    }
+   ],
+   "body": "<p>Two candidates move a filter below a join. In the first, an inner join, the filter was moved by hand. In the second, a left join keeps customers with no orders, and the filter <code>o_orderkey IS NULL</code> finds exactly those customers.</p>\n<p>Push that filter into <code>orders</code> and no order matches it, so every customer now looks like a customer without orders. Open the source of each scenario to compare <code>pl:sourceCode</code> and <code>pl:physicalPlan</code>.</p>",
+   "exercises": [
+    {
+     "prompt": "For each decision, return its status, reason and whether the outputs matched exactly.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?decision ?status ?reason ?exact WHERE { ?decision a pl:Decision ; pl:status ?status ; pl:reason ?reason ; prov:wasDerivedFrom ?e . ?e pl:exactMatch ?exact }"
+    },
+    {
+     "prompt": "Which candidate has exactly the same physical plan as its baseline?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate WHERE { ?candidate prov:wasRevisionOf ?base ; pl:physicalPlan ?p1 . ?base pl:physicalPlan ?p2 FILTER(?p1 = ?p2) }"
+    },
+    {
+     "prompt": "Find the candidate whose median time beat its baseline but whose output differs. Return the candidate and both medians.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?baseMs ?candMs WHERE { ?candidate prov:wasRevisionOf ?base . ?bb a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?base . ?cb a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?candidate . ?bb pl:medianMs ?baseMs . ?cb pl:medianMs ?candMs . ?d pl:about ?candidate ; pl:reason \"output_differs\" FILTER(?candMs < ?baseMs) }"
+    }
+   ],
+   "question": "Can a faster query be a wrong query?",
+   "predict": {
+    "q": "The left-join candidate has a lower median time than its baseline. Is it safe to ship?",
+    "options": [
+     "Yes, it is faster",
+     "No, its output differs from the baseline",
+     "Only under default settings"
+    ],
+    "answer": 1,
+    "why": "Its median was 1,578.8 ms against 2,848.4 ms, but the differential test found different output, so the decision is output_differs."
+   },
+   "takeaway": "You check that the output is unchanged before you look at the speedup."
+  },
+  {
+   "title": "Remove shuffles and repeated scans",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/common.ttl",
+     "label": "Input tables and the Spark agent"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-repartition.ttl",
+     "label": "Captured scenario: repartition"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-repeated_scan.ttl",
+     "label": "Captured scenario: repeated_scan"
+    }
+   ],
+   "body": "<p>An <code>Exchange</code> moves rows between partitions. The <code>repartition(64)</code> in this baseline does not partition by the grouping key, so the aggregation still needs its own exchange and the first one is wasted. A repartition on the grouping key would be different, because the aggregation can reuse it.</p>\n<p>Computing two aggregates separately and joining them reads the same input twice. One aggregate with two measures reads it once. Both changes are visible in the executed plans, before you look at any timing.</p>",
+   "exercises": [
+    {
+     "prompt": "For every benchmarked plan, return its number of exchanges and scans.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?plan ?exchanges ?scans WHERE { ?b a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?plan . ?b pl:exchanges ?exchanges ; pl:scans ?scans }"
+    },
+    {
+     "prompt": "For each candidate, compute the median shuffle bytes removed compared with its baseline.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ((?bb - ?cb) AS ?removed) WHERE { ?candidate prov:wasRevisionOf ?base . ?x a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?base . ?y a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?candidate . ?x pl:medianShuffleBytes ?bb . ?y pl:medianShuffleBytes ?cb }"
+    }
+   ],
+   "question": "Which work in this plan is unnecessary?",
+   "predict": {
+    "q": "What does the repartition candidate remove from its plan?",
+    "options": [
+     "One exchange and one scan",
+     "One exchange, no scans",
+     "Two exchanges"
+    ],
+    "answer": 1,
+    "why": "The baseline has 2 exchanges and 1 scan, and the candidate has 1 and 1. The repeated-scan candidate is the one that removes a scan."
+   },
+   "takeaway": "You can count exchanges and scans in an executed plan before reading any timing."
+  },
+  {
+   "title": "Skew and join strategy",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/common.ttl",
+     "label": "Input tables and the Spark agent"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-skew.ttl",
+     "label": "Captured scenario: skew"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-join_strategy.ttl",
+     "label": "Captured scenario: join_strategy"
+    }
+   ],
+   "body": "<p>Repartitioning by a low-cardinality column puts many rows in a few partitions. Repartitioning by a high-cardinality key spreads them across all partitions. This capture recorded rows per partition but not per-task times, so it shows the imbalance and the total duration, not how long each task waited.</p>\n<p>A sort-merge join shuffles and sorts both sides. A broadcast join sends a small table to every worker instead. Here the broadcast candidate was measured with automatic broadcasting switched off, a limit that lesson 10 comes back to.</p>",
+   "exercises": [
+    {
+     "prompt": "List each plan in the join scenario with its sort-merge and broadcast join counts. (Plans whose names start with join_strategy.)",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?plan ?sortMerge ?broadcast WHERE { ?b a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?plan . ?b pl:sortMergeJoins ?sortMerge ; pl:broadcastJoins ?broadcast FILTER(CONTAINS(STR(?plan), \"join_strategy\")) }"
+    },
+    {
+     "prompt": "Compare the largest partition and the number of non-empty partitions for the two partition profiles.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?profile ?max ?parts WHERE { ?profile a pl:PartitionProfile ; pl:maxPartitionRows ?max ; pl:nonEmptyPartitions ?parts }"
+    },
+    {
+     "prompt": "Among the candidates in this lesson, which is faster than its baseline while writing more shuffle bytes? Return it with both byte counts.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?baseBytes ?candBytes WHERE { ?candidate prov:wasRevisionOf ?base . ?x a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?base . ?y a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?candidate . ?x pl:medianShuffleBytes ?baseBytes ; pl:medianMs ?bm . ?y pl:medianShuffleBytes ?candBytes ; pl:medianMs ?cm FILTER(?candBytes > ?baseBytes && ?cm < ?bm) }"
+    }
+   ],
+   "question": "Is moving less data always faster?",
+   "predict": {
+    "q": "Can a change make a job faster while moving more data?",
+    "options": [
+     "No, shuffle bytes determine run time",
+     "Yes, the skew candidate does exactly that",
+     "Only with a broadcast join"
+    ],
+    "answer": 1,
+    "why": "The skew candidate writes 55,500,596 shuffle bytes against 47,031,123 and is still faster. This capture does not record per-task times, so it cannot show exactly why."
+   },
+   "takeaway": "You can read skew from partition sizes and avoid treating shuffle volume as the only cost."
+  },
+  {
+   "title": "Row-wise UDF to expression",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/common.ttl",
+     "label": "Input tables and the Spark agent"
+    },
+    {
+     "local": true,
+     "path": "captures/t7/scenario-udf.ttl",
+     "label": "Captured scenario: udf"
+    }
+   ],
+   "body": "<p>A Python UDF sends rows out of the JVM and back. A native expression avoids that trip, but the two are not the same computation: this UDF returns a <code>double</code>, while the expression keeps decimal arithmetic.</p>\n<p>That makes this a contract question as well as a performance one. A close numeric result does not settle whether consumers of the column accept a new type.</p>",
+   "exercises": [
+    {
+     "prompt": "Return the schema recorded for each output snapshot.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?output ?schema WHERE { ?output a pl:OutputSnapshot ; pl:schema ?schema }"
+    },
+    {
+     "prompt": "Return the validation evidence: exact match, within tolerance, declared tolerance, largest difference, and whether the type changed.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?exact ?within ?tolerance ?diff ?typeChanged WHERE { :udf_evidence pl:exactMatch ?exact ; pl:withinTolerance ?within ; pl:tolerance ?tolerance ; pl:maxAbsDiff ?diff ; pl:typeChanged ?typeChanged }"
+    },
+    {
+     "prompt": "What was decided about this candidate, and why?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?status ?reason WHERE { ?d pl:about :udf_candidate ; pl:status ?status ; pl:reason ?reason }"
+    }
+   ],
+   "question": "Is a nearly equal answer the same answer?",
+   "predict": {
+    "q": "A rewrite is much faster and its numbers differ by at most 0.00129. Should it ship automatically?",
+    "options": [
+     "Yes, that is within tolerance",
+     "No, the column type changes, so someone must approve it",
+     "No, the numbers are wrong"
+    ],
+    "answer": 1,
+    "why": "The output is within the 0.01 tolerance, but the type changes from double to decimal(38,4), which can affect consumers."
+   },
+   "takeaway": "You can separate a numeric difference from a contract change."
+  },
+  {
+   "title": "Redundancy across pipelines",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/redundancy.ttl",
+     "label": "Plan comparisons between differently written queries"
+    }
+   ],
+   "body": "<p>Two pipelines can compute the same thing in differently written code. Comparing source text misses this, so these checks ask Spark to compare the plans.</p>\n<p>The answer depends on which plan you compare. <code>sameSemantics</code> and <code>semanticHash</code> are the DataFrame API's own checks, while the third check compares the plans after Spark's optimizer has run. A negative from one check is not proof that two queries differ.</p>",
+   "exercises": [
+    {
+     "prompt": "For each comparison result, return sameSemantics, whether semantic hashes are equal, and the optimized-plan comparison.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?result ?same ?hash ?optimized WHERE { ?result a pl:ComparisonResult ; pl:sameSemantics ?same ; pl:semanticHashEqual ?hash ; pl:optimizedSameResult ?optimized }"
+    },
+    {
+     "prompt": "Which query is a candidate for sharing work with :query_a, according to the optimized plans? (Sharing itself was not run.)",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?query WHERE { ?r pl:optimizedSameResult true ; prov:wasGeneratedBy ?check . ?check prov:used :query_a , ?query . ?query a pl:Query FILTER(?query != :query_a) }"
+    },
+    {
+     "prompt": "With inference on: follow prov:wasInfluencedBy from :result_reordered_projection. What influenced this result, directly or indirectly?",
+     "needsInference": true,
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT DISTINCT ?source WHERE { :result_reordered_projection prov:wasInfluencedBy+ ?source }"
+    }
+   ],
+   "question": "Do these two pipelines compute the same thing?",
+   "predict": {
+    "q": "Two queries differ only in where a projection was written. Will all three plan checks agree?",
+    "options": [
+     "Yes, they are equivalent",
+     "No, only the optimized-plan comparison says they match",
+     "No, none of them match"
+    ],
+    "answer": 1,
+    "why": "sameSemantics and the semantic hash both say no, and the optimized plans match. A negative from one check is not proof of a difference."
+   },
+   "takeaway": "You can treat plan equality checks as evidence with limits, and name which check you relied on."
+  },
+  {
+   "title": "Differential tests and counterexamples",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/validation.ttl",
+     "label": "Differential tests for all candidates"
+    }
+   ],
+   "body": "<p>A differential test runs the baseline and the candidate on the same input and compares outputs. Any real difference is a counterexample to exact equivalence. A declared tolerance asks a weaker question, so a difference can refute exactness and still fall within tolerance.</p>\n<p>A pass is weaker than a proof. It shows equality on this input, at this scale, with this engine version. Record it as scoped evidence, not as a proof that the rewrite is always safe.</p>",
+   "exercises": [
+    {
+     "prompt": "Count the validation results with an exact match and those without. Return exactMatch and the count.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?exact (COUNT(?e) AS ?results) WHERE { ?e a pl:ValidationResult ; pl:exactMatch ?exact } GROUP BY ?exact"
+    },
+    {
+     "prompt": "List the evidence that is not an exact match, with the largest absolute difference and whether it is within tolerance.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?e ?diff ?within WHERE { ?e a pl:ValidationResult ; pl:exactMatch false ; pl:maxAbsDiff ?diff ; pl:withinTolerance ?within }"
+    },
+    {
+     "prompt": "Which differential test found a difference outside its declared tolerance?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?test WHERE { ?e pl:exactMatch false ; pl:withinTolerance false ; prov:wasGeneratedBy ?test }"
+    }
+   ],
+   "question": "What does a passing test actually prove?",
+   "predict": {
+    "q": "Of the 7 candidates tested, how many match their baseline exactly on this data?",
+    "options": [
+     "All 7",
+     "5",
+     "2"
+    ],
+    "answer": 1,
+    "why": "5 match exactly. The other 2 are the UDF, within tolerance, and the invalid pushdown, outside it."
+   },
+   "takeaway": "You can report a test result with its scope, and distinguish exact, within-tolerance and failed."
+  },
+  {
+   "title": "Benchmarks and scoped claims",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/benchmarks.ttl",
+     "label": "Benchmarks under two sets of Spark settings"
+    }
+   ],
+   "body": "<p>Each candidate that was run has benchmarks under two sets of settings. The <code>isolated</code> scope turns off adaptive execution and automatic broadcasting and uses 64 shuffle partitions, so that one rewrite can be seen alone. The <code>defaults</code> scope turns both back on and uses 200 shuffle partitions.</p>\n<p>A win only counts if the slowest candidate run beats the fastest baseline run. That simple rule makes it less likely that noise between runs is reported as an improvement, but it cannot rule that out.</p>",
+   "exercises": [
+    {
+     "prompt": "For each candidate in the defaults scope, return the baseline fastest run and the candidate slowest run.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?baseMin ?candMax WHERE { ?candidate prov:wasRevisionOf ?base . ?x a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?base . ?y a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?candidate . ?x pl:scope \"defaults\" ; pl:minMs ?baseMin . ?y pl:scope \"defaults\" ; pl:maxMs ?candMax }"
+    },
+    {
+     "prompt": "Which candidates beat their baseline in isolation but not under defaults?",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate WHERE { ?candidate prov:wasRevisionOf ?base . ?x a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?base . ?y a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?candidate . ?dx a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?base . ?dy a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan ?candidate . ?x pl:scope \"isolated\" ; pl:minMs ?a . ?y pl:scope \"isolated\" ; pl:maxMs ?b . ?dx pl:scope \"defaults\" ; pl:minMs ?c . ?dy pl:scope \"defaults\" ; pl:maxMs ?d FILTER(?b < ?a && ?d >= ?c) }"
+    },
+    {
+     "prompt": "For :join_strategy_candidate, return each scope with the baseline and candidate medians.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?scope ?baseMs ?candMs WHERE { ?x a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan :join_strategy_baseline . ?y a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan :join_strategy_candidate . ?x pl:scope ?scope ; pl:medianMs ?baseMs . ?y pl:scope ?scope ; pl:medianMs ?candMs }"
+    },
+    {
+     "prompt": "Look for the reason: for :join_strategy_baseline, return each scope with its sort-merge and broadcast join counts in the plan that ran.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?scope ?sortMerge ?broadcast WHERE { ?x a pl:Benchmark ; prov:qualifiedAssociation/prov:hadPlan :join_strategy_baseline . ?x pl:scope ?scope ; pl:sortMergeJoins ?sortMerge ; pl:broadcastJoins ?broadcast }"
+    }
+   ],
+   "question": "Does a speedup hold outside your test setup?",
+   "predict": {
+    "q": "Will every win measured in isolation survive under default Spark settings?",
+    "options": [
+     "Yes, a win is a win",
+     "No, the broadcast join win does not hold",
+     "No, none survive"
+    ],
+    "answer": 1,
+    "why": "Under defaults the baseline plan already runs a broadcast join (1 broadcast, 0 sort-merge), so the hand-written change has no measured win."
+   },
+   "takeaway": "You can state the conditions under which a performance claim was measured."
+  },
+  {
+   "title": "Capstone: what would you ship?",
+   "sources": [
+    {
+     "local": true,
+     "path": "captures/t7/overview.ttl",
+     "label": "Change graph: proposals and decisions"
+    }
+   ],
+   "body": "<p>Bring the evidence together into a change recommendation. A candidate is ready to ship only if its decision is <code>accepted</code> and its improvement also holds under default settings.</p>\n<p>The candidates left out belong in the report too, with their reasons, because the reasons call for different actions: a wrong output is a defect, a type change needs approval, and an unproven speedup may deserve another measurement. Each shipped change also needs a rollback target, and <code>prov:wasRevisionOf</code> already records it.</p>",
+   "exercises": [
+    {
+     "prompt": "Ship list: return accepted candidates that hold under defaults, with their median milliseconds saved under defaults.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?saved WHERE { ?d pl:about ?candidate ; pl:status \"accepted\" ; pl:holdsUnderDefaults true ; pl:savedMedianMsDefaults ?saved }"
+    },
+    {
+     "prompt": "Not shipping: return every decided candidate outside the ship list, with its status, reason and whether it holds under defaults.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?status ?reason ?holds WHERE { ?d pl:about ?candidate ; pl:status ?status ; pl:reason ?reason ; pl:holdsUnderDefaults ?holds FILTER(?status != \"accepted\" || ?holds = false) }"
+    },
+    {
+     "prompt": "Rollback plan: for each candidate on the ship list, return the baseline it revises.",
+     "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?rollback WHERE { ?d pl:about ?candidate ; pl:status \"accepted\" ; pl:holdsUnderDefaults true . ?candidate prov:wasRevisionOf ?rollback }"
+    }
+   ],
+   "question": "What would you actually ship, and why not the rest?",
+   "predict": {
+    "q": "Which candidates are accepted and also hold under default settings?",
+    "options": [
+     "All accepted candidates",
+     "repartition and skew",
+     "repartition, skew and join_strategy"
+    ],
+    "answer": 1,
+    "why": "join_strategy was accepted in isolation but does not hold under defaults. The UDF needs approval, three others were rejected, and shuffle_partitions was never run or decided."
+   },
+   "takeaway": "You can write a change recommendation with evidence, rejected alternatives and a rollback target."
+  }
+ ]
+}

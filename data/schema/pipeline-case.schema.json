@@ -1,0 +1,44 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Pipeline knowledge-graph case",
+ "description": "Input to capture/ckg: PySpark pipeline versions whose source, plans, column lineage and runtime are captured for tiers 5 and 6.",
+ "type": "object",
+ "required": ["schema", "id", "title", "captureDirs", "origin", "pipelines", "data", "conf", "versions", "capstone", "conditional", "meaning", "contract"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": { "const": "pipeline-case" },
+  "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+  "title": { "type": "string" },
+  "captureDirs": { "type": "array", "items": { "type": "string" } },
+  "origin": { "type": "string" },
+  "pipelines": { "type": "string", "pattern": "\\.py$" },
+  "data": {
+   "type": "object", "required": ["generator", "scaleFactor", "tables"], "additionalProperties": false,
+   "properties": { "generator": { "type": "string" }, "scaleFactor": { "type": "string" }, "tables": { "type": "array", "items": { "type": "string" } } }
+  },
+  "conf": { "type": "object", "additionalProperties": { "type": "string" } },
+  "versions": {
+   "type": "array", "minItems": 1,
+   "items": {
+    "type": "object", "required": ["id", "function", "change"], "additionalProperties": false,
+    "properties": { "id": { "type": "string" }, "function": { "type": "string" }, "parent": { "type": "string" }, "change": { "type": "string" } }
+   }
+  },
+  "capstone": { "type": "object", "required": ["id", "function"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "function": { "type": "string" } } },
+  "conditional": {
+   "type": "object", "required": ["function", "parameter", "observedValue"], "additionalProperties": false,
+   "properties": { "function": { "type": "string" }, "parameter": { "type": "string" }, "observedValue": { "type": "boolean" } }
+  },
+  "meaning": {
+   "type": "object", "required": ["term", "definition", "note", "requiredPredicates"], "additionalProperties": false,
+   "properties": {
+    "term": { "type": "string" }, "definition": { "type": "string" }, "note": { "type": "string" },
+    "requiredPredicates": { "type": "array", "items": { "type": "object", "required": ["column", "statement"], "additionalProperties": false, "properties": { "column": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" }, "statement": { "type": "string" } } } }
+   }
+  },
+  "contract": {
+   "type": "object", "required": ["output", "expectedType", "statement"], "additionalProperties": false,
+   "properties": { "output": { "type": "string" }, "expectedType": { "type": "string" }, "statement": { "type": "string" } }
+  }
+ }
+}
