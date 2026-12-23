@@ -1,3 +1,4 @@
+import { diagram, question } from '../src/lib/course/diagrams.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -105,4 +106,24 @@ test('an unseen compact program is searched and unsupported operations fail clos
   assert.equal(result.winner.cost,0);
   input.pipelines[0].expressions[1][0]='/';
   assert.throws(()=>enumerate(0,JSON.stringify(input)));
+});
+
+test('all lesson diagrams are distinct, connected and queryable', () => {
+  const graphs = new Set();
+  for (const {lessons} of read('lessons')) for (const {focus, edges, title} of lessons) {
+    assert.ok(focus && edges.length >= 2, title);
+    const graph = diagram(edges);
+    assert.ok(!graphs.has(graph), title);
+    graphs.add(graph);
+    const nodes = new Set([edges[0][0]]);
+    for (let i=0; i<edges.length; i++) for (const [s,,o] of edges) {
+      if (nodes.has(s) || nodes.has(o)) { nodes.add(s); nodes.add(o); }
+    }
+    assert.equal(nodes.size, new Set(edges.flatMap(([s,,o]) => [s,o])).size, title);
+    const store = new ox.Store();
+    store.load(graph, {format:'text/turtle'});
+    const labels = store.query(question(edges).ref).map(r => r.get('label').value);
+    const expected = edges.filter(([s,p]) => s === edges[0][0] && p === edges[0][1]).map(e => e[2]);
+    assert.deepEqual(labels.sort(), expected.sort(), title);
+  }
 });

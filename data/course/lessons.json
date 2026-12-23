@@ -14,7 +14,14 @@
      "The exact revision and file content"
     ],
     "answer": 1,
-    "why": "Store a content identifier with the revision. A path can be reused after an edit."
+    "why": "Store a content identifier with the revision. A path can be reused after an edit.",
+    "focus": "Which revision of report.sql did the test use?",
+    "edges": [
+     ["Test report", "wasGeneratedBy", "Test run"],
+     ["Test run", "used", "Revision B"],
+     ["Revision B", "path", "report.sql"],
+     ["Revision A", "path", "report.sql"]
+    ]
    },
    {
     "title": "Static operations",
@@ -25,7 +32,13 @@
      "One"
     ],
     "answer": 0,
-    "why": "The source operation exists independently of how often a run evaluates it."
+    "why": "The source operation exists independently of how often a run evaluates it.",
+    "focus": "Where does the loop body appear when no rows arrive?",
+    "edges": [
+     ["Three-row run", "evaluates", "amount × rate"],
+     ["Empty run", "usesPlan", "Loop"],
+     ["Loop", "contains", "amount × rate"]
+    ]
    },
    {
     "title": "Possible inputs",
@@ -36,7 +49,13 @@
      "Only the rate seen yesterday"
     ],
     "answer": 0,
-    "why": "A later flag value can select the other rate. Omitting the flag loses a control dependency."
+    "why": "A later flag value can select the other rate. Omitting the flag loses a control dependency.",
+    "focus": "Which choice controls the rate lookup?",
+    "edges": [
+     ["Rate lookup", "guard", "Export flag"],
+     ["Rate lookup", "mayRead", "Domestic rate"],
+     ["Rate lookup", "mayRead", "Export rate"]
+    ]
    },
    {
     "title": "Observed inputs",
@@ -47,7 +66,13 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "The observation applies to order 42 and that execution. The other branch remains reachable."
+    "why": "The observation applies to order 42 and that execution. The other branch remains reachable.",
+    "focus": "Which version did the recorded branch read?",
+    "edges": [
+     ["Order 42 result", "wasGeneratedBy", "Lookup"],
+     ["Lookup", "used", "Domestic rate v1"],
+     ["Lookup", "used", "Order 42 flag"]
+    ]
    },
    {
     "title": "Conditional execution",
@@ -58,7 +83,12 @@
      "Evaluation of the condition"
     ],
     "answer": 1,
-    "why": "The guard ran. Recording the call as executed would invent an event."
+    "why": "The guard ran. Recording the call as executed would invent an event.",
+    "focus": "What does a false guard prevent?",
+    "edges": [
+     ["bill(amount)", "guard", "amount positive"],
+     ["amount positive", "reads", "amount = 0"]
+    ]
    },
    {
     "title": "Repeated execution",
@@ -69,7 +99,13 @@
      "Run id and attempt number"
     ],
     "answer": 1,
-    "why": "Use separate activity identifiers even if the plan and the input remain the same."
+    "why": "Use separate activity identifiers even if the plan and the input remain the same.",
+    "focus": "How can the trace distinguish two attempts?",
+    "edges": [
+     ["Attempt 1", "used", "Order 42"],
+     ["Attempt 2", "used", "Order 42"],
+     ["Retry result", "wasGeneratedBy", "Attempt 2"]
+    ]
    },
    {
     "title": "Incomplete runs",
@@ -80,7 +116,14 @@
      "The temporary file"
     ],
     "answer": 1,
-    "why": "A failed activity can generate an entity. Publication requires its own evidence."
+    "why": "A failed activity can generate an entity. Publication requires its own evidence.",
+    "focus": "Which artifact did the failed run actually produce?",
+    "edges": [
+     ["Temporary file", "wasGeneratedBy", "Failed run"],
+     ["Failed run", "used", "Input"],
+     ["Reader", "used", "Old publication"],
+     ["Old publication", "wasDerivedFrom", "Input"]
+    ]
    },
    {
     "title": "One plan, many runs",
@@ -91,7 +134,14 @@
      "Two"
     ],
     "answer": 0,
-    "why": "Both runs can reference the same plan. Record different activities and snapshots."
+    "why": "Both runs can reference the same plan. Record different activities and snapshots.",
+    "focus": "What changed between Monday and Tuesday?",
+    "edges": [
+     ["Monday run", "used", "SQL v1"],
+     ["Monday run", "used", "Monday rows"],
+     ["Tuesday run", "used", "SQL v1"],
+     ["Tuesday run", "used", "Tuesday rows"]
+    ]
    },
    {
     "title": "Planned and executed operators",
@@ -102,7 +152,14 @@
      "Broadcast"
     ],
     "answer": 1,
-    "why": "Preserve the initial choice separately so the plan change remains visible."
+    "why": "Preserve the initial choice separately so the plan change remains visible.",
+    "focus": "Which join appears in the execution trace?",
+    "edges": [
+     ["Trace", "records", "Broadcast join"],
+     ["Broadcast join", "uses", "Small input"],
+     ["Initial plan", "proposes", "Sort-merge join"],
+     ["Sort-merge join", "uses", "Small input"]
+    ]
    },
    {
     "title": "Reconstruct a result",
@@ -113,7 +170,13 @@
      "used then wasGeneratedBy"
     ],
     "answer": 0,
-    "why": "The output identifies its producer. The producer identifies the entities it used. Try the evidence query below."
+    "why": "The output identifies its producer. The producer identifies the entities it used. Try the evidence query below.",
+    "focus": "Which inputs would you need to reproduce the report?",
+    "edges": [
+     ["Report", "wasGeneratedBy", "Run"],
+     ["Run", "used", "Plan v1"],
+     ["Run", "used", "Snapshot"]
+    ]
    }
   ]
  },
@@ -132,7 +195,13 @@
      "region"
     ],
     "answer": 0,
-    "why": "Ordinals count from zero within the input schema of the current operator."
+    "why": "Ordinals count from zero within the input schema of the current operator.",
+    "focus": "How does a field number acquire a meaning?",
+    "edges": [
+     ["Orders", "field0", "Customer"],
+     ["Orders", "field1", "Region"],
+     ["Orders", "field2", "Amount"]
+    ]
    },
    {
     "title": "Named reads",
@@ -143,7 +212,13 @@
      "Only the displayed name"
     ],
     "answer": 0,
-    "why": "Bind names to a catalogue and data version. The course fixture resolves them to one immutable row array."
+    "why": "Bind names to a catalogue and data version. The course fixture resolves them to one immutable row array.",
+    "focus": "What does the table name leave unspecified?",
+    "edges": [
+     ["ReadRel", "names", "orders_0"],
+     ["Catalogue A", "resolves", "orders_0"],
+     ["Catalogue B", "resolves", "orders_0"]
+    ]
    },
    {
     "title": "Field references",
@@ -154,7 +229,15 @@
      "customer"
     ],
     "answer": 0,
-    "why": "Resolve the reference against the preceding relation. Reusing an ordinal from the original schema can silently change a query."
+    "why": "Resolve the reference against the preceding relation. Reusing an ordinal from the original schema can silently change a query.",
+    "focus": "Which schema does the filter see?",
+    "edges": [
+     ["Filter field 0", "reads", "Output 0"],
+     ["Output 0", "mapsTo", "Amount"],
+     ["Output 1", "mapsTo", "Customer"],
+     ["Projection", "field", "Output 0"],
+     ["Projection", "field", "Output 1"]
+    ]
    },
    {
     "title": "Project and emit",
@@ -165,7 +248,15 @@
      "Two"
     ],
     "answer": 0,
-    "why": "The same calculated field is emitted twice. Removing a calculation must preserve the requested positions."
+    "why": "The same calculated field is emitted twice. Removing a calculation must preserve the requested positions.",
+    "focus": "Where do the first and last output fields come from?",
+    "edges": [
+     ["Output 0", "reads", "Slot 2"],
+     ["Output 2", "reads", "Slot 2"],
+     ["Output 1", "reads", "Slot 0"],
+     ["Slot 2", "appendedBy", "Project"],
+     ["Project", "input", "Slot 0"]
+    ]
    },
    {
     "title": "Filter",
@@ -176,7 +267,14 @@
      "The ordinal of amount"
     ],
     "answer": 0,
-    "why": "The course filter uses a direct output mapping. A separate projection would be needed to change column order."
+    "why": "The course filter uses a direct output mapping. A separate projection would be needed to change column order.",
+    "focus": "Does filtering change field positions?",
+    "edges": [
+     ["Filter", "input", "Orders"],
+     ["Filter", "predicate", "status = 1"],
+     ["status = 1", "reads", "Field 3"],
+     ["Orders", "field3", "Field 3"]
+    ]
    },
    {
     "title": "Grouping",
@@ -187,7 +285,15 @@
      "5"
     ],
     "answer": 0,
-    "why": "Both rows contribute. Grouping aggregates repeated keys without discarding repeated values."
+    "why": "Both rows contribute. Grouping aggregates repeated keys without discarding repeated values.",
+    "focus": "Which records contribute to each group?",
+    "edges": [
+     ["Group 1", "includes", "(1,5)"],
+     ["Group 1", "includes", "(1,7)"],
+     ["Group 2", "includes", "(2,4)"],
+     ["Sum by customer", "groups", "Group 1"],
+     ["Sum by customer", "groups", "Group 2"]
+    ]
    },
    {
     "title": "Join multiplicity",
@@ -198,7 +304,14 @@
      "Three"
     ],
     "answer": 0,
-    "why": "Each left row matches each right row. A key constraint can change the bound."
+    "why": "Each left row matches each right row. A key constraint can change the bound.",
+    "focus": "How many matches can one left row generate?",
+    "edges": [
+     ["Inner join", "left", "2 rows"],
+     ["Inner join", "right", "3 rows"],
+     ["2 rows", "key", "K"],
+     ["3 rows", "key", "K"]
+    ]
    },
    {
     "title": "Ordering and partitions",
@@ -209,7 +322,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "Grouping keys together provides distribution. A global order needs an ordering guarantee."
+    "why": "Grouping keys together provides distribution. A global order needs an ordering guarantee.",
+    "focus": "What does the partition key guarantee?",
+    "edges": [
+     ["Consumer", "reads", "Bucket 0"],
+     ["Consumer", "reads", "Bucket 1"],
+     ["Bucket 0", "key", "Customer"],
+     ["Bucket 1", "key", "Customer"]
+    ]
    },
    {
     "title": "Extensions",
@@ -220,7 +340,13 @@
      "The anchor number by itself"
     ],
     "answer": 0,
-    "why": "Anchors are local to a plan. Resolve each reference before comparing functions across plans."
+    "why": "Anchors are local to a plan. Resolve each reference before comparing functions across plans.",
+    "focus": "Where is the meaning of anchor 1 defined?",
+    "edges": [
+     ["Call", "references", "Anchor 1"],
+     ["Anchor 1", "binds", "equal:any_any"],
+     ["equal:any_any", "declaredIn", "Extension URI"]
+    ]
    },
    {
     "title": "Type and null behaviour",
@@ -231,7 +357,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "The fixture exercises required integers. Check null propagation, accumulation width and empty groups separately."
+    "why": "The fixture exercises required integers. Check null propagation, accumulation width and empty groups separately.",
+    "focus": "Which parts of the aggregate signature matter?",
+    "edges": [
+     ["Sum", "argument", "Required i32"],
+     ["Sum", "result", "Nullable i64"],
+     ["Other source", "provides", "Nullable i32"],
+     ["Nullable i32", "differsFrom", "Required i32"]
+    ]
    },
    {
     "title": "Framework mapping",
@@ -242,7 +375,14 @@
      "Resolved grouping, filter and aggregate semantics"
     ],
     "answer": 1,
-    "why": "A common description is useful only after checking the source operations and types. These plans were constructed from the fixture definitions."
+    "why": "A common description is useful only after checking the source operations and types. These plans were constructed from the fixture definitions.",
+    "focus": "What must agree across two translations?",
+    "edges": [
+     ["SQL GROUP BY", "groupsOn", "Customer"],
+     ["Polars group_by", "groupsOn", "Customer"],
+     ["SQL GROUP BY", "measure", "Sum"],
+     ["Polars group_by", "measure", "Sum"]
+    ]
    },
    {
     "title": "Comparing plans",
@@ -253,7 +393,13 @@
      "The final grouped result"
     ],
     "answer": 0,
-    "why": "The common input ends before the grouping operation. Distinct keys generally give different totals."
+    "why": "The common input ends before the grouping operation. Distinct keys generally give different totals.",
+    "focus": "At which operator do the plans diverge?",
+    "edges": [
+     ["By customer", "input", "Filter"],
+     ["Filter", "input", "Read"],
+     ["By region", "input", "Filter"]
+    ]
    },
    {
     "title": "Plan provenance",
@@ -264,7 +410,16 @@
      "Source path alone"
     ],
     "answer": 0,
-    "why": "Record the translation activity and retain its output. A source revision cannot identify which translation was used."
+    "why": "Record the translation activity and retain its output. A source revision cannot identify which translation was used.",
+    "focus": "Why record an exporter version?",
+    "edges": [
+     ["Plan A", "wasGeneratedBy", "Export A"],
+     ["Export A", "used", "Source"],
+     ["Export A", "used", "Exporter v1"],
+     ["Plan B", "wasGeneratedBy", "Export B"],
+     ["Export B", "used", "Source"],
+     ["Export B", "used", "Exporter v2"]
+    ]
    },
    {
     "title": "Cross-engine comparison",
@@ -275,7 +430,14 @@
      "Universal equivalence of all three engines"
     ],
     "answer": 0,
-    "why": "Different null handling or integer limits could matter on another input. The captured result has a limited scope."
+    "why": "Different null handling or integer limits could matter on another input. The captured result has a limited scope.",
+    "focus": "Which differences does sorting conceal?",
+    "edges": [
+     ["Comparison", "uses", "Sorted pairs"],
+     ["Sorted pairs", "from", "SQLite"],
+     ["Sorted pairs", "from", "Polars"],
+     ["Sorted pairs", "from", "PySpark"]
+    ]
    }
   ]
  },
@@ -294,7 +456,13 @@
      "The assignment to x"
     ],
     "answer": 1,
-    "why": "The right-hand expression consumes the current binding before y receives a value."
+    "why": "The right-hand expression consumes the current binding before y receives a value.",
+    "focus": "Which definition supplies x?",
+    "edges": [
+     ["y = x × 2", "reads", "x"],
+     ["x", "definedBy", "x = a + 1"],
+     ["x = a + 1", "reads", "a"]
+    ]
    },
    {
     "title": "Single static assignment",
@@ -305,7 +473,13 @@
      "x1"
     ],
     "answer": 0,
-    "why": "Each definition has a distinct name. The second definition consumes the earlier value."
+    "why": "Each definition has a distinct name. The second definition consumes the earlier value.",
+    "focus": "How do distinct names expose an update?",
+    "edges": [
+     ["x1", "definedBy", "x0 + 1"],
+     ["x0 + 1", "reads", "x0"],
+     ["x0", "value", "3"]
+    ]
    },
    {
     "title": "Reaching definitions",
@@ -316,7 +490,14 @@
      "One"
     ],
     "answer": 0,
-    "why": "A merge must select the value supplied by the executed predecessor."
+    "why": "A merge must select the value supplied by the executed predecessor.",
+    "focus": "Which assignments reach the return?",
+    "edges": [
+     ["Return price", "mayRead", "Price A"],
+     ["Return price", "mayRead", "Price B"],
+     ["Price A", "guard", "Flag"],
+     ["Price B", "guard", "Flag"]
+    ]
    },
    {
     "title": "Control flow",
@@ -327,7 +508,12 @@
      "Only the false path"
     ],
     "answer": 1,
-    "why": "Return ends that invocation. A graph that links it to the next statement adds an impossible path."
+    "why": "Return ends that invocation. A graph that links it to the next statement adds an impossible path.",
+    "focus": "Which path reaches the call?",
+    "edges": [
+     ["Return", "whenTrue", "Condition"],
+     ["Call", "whenFalse", "Condition"]
+    ]
    },
    {
     "title": "Control dependence",
@@ -338,7 +524,13 @@
      "Yes"
     ],
     "answer": 1,
-    "why": "A control input determines whether the calculation contributes even when it is absent from the arithmetic."
+    "why": "A control input determines whether the calculation contributes even when it is absent from the arithmetic.",
+    "focus": "Which value decides whether the discount runs?",
+    "edges": [
+     ["Discount", "guard", "Eligible"],
+     ["Discount", "reads", "Price"],
+     ["Discount", "reads", "Rate"]
+    ]
    },
    {
     "title": "Dominance",
@@ -349,7 +541,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "Dominance requires the definition to lie on every path from entry to the use. The false arm bypasses it."
+    "why": "Dominance requires the definition to lie on every path from entry to the use. The false arm bypasses it.",
+    "focus": "Can every path supply the definition?",
+    "edges": [
+     ["Use", "follows", "Merge"],
+     ["Merge", "predecessor", "True arm"],
+     ["Merge", "predecessor", "False arm"],
+     ["True arm", "defines", "x"]
+    ]
    },
    {
     "title": "Data dependence",
@@ -360,7 +559,13 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "The two expressions consume distinct definitions. For x = 2 they produce 20 and 30."
+    "why": "The two expressions consume distinct definitions. For x = 2 they produce 20 and 30.",
+    "focus": "Do the products read the same version of x?",
+    "edges": [
+     ["t", "reads", "x0"],
+     ["u", "reads", "x1"],
+     ["x1", "dependsOn", "x0"]
+    ]
    },
    {
     "title": "Aliasing",
@@ -371,7 +576,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "The write reaches the same storage through another name. An alias check is necessary."
+    "why": "The write reaches the same storage through another name. An alias check is necessary.",
+    "focus": "Which write can change a later read through a?",
+    "edges": [
+     ["Read a after", "reads", "List v2"],
+     ["List v2", "changedBy", "Write b"],
+     ["Write b", "updates", "List v1"],
+     ["Read a before", "reads", "List v1"]
+    ]
    },
    {
     "title": "Side effects",
@@ -382,7 +594,13 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "Liveness of the returned value says nothing about a required external effect."
+    "why": "Liveness of the returned value says nothing about a required external effect.",
+    "focus": "What can a caller observe besides the return value?",
+    "edges": [
+     ["Call", "produces", "Return value"],
+     ["Call", "produces", "Log record"],
+     ["Audit", "requires", "Log record"]
+    ]
    },
    {
     "title": "Exceptions",
@@ -393,7 +611,13 @@
      "0"
     ],
     "answer": 1,
-    "why": "At zero the original raises an exception. Deleting the statement allows the return to proceed."
+    "why": "At zero the original raises an exception. Deleting the statement allows the return to proceed.",
+    "focus": "Which input can turn a discarded result into an error?",
+    "edges": [
+     ["Division", "reads", "d"],
+     ["Division", "mayRaise", "Division by zero"],
+     ["Division by zero", "when", "d = 0"]
+    ]
    },
    {
     "title": "Loop-carried values",
@@ -404,7 +628,14 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "A reduction needs a valid combination rule and an appropriate arithmetic model. An arbitrary update cannot be reordered."
+    "why": "A reduction needs a valid combination rule and an appropriate arithmetic model. An arbitrary update cannot be reordered.",
+    "focus": "What crosses an iteration boundary?",
+    "edges": [
+     ["total 2", "reads", "total 1"],
+     ["total 2", "reads", "row 2"],
+     ["total 1", "reads", "total 0"],
+     ["total 1", "reads", "row 1"]
+    ]
    },
    {
     "title": "Backward slicing",
@@ -415,7 +646,13 @@
      "The guard"
     ],
     "answer": 1,
-    "why": "Traverse data and control edges. Check logging separately when preserving observable effects."
+    "why": "Traverse data and control edges. Check logging separately when preserving observable effects.",
+    "focus": "Which operations can change the returned value?",
+    "edges": [
+     ["Return", "reads", "Total"],
+     ["Total", "guard", "Condition"],
+     ["Log", "reads", "Condition"]
+    ]
    },
    {
     "title": "Check a deletion",
@@ -426,7 +663,14 @@
      "Both computations"
     ],
     "answer": 0,
-    "why": "In the stated integer model multiplication is total. Division requires proof of a nonzero divisor or preservation of the exception."
+    "why": "In the stated integer model multiplication is total. Division requires proof of a nonzero divisor or preservation of the exception.",
+    "focus": "Which deleted computation might change behaviour?",
+    "edges": [
+     ["Deletion proposal", "removes", "Product"],
+     ["Deletion proposal", "removes", "Division"],
+     ["Division", "reads", "Divisor"],
+     ["Division", "mayRaise", "Exception"]
+    ]
    }
   ]
  },
@@ -445,7 +689,14 @@
      "A guaranteed saving"
     ],
     "answer": 0,
-    "why": "The jobs could resolve different snapshots or run too far apart to reuse one result."
+    "why": "The jobs could resolve different snapshots or run too far apart to reuse one result.",
+    "focus": "What is missing from a shared table name?",
+    "edges": [
+     ["Job A", "names", "orders_0"],
+     ["Job B", "names", "orders_0"],
+     ["Job A", "requires", "Snapshot A"],
+     ["Job B", "requires", "Snapshot B"]
+    ]
    },
    {
     "title": "Repeated expressions",
@@ -456,7 +707,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "Compare the input bindings, types and operation semantics. Similar strings can refer to different columns."
+    "why": "Compare the input bindings, types and operation semantics. Similar strings can refer to different columns.",
+    "focus": "What do the two products actually read?",
+    "edges": [
+     ["Product A", "reads", "Gross amount"],
+     ["Product A", "reads", "Factor"],
+     ["Product B", "reads", "Net amount"],
+     ["Product B", "reads", "Factor"]
+    ]
    },
    {
     "title": "Equivalent filters",
@@ -467,7 +725,14 @@
      "Yes"
     ],
     "answer": 1,
-    "why": "Integer equality is symmetric. The course matcher conservatively compares the generated canonical filter shape."
+    "why": "Integer equality is symmetric. The course matcher conservatively compares the generated canonical filter shape.",
+    "focus": "Which operands occur in both predicates?",
+    "edges": [
+     ["status = 1", "left", "Status"],
+     ["status = 1", "right", "1"],
+     ["1 = status", "left", "1"],
+     ["1 = status", "right", "Status"]
+    ]
    },
    {
     "title": "Common subplans",
@@ -478,7 +743,13 @@
      "After grouping"
     ],
     "answer": 0,
-    "why": "The grouping key changes which rows contribute to each total. Preserve each consumer’s aggregation."
+    "why": "The grouping key changes which rows contribute to each total. Preserve each consumer’s aggregation.",
+    "focus": "Where does the common part end?",
+    "edges": [
+     ["Customer groups", "input", "Filter"],
+     ["Filter", "input", "Read"],
+     ["Region groups", "input", "Filter"]
+    ]
    },
    {
     "title": "Repeated joins",
@@ -489,7 +760,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "An outer join may emit additional rows. A common source does not guarantee a common join result."
+    "why": "An outer join may emit additional rows. A common source does not guarantee a common join result.",
+    "focus": "Which join retains an unmatched order?",
+    "edges": [
+     ["Left join", "input", "Orders"],
+     ["Left join", "input", "Customers"],
+     ["Inner join", "input", "Orders"],
+     ["Inner join", "input", "Customers"]
+    ]
    },
    {
     "title": "Snapshot identity",
@@ -500,7 +778,13 @@
      "No"
     ],
     "answer": 1,
-    "why": "The cached rows represent an earlier snapshot. Refresh affected inputs before reuse."
+    "why": "The cached rows represent an earlier snapshot. Refresh affected inputs before reuse.",
+    "focus": "Does the evening report use the same rows?",
+    "edges": [
+     ["Morning report", "reads", "Snapshot 1"],
+     ["Evening report", "reads", "Snapshot 2"],
+     ["Snapshot 2", "wasRevisionOf", "Snapshot 1"]
+    ]
    },
    {
     "title": "Access scope",
@@ -511,7 +795,14 @@
      "Share"
     ],
     "answer": 0,
-    "why": "Identical rows do not grant permission to reuse an artifact across the defined boundary."
+    "why": "Identical rows do not grant permission to reuse an artifact across the defined boundary.",
+    "focus": "Who may consume the intermediate result?",
+    "edges": [
+     ["Internal job", "filter", "status = 1"],
+     ["Restricted job", "filter", "status = 1"],
+     ["Internal job", "scope", "Internal"],
+     ["Restricted job", "scope", "Restricted"]
+    ]
    },
    {
     "title": "Materialisation cost",
@@ -522,7 +813,13 @@
      "30 units"
     ],
     "answer": 0,
-    "why": "The model charges 24 + 12 × (1 + 2 × 0.25). Aggregation is unchanged on both sides."
+    "why": "The model charges 24 + 12 × (1 + 2 × 0.25). Aggregation is unchanged on both sides.",
+    "focus": "How many writes and reads must you charge?",
+    "edges": [
+     ["Shared cost", "includes", "Scan 24"],
+     ["Shared cost", "includes", "Write 12"],
+     ["Shared cost", "includes", "Two reads of 12"]
+    ]
    },
    {
     "title": "Cache or recompute",
@@ -533,7 +830,13 @@
      "Two scans"
     ],
     "answer": 1,
-    "why": "The copy costs 60 units against 48. Sharing may add work when a filter is unselective."
+    "why": "The copy costs 60 units against 48. Sharing may add work when a filter is unselective.",
+    "focus": "What changes when every row survives?",
+    "edges": [
+     ["Shared cost", "includes", "Scan 24"],
+     ["Shared cost", "includes", "Write 24"],
+     ["Shared cost", "includes", "Two reads of 24"]
+    ]
    },
    {
     "title": "Combined workload",
@@ -544,7 +847,13 @@
      "1 unit"
     ],
     "answer": 1,
-    "why": "Charge the build once against all eligible consumers. Count expired or incompatible reads separately."
+    "why": "Charge the build once against all eligible consumers. Count expired or incompatible reads separately.",
+    "focus": "How many readers cover the build cost?",
+    "edges": [
+     ["Net saving", "benefit", "Three readers"],
+     ["Three readers", "eachSaves", "2 units"],
+     ["Net saving", "cost", "Build 5 units"]
+    ]
    },
    {
     "title": "Consumers of a shared result",
@@ -555,7 +864,13 @@
      "Only the report that paid for creation"
     ],
     "answer": 0,
-    "why": "Trace downstream use from the changed artifact. A report can be affected regardless of who produced it."
+    "why": "Trace downstream use from the changed artifact. A report can be affected regardless of who produced it.",
+    "focus": "Which consumers use the corrected filter?",
+    "edges": [
+     ["Report A", "input", "Filtered rows"],
+     ["Filtered rows", "predicate", "Condition"],
+     ["Report B", "input", "Filtered rows"]
+    ]
    },
    {
     "title": "Decide across pipelines",
@@ -566,7 +881,15 @@
      "Six"
     ],
     "answer": 0,
-    "why": "The extra copy for orders_6 costs more than the avoided scan. Inspect the other rejections in the experiment."
+    "why": "The extra copy for orders_6 costs more than the avoided scan. Inspect the other rejections in the experiment.",
+    "focus": "Which checks must pass before comparing costs?",
+    "edges": [
+     ["Share", "requires", "Compatibility"],
+     ["Share", "requires", "Lower cost"],
+     ["Compatibility", "checks", "Scope"],
+     ["Compatibility", "checks", "Window"],
+     ["Compatibility", "checks", "Filter and input"]
+    ]
    }
   ]
  },
@@ -585,7 +908,13 @@
      "No"
     ],
     "answer": 1,
-    "why": "A stable table name can refer to both. Each preserved state needs a distinct identity."
+    "why": "A stable table name can refer to both. Each preserved state needs a distinct identity.",
+    "focus": "What does an old query still point to?",
+    "edges": [
+     ["Monday query", "reads", "Monday snapshot"],
+     ["Tuesday query", "reads", "Tuesday snapshot"],
+     ["Tuesday snapshot", "wasRevisionOf", "Monday snapshot"]
+    ]
    },
    {
     "title": "Content comparisons",
@@ -596,7 +925,13 @@
      "The compared content matches"
     ],
     "answer": 1,
-    "why": "Reuse still depends on the plan and context. This exercise compares the projected rows exactly."
+    "why": "Reuse still depends on the plan and context. This exercise compares the projected rows exactly.",
+    "focus": "Which properties enter the comparison?",
+    "edges": [
+     ["File A", "content", "Rows and schema"],
+     ["File B", "content", "Rows and schema"],
+     ["File B", "copiedFrom", "File A"]
+    ]
    },
    {
     "title": "Dependency traversal",
@@ -607,7 +942,13 @@
      "One"
     ],
     "answer": 0,
-    "why": "Follow dependencies through intermediate results to both aggregates."
+    "why": "Follow dependencies through intermediate results to both aggregates.",
+    "focus": "Which outputs depend on the filtered table?",
+    "edges": [
+     ["Aggregate A", "reads", "Filtered table"],
+     ["Filtered table", "reads", "Source"],
+     ["Aggregate B", "reads", "Filtered table"]
+    ]
    },
    {
     "title": "Forward impact",
@@ -618,7 +959,13 @@
      "From the changed input to consumers"
     ],
     "answer": 1,
-    "why": "Walk the reverse of a result-to-input relation to find downstream use."
+    "why": "Walk the reverse of a result-to-input relation to find downstream use.",
+    "focus": "Which total can remain unchanged?",
+    "edges": [
+     ["Report", "reads", "Revenue"],
+     ["Report", "reads", "Tax"],
+     ["Tax", "reads", "Changed input"]
+    ]
    },
    {
     "title": "Column changes",
@@ -629,7 +976,18 @@
      "Zero"
     ],
     "answer": 1,
-    "why": "A complete read set excludes note. A table-level strategy will still revisit both consumers."
+    "why": "A complete read set excludes note. A table-level strategy will still revisit both consumers.",
+    "focus": "Does the new value enter either computation?",
+    "edges": [
+     ["Plan A", "reads", "Key"],
+     ["Plan A", "reads", "Amount"],
+     ["Plan A", "reads", "Status"],
+     ["Plan B", "reads", "Key"],
+     ["Plan B", "reads", "Amount"],
+     ["Plan B", "reads", "Status"],
+     ["Note", "fieldOf", "Table"],
+     ["Key", "fieldOf", "Table"]
+    ]
    },
    {
     "title": "Partition changes",
@@ -640,7 +998,13 @@
      "One"
     ],
     "answer": 1,
-    "why": "Only the first block needs a new partial sum. Merge it with the unchanged second block."
+    "why": "Only the first block needs a new partial sum. Merge it with the unchanged second block.",
+    "focus": "Which block contains row zero?",
+    "edges": [
+     ["Total", "uses", "Block 0"],
+     ["Total", "uses", "Block 1"],
+     ["Block 0", "includes", "Row 0"]
+    ]
    },
    {
     "title": "Determinism",
@@ -651,7 +1015,13 @@
      "No"
     ],
     "answer": 1,
-    "why": "Time is another input. Capture it as part of the key or disable reuse for the calculation."
+    "why": "Time is another input. Capture it as part of the key or disable reuse for the calculation.",
+    "focus": "Which hidden input breaks reuse?",
+    "edges": [
+     ["Result", "dependsOn", "Input table"],
+     ["Result", "dependsOn", "Clock"],
+     ["Recorded key", "covers", "Input table"]
+    ]
    },
    {
     "title": "Reusable partials",
@@ -662,7 +1032,14 @@
      "Sum and count"
     ],
     "answer": 1,
-    "why": "Add the sums and the counts before dividing. Averaging the two means gives unequal observations the wrong weight."
+    "why": "Add the sums and the counts before dividing. Averaging the two means gives unequal observations the wrong weight.",
+    "focus": "What must each block retain for a global mean?",
+    "edges": [
+     ["Mean", "needs", "Overall sum"],
+     ["Mean", "needs", "Overall count"],
+     ["Overall sum", "combines", "Block sums"],
+     ["Overall count", "combines", "Block counts"]
+    ]
    },
    {
     "title": "Stale results",
@@ -673,7 +1050,14 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "Include the operation and key in the cache scope. Projected input equality assumes an unchanged plan."
+    "why": "Include the operation and key in the cache scope. Projected input equality assumes an unchanged plan.",
+    "focus": "Which grouping produced the saved partials?",
+    "edges": [
+     ["Old partials", "key", "Customer"],
+     ["New query", "key", "Region"],
+     ["New query", "input", "Rows"],
+     ["Old partials", "input", "Rows"]
+    ]
    },
    {
     "title": "Incremental sums",
@@ -684,7 +1068,12 @@
      "13"
     ],
     "answer": 0,
-    "why": "Remove the previous contribution before adding the new amount. Recomputing the block is another correct approach."
+    "why": "Remove the previous contribution before adding the new amount. Recomputing the block is another correct approach.",
+    "focus": "Which contribution should be replaced?",
+    "edges": [
+     ["Group sum", "subtract", "Old amount 10"],
+     ["Group sum", "add", "New amount 13"]
+    ]
    },
    {
     "title": "Late corrections",
@@ -695,7 +1084,12 @@
      "Both A and B"
     ],
     "answer": 1,
-    "why": "A loses the old contribution and B gains the new one. Updating only the destination leaves an overcount."
+    "why": "A loses the old contribution and B gains the new one. Updating only the destination leaves an overcount.",
+    "focus": "Which two groups need a correction?",
+    "edges": [
+     ["Group A", "loses", "Moved row"],
+     ["Group B", "gains", "Moved row"]
+    ]
    },
    {
     "title": "Choose a refresh strategy",
@@ -706,7 +1100,13 @@
      "Ignore edits to unrecorded columns"
     ],
     "answer": 0,
-    "why": "The conservative fallback reruns the affected table. Compare its output with a full run."
+    "why": "The conservative fallback reruns the affected table. Compare its output with a full run.",
+    "focus": "How far can the extractor trace the change?",
+    "edges": [
+     ["Result", "dependsOn", "Function"],
+     ["Function", "reads", "Source table"],
+     ["Function", "coverage", "Unknown columns"]
+    ]
    }
   ]
  },
@@ -725,7 +1125,15 @@
      "No"
     ],
     "answer": 1,
-    "why": "The baseline and candidate jointly identify the comparison. A candidate id alone is ambiguous."
+    "why": "The baseline and candidate jointly identify the comparison. A candidate id alone is ambiguous.",
+    "focus": "Which baseline did the report compare?",
+    "edges": [
+     ["Report", "compares", "Baseline A"],
+     ["Report", "compares", "Candidate"],
+     ["Report", "snapshot", "17"],
+     ["New test", "compares", "Baseline B"],
+     ["New test", "compares", "Candidate"]
+    ]
    },
    {
     "title": "Assumption identity",
@@ -736,7 +1144,13 @@
      "No"
     ],
     "answer": 1,
-    "why": "Two regions may contain the same id. The required key and scope are part of the assumption."
+    "why": "Two regions may contain the same id. The required key and scope are part of the assumption.",
+    "focus": "What is the scope of uniqueness?",
+    "edges": [
+     ["Global key", "fields", "Customer"],
+     ["Regional key", "fields", "Customer"],
+     ["Regional key", "fields", "Region"]
+    ]
    },
    {
     "title": "Link evidence",
@@ -747,7 +1161,13 @@
      "Find all reports with the same date"
     ],
     "answer": 0,
-    "why": "Explicit evidence links identify the dependent decisions even when many reports share a timestamp."
+    "why": "Explicit evidence links identify the dependent decisions even when many reports share a timestamp.",
+    "focus": "What supports the decision?",
+    "edges": [
+     ["Decision", "used", "Report 1"],
+     ["Decision", "used", "Report 2"],
+     ["Decision", "used", "Policy"]
+    ]
    },
    {
     "title": "Proof and timing",
@@ -758,7 +1178,14 @@
      "The arithmetic proof solely because worker count changed"
     ],
     "answer": 0,
-    "why": "The model proof does not depend on worker count in this example. Runtime depends on resources."
+    "why": "The model proof does not depend on worker count in this example. Runtime depends on resources.",
+    "focus": "Which evidence depends on the worker count?",
+    "edges": [
+     ["Decision", "uses", "Proof"],
+     ["Decision", "uses", "Benchmark"],
+     ["Proof", "assumes", "Exact integers"],
+     ["Benchmark", "uses", "8 workers"]
+    ]
    },
    {
     "title": "Changed inputs",
@@ -769,7 +1196,13 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "The snapshot changed. Recheck the key and block the rewrite on the duplicate."
+    "why": "The snapshot changed. Recheck the key and block the rewrite on the duplicate.",
+    "focus": "Which rows did the uniqueness check cover?",
+    "edges": [
+     ["Certificate", "wasGeneratedBy", "Key check"],
+     ["Key check", "used", "Old rows"],
+     ["New rows", "wasRevisionOf", "Old rows"]
+    ]
    },
    {
     "title": "Propagating invalidation",
@@ -780,7 +1213,13 @@
      "Only the oracle"
     ],
     "answer": 0,
-    "why": "An invalid premise affects the evidence produced with it and the decisions using that evidence."
+    "why": "An invalid premise affects the evidence produced with it and the decisions using that evidence.",
+    "focus": "What depends on the incorrect oracle?",
+    "edges": [
+     ["Decision", "used", "Report"],
+     ["Report", "wasGeneratedBy", "Test"],
+     ["Test", "used", "Oracle"]
+    ]
    },
    {
     "title": "Minimal rechecking",
@@ -791,7 +1230,14 @@
      "Every original measurement"
     ],
     "answer": 0,
-    "why": "If the original measurements remain applicable they can be evaluated under the new policy."
+    "why": "If the original measurements remain applicable they can be evaluated under the new policy.",
+    "focus": "Which check needs the new threshold?",
+    "edges": [
+     ["Decision", "uses", "Benefit"],
+     ["Decision", "uses", "Threshold 5%"],
+     ["New decision", "uses", "Benefit"],
+     ["New decision", "uses", "Threshold 10%"]
+    ]
    },
    {
     "title": "Conflicting evidence",
@@ -802,7 +1248,12 @@
      "Suspend acceptance and investigate"
     ],
     "answer": 1,
-    "why": "A later timestamp alone cannot resolve inconsistent evidence. Inspect inputs, tools and recorded outputs."
+    "why": "A later timestamp alone cannot resolve inconsistent evidence. Inspect inputs, tools and recorded outputs.",
+    "focus": "Which two claims share a scope?",
+    "edges": [
+     ["Pass report", "scope", "Same test"],
+     ["Fail report", "scope", "Same test"]
+    ]
    },
    {
     "title": "Superseded decisions",
@@ -813,7 +1264,13 @@
      "Only the latest outcome"
     ],
     "answer": 0,
-    "why": "Preserve historical facts. Decide which result applies using the current context."
+    "why": "Preserve historical facts. Decide which result applies using the current context.",
+    "focus": "How can you recover the previous justification?",
+    "edges": [
+     ["New decision", "wasRevisionOf", "Old decision"],
+     ["Old decision", "basedOn", "Old evidence"],
+     ["New decision", "basedOn", "New evidence"]
+    ]
    },
    {
     "title": "Migration review",
@@ -824,7 +1281,15 @@
      "Only documentation checks"
     ],
     "answer": 0,
-    "why": "Review the model-to-runtime correspondence separately. A model proof cannot guarantee that a new interpreter implements that model."
+    "why": "Review the model-to-runtime correspondence separately. A model proof cannot guarantee that a new interpreter implements that model.",
+    "focus": "Which claims depend on the runtime?",
+    "edges": [
+     ["Test", "uses", "Runtime"],
+     ["Timing", "uses", "Runtime"],
+     ["Review", "checks", "Test"],
+     ["Review", "checks", "Timing"],
+     ["Review", "checks", "Abstract proof"]
+    ]
    }
   ]
  },
@@ -843,7 +1308,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "Every method must answer the same question. Otherwise work saved by a different predicate distorts the comparison."
+    "why": "Every method must answer the same question. Otherwise work saved by a different predicate distorts the comparison.",
+    "focus": "What defines a match for this comparison?",
+    "edges": [
+     ["Match", "requires", "Input"],
+     ["Match", "requires", "Filter"],
+     ["Match", "requires", "Access scope"],
+     ["Match", "requires", "Refresh window"]
+    ]
    },
    {
     "title": "Plain records",
@@ -854,7 +1326,14 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "The control shows which facts are sufficient. The information is present in every representation."
+    "why": "The control shows which facts are sufficient. The information is present in every representation.",
+    "focus": "Which fields can a direct traversal compare?",
+    "edges": [
+     ["Record A", "table", "Orders"],
+     ["Record B", "table", "Orders"],
+     ["Record A", "status", "1"],
+     ["Record B", "status", "1"]
+    ]
    },
    {
     "title": "Compare Substrait",
@@ -865,7 +1344,14 @@
      "Inspect the mapping and the input"
     ],
     "answer": 1,
-    "why": "Check that names, extension anchors, arguments and schemas use the same interpretation."
+    "why": "Check that names, extension anchors, arguments and schemas use the same interpretation.",
+    "focus": "What information is outside the filter subtree?",
+    "edges": [
+     ["Eligibility", "checks", "Filter subtree"],
+     ["Eligibility", "checks", "Access"],
+     ["Eligibility", "checks", "Window"],
+     ["Filter subtree", "input", "ReadRel"]
+    ]
    },
    {
     "title": "RDF and provenance",
@@ -876,7 +1362,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "PROV supplies links to runs and inputs. This discovery query does not consume those links."
+    "why": "PROV supplies links to runs and inputs. This discovery query does not consume those links.",
+    "focus": "Which facts does the matching query read?",
+    "edges": [
+     ["Query", "reads", "Filter"],
+     ["Query", "reads", "Scope"],
+     ["Run", "records", "Filter"],
+     ["Run", "input", "Snapshot"]
+    ]
    },
    {
     "title": "Measure overhead",
@@ -887,7 +1380,13 @@
      "No"
     ],
     "answer": 1,
-    "why": "It includes store loading. The representations also store different fields. Inspect raw samples and the measured boundary."
+    "why": "It includes store loading. The representations also store different fields. Inspect raw samples and the measured boundary.",
+    "focus": "Where does each timer start?",
+    "edges": [
+     ["RDF path", "includes", "Load Turtle"],
+     ["RDF path", "includes", "Compare pairs"],
+     ["Array path", "includes", "Compare pairs"]
+    ]
    },
    {
     "title": "Report a negative result",
@@ -898,7 +1397,14 @@
      "PROV never helps any application"
     ],
     "answer": 0,
-    "why": "A separate evidence task can traverse run identities. Test that task against records with equivalent information before making a broader claim."
+    "why": "A separate evidence task can traverse run identities. Test that task against records with equivalent information before making a broader claim.",
+    "focus": "Which observations support a negative result?",
+    "edges": [
+     ["Comparison", "measures", "Matched pairs"],
+     ["Comparison", "measures", "Bytes"],
+     ["Matched pairs", "methods", "Plain records"],
+     ["Matched pairs", "methods", "RDF with PROV"]
+    ]
    }
   ]
  },
@@ -917,7 +1423,13 @@
      "Always, including public schema names"
     ],
     "answer": 0,
-    "why": "Canonicalisation requires an explicit observation contract. Public names can matter to consumers."
+    "why": "Canonicalisation requires an explicit observation contract. Public names can matter to consumers.",
+    "focus": "Which identity survives a local rename?",
+    "edges": [
+     ["Name x", "resolves", "Field 2"],
+     ["Name y", "resolves", "Field 2"],
+     ["Field 2", "type", "i32"]
+    ]
    },
    {
     "title": "Commutative operations",
@@ -928,7 +1440,14 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "Arithmetic symmetry says nothing about which exception a caller observes first."
+    "why": "Arithmetic symmetry says nothing about which exception a caller observes first.",
+    "focus": "Which operands change position?",
+    "edges": [
+     ["a + b", "first", "a"],
+     ["a + b", "second", "b"],
+     ["b + a", "first", "b"],
+     ["b + a", "second", "a"]
+    ]
    },
    {
     "title": "Associativity",
@@ -939,7 +1458,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "The second grouping loses the unit before cancellation. This is a concrete counterexample."
+    "why": "The second grouping loses the unit before cancellation. This is a concrete counterexample.",
+    "focus": "Where does rounding first occur?",
+    "edges": [
+     ["Left grouping", "first", "a + b"],
+     ["Right grouping", "first", "b + c"],
+     ["a + b", "uses", "b"],
+     ["b + c", "uses", "b"]
+    ]
    },
    {
     "title": "Null predicates",
@@ -950,7 +1476,13 @@
      "No"
     ],
     "answer": 1,
-    "why": "Deleting it keeps a null row that the predicate discarded."
+    "why": "Deleting it keeps a null row that the predicate discarded.",
+    "focus": "What happens to a null input in WHERE?",
+    "edges": [
+     ["WHERE", "tests", "x = x"],
+     ["x = x", "reads", "Null x"],
+     ["WHERE", "keeps", "TRUE only"]
+    ]
    },
    {
     "title": "Duplicates and projection",
@@ -961,7 +1493,12 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "Compare multiplicities to detect the lost row. A set discards this information."
+    "why": "Compare multiplicities to detect the lost row. A set discards this information.",
+    "focus": "Which path removes duplicate customers?",
+    "edges": [
+     ["Projection", "input", "Orders"],
+     ["DISTINCT", "input", "Projection"]
+    ]
    },
    {
     "title": "Equivalent alternatives",
@@ -972,7 +1509,13 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "A valid equality rule places expressions in the same class. Cost selects among the established alternatives."
+    "why": "A valid equality rule places expressions in the same class. Cost selects among the established alternatives.",
+    "focus": "Which alternatives can the extractor choose?",
+    "edges": [
+     ["Equality class", "contains", "x + 0"],
+     ["Equality class", "contains", "x"],
+     ["Extractor", "reads", "Equality class"]
+    ]
    }
   ]
  },
@@ -991,7 +1534,12 @@
      "25%"
     ],
     "answer": 1,
-    "why": "Selectivity is retained rows divided by input rows. A stale estimate can change the chosen strategy."
+    "why": "Selectivity is retained rows divided by input rows. A stale estimate can change the chosen strategy.",
+    "focus": "What fraction of the input remains?",
+    "edges": [
+     ["Filter", "input", "24 rows"],
+     ["Filter", "output", "6 rows"]
+    ]
    },
    {
     "title": "Join order",
@@ -1002,7 +1550,13 @@
      "Intermediate cardinality"
     ],
     "answer": 1,
-    "why": "Early reduction can reduce intermediate work when the transformations are semantically reorderable."
+    "why": "Early reduction can reduce intermediate work when the transformations are semantically reorderable.",
+    "focus": "Which input should reach the expanding join?",
+    "edges": [
+     ["Many-to-many join", "input", "Selective join"],
+     ["Selective join", "input", "Fact table"],
+     ["Selective join", "input", "Dimension"]
+    ]
    },
    {
     "title": "Broadcast cost",
@@ -1013,7 +1567,12 @@
      "80"
     ],
     "answer": 1,
-    "why": "The model counts bytes per recipient. Real broadcast protocols and compression affect link traffic."
+    "why": "The model counts bytes per recipient. Real broadcast protocols and compression affect link traffic.",
+    "focus": "What is copied to each worker?",
+    "edges": [
+     ["Broadcast", "payload", "10 MB"],
+     ["Broadcast", "destinations", "8 workers"]
+    ]
    },
    {
     "title": "Skew and spill",
@@ -1024,7 +1583,13 @@
      "Mean size alone"
     ],
     "answer": 0,
-    "why": "One large partition can spill even when the average fits. Inspect per-task observations."
+    "why": "One large partition can spill even when the average fits. Inspect per-task observations.",
+    "focus": "Which partition exceeds the memory budget?",
+    "edges": [
+     ["Task", "requires", "100 MB"],
+     ["Task", "budget", "64 MB"],
+     ["Other task", "budget", "64 MB"]
+    ]
    },
    {
     "title": "Break-even point",
@@ -1035,7 +1600,15 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "The independent cost is also 48. A tie fails a strict saving requirement."
+    "why": "The independent cost is also 48. A tie fails a strict saving requirement.",
+    "focus": "Where do the two costs meet?",
+    "edges": [
+     ["Share", "includes", "Scan 24"],
+     ["Share", "includes", "Write 16"],
+     ["Share", "includes", "Reads 8"],
+     ["Two scans", "cost", "48 units"],
+     ["Share", "cost", "48 units"]
+    ]
    },
    {
     "title": "Multiple objectives",
@@ -1046,7 +1619,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "Apply hard limits before ranking eligible alternatives. Record the reason for rejection."
+    "why": "Apply hard limits before ranking eligible alternatives. Record the reason for rejection.",
+    "focus": "Which constraint can rule out a faster plan?",
+    "edges": [
+     ["Candidate", "changes", "Time −12%"],
+     ["Candidate", "changes", "Memory +30%"],
+     ["Review", "checks", "Candidate"],
+     ["Review", "checks", "Limit +10%"]
+    ]
    }
   ]
  },
@@ -1065,7 +1645,14 @@
      "Four"
     ],
     "answer": 1,
-    "why": "The absolute error is 30. The ratio of observed to estimated rows is four."
+    "why": "The absolute error is 30. The ratio of observed to estimated rows is four.",
+    "focus": "How far is the estimate from the observation?",
+    "edges": [
+     ["Estimate", "rows", "10"],
+     ["Observation", "rows", "40"],
+     ["Comparison", "uses", "Estimate"],
+     ["Comparison", "uses", "Observation"]
+    ]
    },
    {
     "title": "Adaptive execution",
@@ -1076,7 +1663,12 @@
      "The final executed strategy"
     ],
     "answer": 0,
-    "why": "Obtain the final plan and operator metrics from the same execution before attributing a change."
+    "why": "Obtain the final plan and operator metrics from the same execution before attributing a change.",
+    "focus": "Which plan did the collector save?",
+    "edges": [
+     ["Capture", "contains", "Initial plan"],
+     ["Adaptive plan", "revises", "Initial plan"]
+    ]
    },
    {
     "title": "Task skew",
@@ -1087,7 +1679,14 @@
      "The 90-second task"
     ],
     "answer": 1,
-    "why": "A slow task can determine stage completion. Check input sizes, spills and scheduling delays."
+    "why": "A slow task can determine stage completion. Check input sizes, spills and scheduling delays.",
+    "focus": "Which task controls completion time?",
+    "edges": [
+     ["Stage", "waitsFor", "Task A · 2 s"],
+     ["Stage", "waitsFor", "Task B · 2 s"],
+     ["Stage", "waitsFor", "Task C · 3 s"],
+     ["Stage", "waitsFor", "Task D · 90 s"]
+    ]
    },
    {
     "title": "Measurements",
@@ -1098,7 +1697,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "The samples describe these calls only. Startup, data conversion and execution boundaries differ."
+    "why": "The samples describe these calls only. Startup, data conversion and execution boundaries differ.",
+    "focus": "Which calls contribute to the summary?",
+    "edges": [
+     ["Median", "uses", "Call 1"],
+     ["Median", "uses", "Call 2"],
+     ["Median", "uses", "Call 3"],
+     ["Call 1", "after", "Warm-up"]
+    ]
    },
    {
     "title": "Updating estimates",
@@ -1109,7 +1715,16 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "Hold one factor fixed or run a controlled matrix. Preserve the previous estimate and its scope."
+    "why": "Hold one factor fixed or run a controlled matrix. Preserve the previous estimate and its scope.",
+    "focus": "Which factors changed together?",
+    "edges": [
+     ["Longer run", "uses", "New engine"],
+     ["Longer run", "uses", "Larger table"],
+     ["Earlier run", "uses", "Old engine"],
+     ["Earlier run", "uses", "Smaller table"],
+     ["Comparison", "uses", "Longer run"],
+     ["Comparison", "uses", "Earlier run"]
+    ]
    }
   ]
  },
@@ -1128,7 +1743,14 @@
      "Four"
     ],
     "answer": 1,
-    "why": "Each of the two rows matches both rows. Projecting left fields keeps the multiplicity."
+    "why": "Each of the two rows matches both rows. Projecting left fields keeps the multiplicity.",
+    "focus": "How often can each row match?",
+    "edges": [
+     ["Row A", "key", "Same id"],
+     ["Row B", "key", "Same id"],
+     ["Join", "input", "Row A"],
+     ["Join", "input", "Row B"]
+    ]
    },
    {
     "title": "Required fields",
@@ -1139,7 +1761,13 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "A null row disappears from the join. Require a non-null key or model the matching rule explicitly."
+    "why": "A null row disappears from the join. Require a non-null key or model the matching rule explicitly.",
+    "focus": "Why can the equality join drop a row?",
+    "edges": [
+     ["Join", "condition", "Key equality"],
+     ["Key equality", "operand", "Null key"],
+     ["Scan", "includes", "Null key"]
+    ]
    },
    {
     "title": "Value ranges",
@@ -1150,7 +1778,13 @@
      "No"
     ],
     "answer": 0,
-    "why": "The constraint implies the predicate for all admitted values. A future change to the contract requires review."
+    "why": "The constraint implies the predicate for all admitted values. A future change to the contract requires review.",
+    "focus": "What does the contract say about amount?",
+    "edges": [
+     ["Contract", "requires", "Minimum 0"],
+     ["Contract", "requires", "Maximum 100"],
+     ["Contract", "requires", "Non-null"]
+    ]
    },
    {
     "title": "Referential integrity",
@@ -1161,7 +1795,14 @@
      "Yes"
     ],
     "answer": 1,
-    "why": "Existence prevents lost rows and uniqueness prevents multiplication. Additional filters or right-side outputs would change the analysis."
+    "why": "Existence prevents lost rows and uniqueness prevents multiplication. Additional filters or right-side outputs would change the analysis.",
+    "focus": "What must be true for every order key?",
+    "edges": [
+     ["Order", "references", "Customer"],
+     ["Join", "requires", "Existence"],
+     ["Join", "requires", "Uniqueness"],
+     ["Join", "input", "Order"]
+    ]
    },
    {
     "title": "Ordering and distribution",
@@ -1172,7 +1813,13 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "Sort keys and partition keys describe distinct properties. Verify the property actually required downstream."
+    "why": "Sort keys and partition keys describe distinct properties. Verify the property actually required downstream.",
+    "focus": "Does timestamp order imply customer distribution?",
+    "edges": [
+     ["Source", "sortedBy", "Timestamp"],
+     ["Consumer", "requires", "Customer partitions"],
+     ["Consumer", "reads", "Source"]
+    ]
    },
    {
     "title": "Observed and enforced facts",
@@ -1183,7 +1830,13 @@
      "Uniqueness on the tested snapshot"
     ],
     "answer": 1,
-    "why": "A persistent guarantee needs enforcement or a proof from upstream constraints. Otherwise repeat the check."
+    "why": "A persistent guarantee needs enforcement or a proof from upstream constraints. Otherwise repeat the check.",
+    "focus": "How far does yesterday’s observation extend?",
+    "edges": [
+     ["Observation", "wasGeneratedBy", "Check"],
+     ["Check", "used", "Yesterday’s rows"],
+     ["Today’s rows", "wasRevisionOf", "Yesterday’s rows"]
+    ]
    }
   ]
  },
@@ -1202,7 +1855,12 @@
      "It is unknown"
     ],
     "answer": 1,
-    "why": "An opaque operation breaks the completeness assumption behind negative queries."
+    "why": "An opaque operation breaks the completeness assumption behind negative queries.",
+    "focus": "What could be inside the omitted body?",
+    "edges": [
+     ["Extractor", "skips", "Function body"],
+     ["Function body", "mayRead", "Note"]
+    ]
    },
    {
     "title": "Identifier collisions",
@@ -1213,7 +1871,12 @@
      "Unrelated histories merge"
     ],
     "answer": 1,
-    "why": "Retain namespace, version and source identity before linking records."
+    "why": "Retain namespace, version and source identity before linking records.",
+    "focus": "How can two identifiers collapse into one?",
+    "edges": [
+     ["Catalogue A", "localName", "sales.orders"],
+     ["Catalogue B", "localName", "sales.orders"]
+    ]
    },
    {
     "title": "Missing execution events",
@@ -1224,7 +1887,12 @@
      "Unknown completion"
     ],
     "answer": 1,
-    "why": "A missing event provides no evidence that the operation completed. Check the actual sink or recover logs."
+    "why": "A missing event provides no evidence that the operation completed. Check the actual sink or recover logs.",
+    "focus": "Which event is missing from the trace?",
+    "edges": [
+     ["Trace", "endsAt", "Last read"],
+     ["Final write", "after", "Last read"]
+    ]
    },
    {
     "title": "Conflicting types",
@@ -1235,7 +1903,15 @@
      "Suspend the rule until the types are reconciled"
     ],
     "answer": 1,
-    "why": "A rule depends on its type model. Preserve both claims and their sources."
+    "why": "A rule depends on its type model. Preserve both claims and their sources.",
+    "focus": "Which type assumption is disputed?",
+    "edges": [
+     ["Extractor", "reports", "i32"],
+     ["Runtime", "reports", "Decimal"],
+     ["Rule", "requires", "i32"],
+     ["Review", "compares", "Extractor"],
+     ["Review", "compares", "Runtime"]
+    ]
    },
    {
     "title": "Conservative fallback",
@@ -1246,7 +1922,13 @@
      "Refresh affected table consumers"
     ],
     "answer": 1,
-    "why": "Without a complete read set the fine-grained strategy falls back to the known table boundary."
+    "why": "Without a complete read set the fine-grained strategy falls back to the known table boundary.",
+    "focus": "Which consumers remain possible after a field edit?",
+    "edges": [
+     ["Consumer A", "reads", "Table"],
+     ["Consumer B", "reads", "Table"],
+     ["Changed field", "belongsTo", "Table"]
+    ]
    }
   ]
  },
@@ -1265,7 +1947,14 @@
      "The two outputs on the same rows"
     ],
     "answer": 1,
-    "why": "Hold the input fixed. Compare group keys and totals before attributing a difference to the predicate."
+    "why": "Hold the input fixed. Compare group keys and totals before attributing a difference to the predicate.",
+    "focus": "Which condition differs between the two scenarios?",
+    "edges": [
+     ["Baseline", "predicate", "status = 1"],
+     ["Hypothesis", "predicate", "All statuses"],
+     ["Baseline", "input", "Rows"],
+     ["Hypothesis", "input", "Rows"]
+    ]
    },
    {
     "title": "Correct an amount",
@@ -1276,7 +1965,12 @@
      "Plus 3"
     ],
     "answer": 1,
-    "why": "Change one contribution. An unrelated group stays unchanged."
+    "why": "Change one contribution. An unrelated group stays unchanged.",
+    "focus": "Which contribution changes in the selected group?",
+    "edges": [
+     ["Group", "before", "8"],
+     ["Group", "after", "11"]
+    ]
    },
    {
     "title": "Change an assumption",
@@ -1287,7 +1981,12 @@
      "Yes"
     ],
     "answer": 0,
-    "why": "The counterfactual violates its premise. Run both alternatives to observe the multiplicity change."
+    "why": "The counterfactual violates its premise. Run both alternatives to observe the multiplicity change.",
+    "focus": "How does the extra key change multiplicity?",
+    "edges": [
+     ["Self-join", "input", "Duplicate keys"],
+     ["Scan", "input", "Duplicate keys"]
+    ]
    },
    {
     "title": "Scale the workload",
@@ -1298,7 +1997,13 @@
      "As a prediction"
     ],
     "answer": 1,
-    "why": "Record assumptions and units separately from measurements. Validate the prediction against a new run."
+    "why": "Record assumptions and units separately from measurements. Validate the prediction against a new run.",
+    "focus": "Which costs might change at a memory limit?",
+    "edges": [
+     ["Scaled input", "mayCause", "Spill"],
+     ["Spill", "adds", "Disk IO"],
+     ["Linear model", "scales", "Scaled input"]
+    ]
    }
   ]
  },
@@ -1317,7 +2022,13 @@
      "Eight in total"
     ],
     "answer": 1,
-    "why": "Three binary choices give eight configurations. Several can produce the same plan."
+    "why": "Three binary choices give eight configurations. Several can produce the same plan.",
+    "focus": "Which switches define the search space?",
+    "edges": [
+     ["Candidate", "switch", "Remove unused"],
+     ["Candidate", "switch", "Reuse duplicates"],
+     ["Candidate", "switch", "Fold constants"]
+    ]
    },
    {
     "title": "Check applicability",
@@ -1328,7 +2039,12 @@
      "No"
     ],
     "answer": 1,
-    "why": "Require a total computation or preserve the observable failure. The search exercise restricts arithmetic to a checked subset."
+    "why": "Require a total computation or preserve the observable failure. The search exercise restricts arithmetic to a checked subset.",
+    "focus": "Which failure can a deletion suppress?",
+    "edges": [
+     ["Deletion", "removes", "Division"],
+     ["Division", "mayRaise", "Division by zero"]
+    ]
    },
    {
     "title": "Validate outputs",
@@ -1339,7 +2055,14 @@
      "No"
     ],
     "answer": 1,
-    "why": "A repeated output is part of the result. The check compares counts for each row."
+    "why": "A repeated output is part of the result. The check compares counts for each row.",
+    "focus": "What would a distinct-value check miss?",
+    "edges": [
+     ["Baseline", "counts", "Two copies"],
+     ["Candidate", "counts", "One copy"],
+     ["Two copies", "value", "x"],
+     ["One copy", "value", "x"]
+    ]
    },
    {
     "title": "Choose a metric",
@@ -1350,7 +2073,12 @@
      "More edits"
     ],
     "answer": 0,
-    "why": "The stated policy avoids changes without a measured benefit on its chosen metric."
+    "why": "The stated policy avoids changes without a measured benefit on its chosen metric.",
+    "focus": "How are ties resolved?",
+    "edges": [
+     ["Ranking", "primary", "Arithmetic count"],
+     ["Ranking", "secondary", "Enabled rules"]
+    ]
    },
    {
     "title": "Leave the program unchanged",
@@ -1361,7 +2089,12 @@
      "Any edited plan"
     ],
     "answer": 0,
-    "why": "The baseline uses zero switches. A search must permit no change."
+    "why": "The baseline uses zero switches. A search must permit no change.",
+    "focus": "What is the benefit of leaving the plan alone?",
+    "edges": [
+     ["Baseline", "cost", "Same work"],
+     ["Candidate", "cost", "Same work"]
+    ]
    }
   ]
  },
@@ -1380,7 +2113,14 @@
      "The missing workload identity"
     ],
     "answer": 1,
-    "why": "A release name alone cannot establish whether workloads match."
+    "why": "A release name alone cannot establish whether workloads match.",
+    "focus": "Which evidence is available for the January run?",
+    "edges": [
+     ["January timing", "wasGeneratedBy", "January run"],
+     ["January run", "used", "Code"],
+     ["January run", "used", "Input"],
+     ["January run", "used", "Engine"]
+    ]
    },
    {
     "title": "Growth",
@@ -1391,7 +2131,14 @@
      "Performance on the larger input"
     ],
     "answer": 1,
-    "why": "Memory thresholds and distribution can change the execution plan even when semantics stay fixed."
+    "why": "Memory thresholds and distribution can change the execution plan even when semantics stay fixed.",
+    "focus": "Which claim might survive data growth?",
+    "edges": [
+     ["Proof", "assumes", "Contract"],
+     ["Runtime estimate", "dependsOn", "Row count"],
+     ["Review", "checks", "Proof"],
+     ["Review", "checks", "Runtime estimate"]
+    ]
    },
    {
     "title": "New pipeline",
@@ -1402,7 +2149,13 @@
      "Whether the key values are unique"
     ],
     "answer": 0,
-    "why": "Reuse frequency affects cost. It does not alter the table contents."
+    "why": "Reuse frequency affects cost. It does not alter the table contents.",
+    "focus": "What can a new consumer reuse?",
+    "edges": [
+     ["Consumer A", "input", "Filter"],
+     ["Filter", "input", "Snapshot"],
+     ["Consumer B", "input", "Filter"]
+    ]
    },
    {
     "title": "Engine migration",
@@ -1413,7 +2166,13 @@
      "Reuse the previous timings as observations of the new release"
     ],
     "answer": 0,
-    "why": "Version the environment and keep prior results for comparison."
+    "why": "Version the environment and keep prior results for comparison.",
+    "focus": "Which release ran the saved test?",
+    "edges": [
+     ["Test report", "wasGeneratedBy", "Test"],
+     ["Test", "used", "Engine v1"],
+     ["Engine v2", "wasRevisionOf", "Engine v1"]
+    ]
    },
    {
     "title": "Regression review",
@@ -1424,7 +2183,15 @@
      "No"
     ],
     "answer": 1,
-    "why": "Repeat the comparison on the same workload. Preserve a history of configurations, decisions and measurements."
+    "why": "Repeat the comparison on the same workload. Preserve a history of configurations, decisions and measurements.",
+    "focus": "What else changed when the configuration reverted?",
+    "edges": [
+     ["Rerun", "used", "Old configuration"],
+     ["Rerun", "used", "New workload"],
+     ["Slow run", "used", "New configuration"],
+     ["Slow run", "used", "Old workload"],
+     ["Rerun", "comparedWith", "Slow run"]
+    ]
    }
   ]
  },
@@ -1443,7 +2210,13 @@
      "Only the final totals"
     ],
     "answer": 0,
-    "why": "Inspect the read, predicate and snapshot before considering the shared intermediate."
+    "why": "Inspect the read, predicate and snapshot before considering the shared intermediate.",
+    "focus": "Which two reports share an input?",
+    "edges": [
+     ["Customer report", "input", "Common filter"],
+     ["Common filter", "input", "Source"],
+     ["Region report", "input", "Common filter"]
+    ]
    },
    {
     "title": "Compatibility",
@@ -1454,7 +2227,13 @@
      "Zero"
     ],
     "answer": 1,
-    "why": "Both conditions are mandatory. Cost cannot override a scope or freshness restriction."
+    "why": "Both conditions are mandatory. Cost cannot override a scope or freshness restriction.",
+    "focus": "Which checks can reject identical computations?",
+    "edges": [
+     ["Compatibility", "requires", "Equal filters"],
+     ["Compatibility", "requires", "Same access"],
+     ["Compatibility", "requires", "Same window"]
+    ]
    },
    {
     "title": "Resource calculation",
@@ -1465,7 +2244,13 @@
      "16 units"
     ],
     "answer": 0,
-    "why": "Compute 48 − (24 + 8 × 1.5). The result is conditional on those rates."
+    "why": "Compute 48 − (24 + 8 × 1.5). The result is conditional on those rates.",
+    "focus": "How many reads follow materialisation?",
+    "edges": [
+     ["Shared cost", "includes", "Scan 24"],
+     ["Shared cost", "includes", "Write 8"],
+     ["Shared cost", "includes", "Read 8 twice"]
+    ]
    },
    {
     "title": "Change review",
@@ -1476,7 +2261,14 @@
      "Only the visible label"
     ],
     "answer": 0,
-    "why": "An unchanged table can produce different selected rows when a predicate changes. Recompute the affected result."
+    "why": "An unchanged table can produce different selected rows when a predicate changes. Recompute the affected result.",
+    "focus": "Which dependency changed between versions?",
+    "edges": [
+     ["p01 v1", "predicate", "Old status"],
+     ["p01 v2", "predicate", "New status"],
+     ["p01 v1", "groupsBy", "Same key"],
+     ["p01 v2", "groupsBy", "Same key"]
+    ]
    },
    {
     "title": "Submit the report",
@@ -1487,7 +2279,15 @@
      "No"
     ],
     "answer": 1,
-    "why": "The evaluator varies filter, window, scope and selectivity. Review false positives and missed opportunities separately."
+    "why": "The evaluator varies filter, window, scope and selectivity. Review false positives and missed opportunities separately.",
+    "focus": "What could a cost-only decision omit?",
+    "edges": [
+     ["Review", "checks", "Saving"],
+     ["Review", "checks", "Predicate"],
+     ["Review", "checks", "Scope"],
+     ["Review", "checks", "Window"],
+     ["Cost-only policy", "checks", "Saving"]
+    ]
    }
   ]
  }

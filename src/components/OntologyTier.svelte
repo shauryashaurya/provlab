@@ -1,4 +1,5 @@
 <script>
+  import LessonList from './LessonList.svelte';
   import { short, expand, isLit, TYPE, NS } from '../lib/ontology.js';
   import { reason, RULES, key } from '../lib/reasoner.js';
   import TermCard from './TermCard.svelte';
@@ -64,12 +65,7 @@
 {#snippet dr(d)}{#each d.iris as x, i}{#if i}{' and '}{/if}{@render lk(x)}{/each}{#each d.unions as u}{#if d.iris.length}{' and '}{/if}one of ({#each u as x, j}{#if j}{' | '}{/if}{@render lk(x)}{/each}){/each}{/snippet}
 
 {#snippet navPane()}
-  <div class="toc">
-    {#each LESSONS as l, i}
-      {#if i === 0 || LESSONS[i - 1].part !== l.part}<h2 class="part">{l.partTitle}</h2>{/if}
-      <button class:cur={i === lesson} aria-current={i === lesson ? 'step' : undefined} onclick={() => go(i)}><span class="n">{i + 1}</span><span>{l.title}</span></button>
-    {/each}
-  </div>
+  <LessonList lessons={LESSONS} {lesson} {go} />
 {/snippet}
 
 {#snippet mainPane()}
@@ -188,14 +184,6 @@
 {/if}
 
 <style>
-  .toc { padding: 0.7rem 0.55rem 2rem; display: flex; flex-direction: column; gap: 1px; }
-  .part { font-size: 0.7rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 1rem 0.5rem 0.3rem; }
-  .part:first-child { margin-top: 0.2rem; }
-  .toc button { all: unset; cursor: pointer; display: flex; gap: 0.5rem; padding: 0.34rem 0.5rem; border-radius: 4px; font-size: 0.89rem; line-height: 1.32; color: var(--body); }
-  .toc button:hover { background: var(--sunken); }
-  .toc button.cur { background: var(--ink); color: #fff; }
-  .toc button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .n { flex: none; min-width: 1.25em; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.6; }
   .fig { margin: 1rem 0; }
   .concepts { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.2rem; display: grid; }
   .goals { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }

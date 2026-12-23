@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { exercise, scene, prediction } from '../src/lib/discovery/lesson.js';
+import { loop, loopExample, invariantQuery } from '../src/lib/discovery/loop.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import ox from 'oxigraph';
@@ -91,4 +94,83 @@ test('all rule selections preserve outputs for new inputs, including overlapping
       assert.ok(compareOutputs(before.outputs, next.outputs).every(c => c.equal));
     }
   }
+});
+
+test('positional output facts keep repeated fields', () => {
+  const p = fresh().pipelines[0];
+  p.emit = [2,0,2];
+  const store = new ox.Store();
+  store.load(facts([p]), { format:'text/turtle' });
+  const rows = store.query(exercise('slots').ref);
+  assert.deepEqual(rows.map(r => r.get('slot').value), ['2','0','2']);
+});
+
+test('all discovery lessons have guidance and a working diagram before and after a run', async () => {
+  const lessons = JSON.parse(readFileSync('src/lib/discovery/lessons.json'));
+  const doc = fresh(), r = await run(doc), program = loop(loopExample, [1,2,3], 12, 2);
+  assert.equal(new Set(lessons.map(l => l.key)).size, 20);
+  for (const lesson of lessons) {
+    assert.ok(lesson.case && lesson.body && lesson.focus && lesson.question && lesson.takeaway && lesson.options[lesson.answer]);
+    for (const result of [null, r]) {
+      const store = new ox.Store();
+      store.load(scene(lesson.key, doc, 0, result, program), {format:'text/turtle'});
+      assert.ok(store.size > 4);
+    }
+    const task = exercise(lesson.key);
+    if (!task) continue;
+    for (const graph of [r.evidence, ...task.tests]) {
+      const store = new ox.Store();
+      store.load(graph, {format:'text/turtle'});
+      assert.ok(Array.isArray(store.query(task.ref)));
+    }
+  }
+  assert.equal(prediction(r).length, 6);
+});
+
+test('loop motion preserves values and rejects varying or partial expressions', () => {
+  const move = loop(loopExample, [1,2,3], 12, 2);
+  assert.deepEqual(move.moved.out, [14,28,42]);
+  assert.equal(move.original.evaluations, 3);
+  assert.equal(move.moved.evaluations, 1);
+  assert.ok(move.equal && move.invariant && move.total);
+  const varying = loop(loopExample.replace('tax','x'), [1,2,3], 12, 2);
+  assert.equal(varying.moved, null);
+  for (const item of [move, varying]) {
+    const store = new ox.Store();
+    store.load(item.graph, { format:'text/turtle' });
+    assert.equal(!!store.query(invariantQuery).length, item.invariant);
+  }
+  const divide = loopExample.replace('+','//');
+  const empty = loop(divide, [], 12, 0);
+  assert.equal(empty.original.error, null);
+  assert.equal(empty.moved.error, 'ZeroDivisionError');
+  assert.equal(empty.candidate, divide);
+  assert.equal(empty.equal, false);
+  assert.deepEqual(loop(divide, [2], -3, 2).moved.out, [-4]);
+  assert.throws(() => loop(loopExample + '\nprint(42)', [], 2, 0), /three lines/);
+  assert.throws(() => loop(loopExample, [1e6], 2, 0), /whole numbers/);
+});
+
+test('only successful previous removals transfer, and scope responds to policy, code and row edits', async () => {
+  const doc = fresh(), a = await run(doc);
+  doc.pipelines[0].emit[0] = 1;
+  const b = await run(doc,a);
+  assert.deepEqual(b.transfer,[{ i:0, rule:'join', prior:a.records[0].report }]);
+  assert.deepEqual(b.reconsider,[a.records[0].report]);
+  assert.equal(b.checks[0].reusedFrom,a.records[0].report);
+  assert.notEqual(b.records[0].report,a.records[0].report);
+  const c = await run(doc,b,[]);
+  assert.equal(c.transfer.length,0);
+  assert.equal(c.reconsider.length,2);
+  assert.equal(c.outcome,'No change');
+  assert.ok(c.checks.every(k => k.reusedFrom));
+  const d = await run(example,c);
+  assert.equal(d.transfer.length,0);
+  assert.ok(d.checks[0].reusedFrom);
+  doc.tables.sales.push([1,13]);
+  const e = await run(doc,d);
+  assert.equal(e.transfer.length,0);
+  assert.equal(e.reconsider.length,2);
+  assert.equal(e.blocked[0].before,6);
+  assert.equal(e.blocked[0].after,4);
 });

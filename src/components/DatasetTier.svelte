@@ -1,22 +1,21 @@
 <script>
+  import LessonList from './LessonList.svelte';
   import { Parser } from 'n3';
-  import { short, local, disp } from '../lib/ontology.js';
+  import { disp } from '../lib/ontology.js';
   import { sourceUrl, sourceLink, sourceBase, fetchText, graphFor, applyPatch } from '../lib/sources.js';
   import { createLab, rows, compare } from '../lib/lab.js';
   import { reason } from '../lib/reasoner.js';
   import { enc } from '../lib/ontology.js';
   import CodeView from './CodeView.svelte';
-  import Graph from './Graph.svelte';
-  import Why from './Why.svelte';
-  import TermCard from './TermCard.svelte';
+  import GraphPanel from './GraphPanel.svelte';
+  import TermDrawer from './TermDrawer.svelte';
   import Workspace from './Workspace.svelte';
   import Predict from './Predict.svelte';
-  import Icon from './Icon.svelte';
 
   let { ix, tier, lesson = $bindable(0) } = $props();
   let L = $derived(tier.lessons[lesson]);
   let lab = $state.raw(null), res = $state.raw(null), drawn = $state.raw(null), focused = $state(false), status = $state('');
-  let files = $state([]), patched = $state({}), inference = $state(false), showGeneric = $state(false), why = $state(null), term = $state(null);
+  let files = $state([]), patched = $state({}), inference = $state(false), term = $state(null);
   let work = $state([]), worked = $state(null), scroller;
 
   // the editor holds the query body; prefixes are shown once and added when the query runs
@@ -62,7 +61,7 @@
     drawn = focused ? reason(ix, shown) : res;
     status = `${l.size()} quads in the store${inference ? ', including inferred' : ''}`;
   }
-  $effect(() => { L; patched; why = null; term = null; build(); });
+  $effect(() => { L; patched; term = null; build(); });
   $effect(() => { worked = null; work = L.exercises.map(e => ({ text: starter(e), result: null, grade: null, error: '', showRef: false, hint: false })); });
 
   function go(i) { lesson = i; scroller?.closest('.pane')?.scrollTo(0, 0); }
@@ -90,13 +89,7 @@
 {/snippet}
 
 {#snippet navPane()}
-  <div class="toc">
-    <h2 class="part">{tier.title}</h2>
-    {#each tier.lessons as l, i}
-      {#if l.partTitle && (i === 0 || tier.lessons[i - 1].part !== l.part)}<h3 class="sub">{l.partTitle}</h3>{/if}
-      <button class:cur={i === lesson} aria-current={i === lesson ? 'step' : undefined} onclick={() => go(i)}><span class="n">{i + 1}</span><span>{l.title}</span></button>
-    {/each}
-  </div>
+  <LessonList title={tier.title} lessons={tier.lessons} {lesson} {go} />
 {/snippet}
 
 {#snippet mainPane()}
@@ -171,42 +164,15 @@
 {/snippet}
 
 {#snippet labPane()}
-  <div class="side">
-    <div class="opts">
-      <label><input type="checkbox" checked={inference} onchange={toggleInference}> Apply PROV-O axioms</label>
-      <label><input type="checkbox" bind:checked={showGeneric}> wasInfluencedBy family</label>
-      <span class="muted">{status}</span>
-    </div>
-    {#if res}
-      {#if focused}<p class="focus">The graph shows the part this lesson is about. Queries run on the full files.</p>{/if}
-      <Graph {ix} res={drawn} showInferred={inference} {showGeneric} provOnly name="prov-{tier.id}-{lesson + 1}" onPick={k => (why = k)}>
-        {#if (inference && res.clashes.length) || why}
-          <div class="under">
-            {#if inference && res.clashes.length}<div class="clash">{#each res.clashes as c}<p><b>Clash:</b> {local(c.node)} is both {short(c.a)} and {short(c.b)}, which the ontology declares disjoint.</p>{#each c.because as b}<Why {res} k={b} open={x => (term = x)} />{/each}{/each}</div>{/if}
-            {#if why}<div class="whybox"><h3>Why is this here?</h3><Why res={drawn} k={why} open={x => (term = x)} /><button class="ghost" onclick={() => (why = null)}>Close</button></div>{/if}
-          </div>
-        {/if}
-      </Graph>
-    {:else}<p class="muted pad">{status}</p>{/if}
-  </div>
+  <GraphPanel {ix} {res} {drawn} {inference} {toggleInference} {status} bind:term
+    name="prov-{tier.id}-{lesson + 1}"
+    focus={focused ? 'The graph shows the part this lesson is about. Queries run on the full files.' : ''} />
 {/snippet}
 
 <Workspace nav={navPane} main={mainPane} lab={labPane} labName="Graph" />
-{#if term}
-  <button class="scrim" aria-label="Close term" onclick={() => (term = null)}></button>
-  <aside class="drawer" aria-label="Term details"><button class="x" onclick={() => (term = null)} aria-label="Close"><Icon name="close" /></button><TermCard {ix} iri={term} open={x => (term = x)} /></aside>
-{/if}
+<TermDrawer {ix} bind:term />
 
 <style>
-  .toc { padding: 0.7rem 0.55rem 2rem; display: flex; flex-direction: column; gap: 1px; }
-  .part { font-size: 0.7rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 0.2rem 0.5rem 0.3rem; line-height: 1.35; }
-  .sub { font-size: 0.68rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); margin: 0.8rem 0.5rem 0.2rem; }
-  .focus { flex: none; margin: 0; padding: 0.25rem 0.6rem; font-size: 0.75rem; color: var(--soft); background: var(--paper); border-bottom: 1px solid var(--line); }
-  .toc button { all: unset; cursor: pointer; display: flex; gap: 0.5rem; padding: 0.34rem 0.5rem; border-radius: 4px; font-size: 0.89rem; line-height: 1.32; color: var(--body); }
-  .toc button:hover { background: var(--sunken); }
-  .toc button.cur { background: var(--ink); color: #fff; }
-  .toc button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .toc .n { flex: none; min-width: 1.25em; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.6; }
   .worked { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 0.9rem; }
   .worked > p { margin: 0 0 0.6rem; font-family: var(--serif); font-size: 1.05rem; }
   .worked .stmt-block { white-space: pre-wrap; margin-bottom: 0.6rem; }
@@ -230,12 +196,4 @@
   .err { color: var(--bad); font-size: 0.84rem; margin: 0.3rem 0; overflow-wrap: anywhere; }
   .res { margin-top: 0.4rem; max-height: 20rem; overflow: auto; }
   .res :global(td) { font-family: var(--mono); font-size: 0.77rem; }
-  .side { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .opts { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.9rem; padding: 0.35rem 0.6rem; font-size: 0.82rem; background: var(--surface); border-bottom: 1px solid var(--line); }
-  .opts .muted { margin-left: auto; font-size: 0.74rem; }
-  .pad { padding: 1rem; }
-  .under { flex: 0 1 auto; max-height: 38%; overflow: auto; display: grid; gap: 0.4rem; padding: 0.4rem 0.55rem; border-top: 2px solid var(--ink); background: var(--paper); }
-  .scrim { position: fixed; inset: 0; z-index: 110; border: 0; background: rgb(20 25 35 / 0.32); }
-  .drawer { position: fixed; z-index: 111; inset: 0 0 0 auto; width: min(34rem, 100vw); overflow: auto; background: var(--surface); box-shadow: -10px 0 30px rgb(20 25 35 / 0.22); padding: 0.8rem; }
-  .x { float: right; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; position: relative; z-index: 1; }
 </style>

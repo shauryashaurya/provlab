@@ -1,10 +1,10 @@
 # PROV lab
 
-[Code, data and provenance](COURSE.md) adds 16 tutorials, 124 questions and a graded workload exercise. Open **Tutorials** or use `#course`.
+[Code, data and provenance](COURSE.md) adds 16 tutorials, 124 questions and a graded workload exercise. Open **All tutorials** or use `#course`.
 
 Exploring the W3C PROV ontology (PROV-O).
 
-[Discover rewrites](DISCOVERY.md) runs a local experiment on editable Substrait plans.
+[Discover rewrites](DISCOVERY.md) contains 20 lessons on finding, checking and measuring rewrites. It supports editable Substrait plans and a separate, restricted loop example.
 It compares discovery using JavaScript, RDF and RDF with PROV. Open `#discover` in the app.
                                        
 We use it to look at data lineage, code as a graph, find avenues of optimization.     

@@ -1,5 +1,5 @@
 <script>
-  let { p } = $props();
+  let { p, onanswer } = $props();
   let picked = $state(null);
 </script>
 
@@ -8,7 +8,7 @@
   <p class="q">{p.q}</p>
   <div class="opts">
     {#each p.options as o, i}
-      <button class:right={picked !== null && i === p.answer} class:wrong={picked === i && i !== p.answer} aria-pressed={picked === i} onclick={() => (picked = i)}>{o}</button>
+      <button class:right={picked !== null && i === p.answer} class:wrong={picked === i && i !== p.answer} aria-pressed={picked === i} onclick={() => { picked = i; onanswer?.(i); }}>{o}</button>
     {/each}
   </div>
   {#if picked !== null}<p class="why" class:good={picked === p.answer} role="status"><b>{picked === p.answer ? 'Correct.' : 'Not quite.'}</b> {p.why}</p>{/if}

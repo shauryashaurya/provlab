@@ -8,7 +8,7 @@
   import { svgMarkup, saveSvg, savePng } from '../lib/export.js';
   import Icon from './Icon.svelte';
 
-  let { ix, res, showInferred = true, showGeneric = false, provOnly = false, onPick, name = 'prov-graph', children } = $props();
+  let { ix, res, showInferred = true, showGeneric = false, provOnly = false, axis = '', onPick, name = 'prov-graph', children } = $props();
   const uid = $props.id();
   const KINDS = [['entity', 'Entity'], ['activity', 'Activity'], ['agent', 'Agent'], ['influence', 'Qualified'], ['unknown', 'Untyped'], ['clash', 'Clash']];
 
@@ -124,9 +124,17 @@
     ro.observe(wrap);
     return () => ro.disconnect();
   });
+  // A filter from one lesson can hide every node in the next.
+  $effect(() => {
+    void name;
+    hidden = [];
+    find = '';
+    selected = null;
+    hovered = null;
+  });
   // a new set of nodes or a new direction gets a fresh fit
   $effect(() => {
-    const key = dir + '|' + showLabels + '|' + L.nodes.map(n => n.id).sort().join('|');
+    const key = name + '|' + dir + '|' + showLabels + '|' + L.nodes.map(n => n.id + ':' + n.label).sort().join('|');
     if (key !== lastKey) { lastKey = key; moved = new Map(); userView = false; requestAnimationFrame(() => { fit(); if (svgEl) svgEl.dataset.settled = '1'; }); }
   });
   $effect(() => { if (selected && !byId.has(selected)) selected = null; });
@@ -142,8 +150,8 @@
       <button class="ic" onclick={fit} title="Fit to view (0)" aria-label="Fit"><Icon name="fit" /></button>
     </div>
     <div class="grp">
-      <button class="ic" class:on={dir === 'LR'} onclick={() => (dirMode = 'LR')} title="Time runs left to right" aria-label="Left to right layout" aria-pressed={dir === 'LR'}><Icon name="lr" /></button>
-      <button class="ic" class:on={dir === 'TB'} onclick={() => (dirMode = 'TB')} title="Time runs top to bottom" aria-label="Top to bottom layout" aria-pressed={dir === 'TB'}><Icon name="tb" /></button>
+      <button class="ic" class:on={dir === 'LR'} onclick={() => (dirMode = 'LR')} title={axis ? 'Left to right layout' : 'Time runs left to right'} aria-label="Left to right layout" aria-pressed={dir === 'LR'}><Icon name="lr" /></button>
+      <button class="ic" class:on={dir === 'TB'} onclick={() => (dirMode = 'TB')} title={axis ? 'Top to bottom layout' : 'Time runs top to bottom'} aria-label="Top to bottom layout" aria-pressed={dir === 'TB'}><Icon name="tb" /></button>
       <button class="ic" class:on={showLabels} onclick={() => (labelMode = showLabels ? 'off' : 'on')} title="Show or hide edge labels" aria-label="Edge labels" aria-pressed={showLabels}><Icon name="labels" /></button>
       <button class="ic" onclick={resetLayout} title="Reset layout, filters and selection" aria-label="Reset layout"><Icon name="reset" /></button>
     </div>
@@ -162,11 +170,13 @@
       <button class:off={hidden.includes(k)} onclick={() => toggleKind(k)} aria-pressed={!hidden.includes(k)} title="Show or hide {label}"><i class={k}></i>{label} <span>{counts[k]}</span></button>
     {/if}{/each}
     {#if hubCount}<span class="hubnote" title="Hover or select the agent to see these edges">{hubCount} agent links shown on focus</span>{/if}
-    <span class="axis">{dir === 'LR' ? 'earlier on the left, later on the right' : 'earlier at the top, later below'}</span>
+    <span class="axis">{axis || (dir === 'LR' ? 'earlier on the left, later on the right' : 'earlier at the top, later below')}</span>
   </div>
 
   <div class="stage" bind:this={wrap}>
-    <svg bind:this={svgEl} class="graph" class:lineage={!!selected} tabindex="0" role="img" aria-label="Provenance graph. Plus and minus zoom, zero fits." onclick={e => { if (e.target === svgEl) selected = null; saveOpen = false; }}>
+    <svg bind:this={svgEl} class="graph" class:lineage={!!selected} role="group" aria-label="Graph. Plus and minus zoom, zero fits."
+      onkeydown={e => { if (e.key === 'Escape') saveOpen = false; }}
+      onclick={e => { if (e.target === svgEl) selected = null; saveOpen = false; }}>
       <defs>
         <marker id="{uid}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4C5563" /></marker>
         <marker id="{uid}i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7B3596" /></marker>
@@ -225,7 +235,7 @@
       <div class="sel">
         <div class="selhead"><b>{selNode.label}</b><button class="ic" onclick={() => (selected = null)} aria-label="Clear selection"><Icon name="close" size={14} /></button></div>
         <p>{selNode.types.join(', ') || 'no PROV type'}</p>
-        <p class="lin"><span class="uu">{lineage.up.size} in its history</span><span class="dd">{lineage.down.size} depend on it</span></p>
+        <p class="lin"><span class="uu">{lineage.up.size} {axis ? 'reachable by arrows' : 'in its history'}</span><span class="dd">{lineage.down.size} {axis ? 'reach this node' : 'depend on it'}</span></p>
         <ul>{#each selFacts as f}<li><button class="lk" onclick={() => onPick?.(f.k)}>{disp(f.s)} {disp(f.p)} {disp(f.o)}</button> <span class="rule">{f.rule === 'asserted' ? 'stated' : f.rule}</span></li>{/each}</ul>
       </div>
     {/if}

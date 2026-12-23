@@ -8,7 +8,8 @@
 
   const courseHash = () => /^#course(?:\/\d+(?:\/\d+)?)?$/.test(location.hash) ? location.hash : '';
   let course = $state(courseHash());
-  let discovery = $state(location.hash === '#discover');
+  const discoveryHash = () => /^#discover(?:\/\d+)?$/.test(location.hash) ? location.hash : '';
+  let discovery = $state(discoveryHash());
   const PROV_BASE = 'https://www.w3.org/ns/prov.ttl';
   let catalog = $state.raw(null), tutorial = $state.raw(null), ix = $state.raw(null);
   let tierId = $state('t0'), lesson = $state(0), err = $state('');
@@ -18,18 +19,39 @@
   // route: #t1-3 = tier 1, lesson 3
   function fromHash() {
     course = courseHash();
-    if (course) { discovery = false; panel = false; return; }
-    discovery = location.hash === '#discover';
+    if (course) { discovery = ''; panel = false; return; }
+    discovery = discoveryHash();
     if (discovery) { panel = false; return; }
     const m = location.hash.match(/^#(t\d+)-(\d+)$/);
-    if (m && catalog?.tutorials.some(t => t.id === m[1])) { tierId = m[1]; lesson = Math.max(0, +m[2] - 1); }
+    if (m && catalog?.tutorials.some(t => t.id === m[1])) {
+      tierId = m[1];
+      const last = tutorial?.id === tierId ? tutorial.lessons.length - 1 : Infinity;
+      lesson = Math.min(last, Math.max(0, +m[2] - 1));
+    }
   }
-  $effect(() => { if (!catalog || course) return; const h = discovery ? '#discover' : `#${tierId}-${lesson + 1}`; if (location.hash !== h) history.replaceState(null, '', h); });
+  $effect(() => { if (!catalog || course) return; const h = discovery || `#${tierId}-${lesson + 1}`; if (location.hash !== h) history.replaceState(null, '', h); });
   $effect(() => {
     if (!catalog) return;
     const id = tierId, meta = catalog.tutorials.find(t => t.id === id);
     if (!cache.has(id)) cache.set(id, loadTutorial(meta));
-    cache.get(id).then(t => { if (tierId === id) tutorial = t; }).catch(e => { cache.delete(id); err = `Could not load ${meta.file}: ${e.message}`; });
+    cache.get(id).then(t => {
+      if (tierId !== id) return;
+      lesson = Math.min(lesson, t.lessons.length - 1);
+      tutorial = t;
+    }).catch(e => { cache.delete(id); err = `Could not load ${meta.file}: ${e.message}`; });
+  });
+
+  function revealTab() {
+    const current = document.querySelector('.tiers .on');
+    if (!current) return;
+    const bar = current.parentElement;
+    const left = current.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+    if (left < 0) bar.scrollLeft += left;
+    else if (left + current.offsetWidth > bar.clientWidth) bar.scrollLeft += left + current.offsetWidth - bar.clientWidth;
+  }
+  $effect(() => {
+    void tierId; void course; void discovery; void catalog;
+    revealTab();
   });
 
   async function digest(text) {
@@ -82,14 +104,14 @@
   init();
 </script>
 
-<svelte:window onhashchange={fromHash} onkeydown={e => { if (e.key === 'Escape') panel = false; }} />
+<svelte:window onresize={revealTab} onhashchange={fromHash} onkeydown={e => { if (e.key === 'Escape') panel = false; }} />
 
 <header>
   <h1><span class="mark" aria-hidden="true"><i class="e"></i><i class="a"></i><i class="g"></i></span>PROV lab</h1>
   <nav class="tiers" aria-label="Tutorials">
-    {#each catalog?.tutorials || [] as t}<button class:on={!course && !discovery && t.id === tierId} aria-current={!course && !discovery && t.id === tierId ? 'page' : undefined} title={t.title} onclick={() => { course = ''; discovery = false; tierId = t.id; lesson = 0; }}>{t.short}</button>{/each}
+    <a href="#course" class:on={!!course} aria-current={course ? 'page' : undefined}>All tutorials</a>
+    {#each catalog?.tutorials || [] as t}<button class:on={!course && !discovery && t.id === tierId} aria-current={!course && !discovery && t.id === tierId ? 'page' : undefined} title={t.title} onclick={() => { location.hash = '#' + t.id + '-1'; fromHash(); }}>{t.short}</button>{/each}
     <a href="#discover" class:on={discovery} aria-current={discovery ? 'page' : undefined}>Discover rewrites</a>
-    <a href="#course" class:on={!!course} aria-current={course ? 'page' : undefined}>Tutorials</a>
   </nav>
   <div class="src">
     <button class="pill" class:bad={!ix} aria-expanded={panel} aria-haspopup="dialog" title={loaded ? `${loaded.label}: ${loaded.triples} triples, ${loaded.terms} terms` : 'Load the PROV ontology'} onclick={() => (panel = !panel)}>
@@ -116,7 +138,7 @@
   {#await import('./components/Course.svelte')}
     <p class="wait">Loading tutorials…</p>
   {:then module}
-    <module.default route={course} />
+    <module.default route={course} {ix} {catalog} />
   {:catch error}
     <p role="alert" class="banner">{error.message}</p>
   {/await}
@@ -124,11 +146,11 @@
   {#await import('./components/Discovery.svelte')}
     <p class="wait">Loading the exercise…</p>
   {:then module}
-    <module.default />
+    <module.default route={discovery} {ix} />
   {:catch error}
     <p class="banner" role="alert">{error.message}</p>
   {/await}
-{:else if !ix || !tutorial}
+{:else if !ix || tutorial?.id !== tierId}
   <p class="wait">{err ? '' : 'Loading the PROV ontology from w3.org'}</p>
 {:else if tutorial.engine === 'reasoner'}
   <OntologyTier {ix} tier={tutorial} bind:lesson />
@@ -169,5 +191,5 @@
   .banner { flex: none; background: var(--bad-soft); margin: 0; padding: 0.4rem 1rem; color: var(--bad); font-size: 0.88rem; }
   .wait { flex: 1; padding: 2.5rem; margin: 0; color: var(--soft); font-family: var(--serif); font-size: 1.15rem; }
   footer { flex: none; padding: 0.16rem 0.9rem; text-align: right; font-size: 0.72rem; color: var(--soft); background: var(--surface); border-top: 1px solid var(--line); }
-  @media (max-width: 1350px) { header { flex-wrap: wrap; } .tiers { order: 3; flex-basis: 100%; } .tiers a:last-child { order: -1; } }
+  @media (max-width: 1350px) { header { flex-wrap: wrap; } .tiers { order: 3; flex-basis: 100%; } }
 </style>
