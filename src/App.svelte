@@ -6,6 +6,9 @@
   import OntologyTier from './components/OntologyTier.svelte';
   import DatasetTier from './components/DatasetTier.svelte';
 
+  const courseHash = () => /^#course(?:\/\d+(?:\/\d+)?)?$/.test(location.hash) ? location.hash : '';
+  let course = $state(courseHash());
+  let discovery = $state(location.hash === '#discover');
   const PROV_BASE = 'https://www.w3.org/ns/prov.ttl';
   let catalog = $state.raw(null), tutorial = $state.raw(null), ix = $state.raw(null);
   let tierId = $state('t0'), lesson = $state(0), err = $state('');
@@ -14,10 +17,14 @@
 
   // route: #t1-3 = tier 1, lesson 3
   function fromHash() {
+    course = courseHash();
+    if (course) { discovery = false; panel = false; return; }
+    discovery = location.hash === '#discover';
+    if (discovery) { panel = false; return; }
     const m = location.hash.match(/^#(t\d+)-(\d+)$/);
     if (m && catalog?.tutorials.some(t => t.id === m[1])) { tierId = m[1]; lesson = Math.max(0, +m[2] - 1); }
   }
-  $effect(() => { if (!catalog) return; const h = `#${tierId}-${lesson + 1}`; if (location.hash !== h) history.replaceState(null, '', h); });
+  $effect(() => { if (!catalog || course) return; const h = discovery ? '#discover' : `#${tierId}-${lesson + 1}`; if (location.hash !== h) history.replaceState(null, '', h); });
   $effect(() => {
     if (!catalog) return;
     const id = tierId, meta = catalog.tutorials.find(t => t.id === id);
@@ -47,7 +54,7 @@
       try { await fetchSource(s, 'default'); err = ''; return; } catch (e) { tried.push(`${s.url}: ${e.message || e}`); }
     }
     err = 'Could not load the ontology. ' + tried.join(' / ') + '. Use the W3C PROV menu to retry or open a local copy.';
-    panel = true;
+    panel = !discovery && !course;
   }
   // an explicit load goes to the network and keeps the current ontology if it fails
   async function reload(s) {
@@ -80,7 +87,9 @@
 <header>
   <h1><span class="mark" aria-hidden="true"><i class="e"></i><i class="a"></i><i class="g"></i></span>PROV lab</h1>
   <nav class="tiers" aria-label="Tutorials">
-    {#each catalog?.tutorials || [] as t}<button class:on={t.id === tierId} aria-current={t.id === tierId ? 'page' : undefined} title={t.title} onclick={() => { tierId = t.id; lesson = 0; }}>{t.short}</button>{/each}
+    {#each catalog?.tutorials || [] as t}<button class:on={!course && !discovery && t.id === tierId} aria-current={!course && !discovery && t.id === tierId ? 'page' : undefined} title={t.title} onclick={() => { course = ''; discovery = false; tierId = t.id; lesson = 0; }}>{t.short}</button>{/each}
+    <a href="#discover" class:on={discovery} aria-current={discovery ? 'page' : undefined}>Discover rewrites</a>
+    <a href="#course" class:on={!!course} aria-current={course ? 'page' : undefined}>Tutorials</a>
   </nav>
   <div class="src">
     <button class="pill" class:bad={!ix} aria-expanded={panel} aria-haspopup="dialog" title={loaded ? `${loaded.label}: ${loaded.triples} triples, ${loaded.terms} terms` : 'Load the PROV ontology'} onclick={() => (panel = !panel)}>
@@ -101,9 +110,25 @@
     {/if}
   </div>
 </header>
-{#if err}<p class="banner">{err}</p>{/if}
+{#if err && !discovery && !course}<p class="banner">{err}</p>{/if}
 
-{#if !ix || !tutorial}
+{#if course}
+  {#await import('./components/Course.svelte')}
+    <p class="wait">Loading tutorials…</p>
+  {:then module}
+    <module.default route={course} />
+  {:catch error}
+    <p role="alert" class="banner">{error.message}</p>
+  {/await}
+{:else if discovery}
+  {#await import('./components/Discovery.svelte')}
+    <p class="wait">Loading the exercise…</p>
+  {:then module}
+    <module.default />
+  {:catch error}
+    <p class="banner" role="alert">{error.message}</p>
+  {/await}
+{:else if !ix || !tutorial}
   <p class="wait">{err ? '' : 'Loading the PROV ontology from w3.org'}</p>
 {:else if tutorial.engine === 'reasoner'}
   <OntologyTier {ix} tier={tutorial} bind:lesson />
@@ -121,11 +146,11 @@
   .mark .e { background: var(--ent); border-radius: 50%; width: 15px; }
   .mark .a { background: var(--act); }
   .mark .g { background: var(--agt); clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%); }
-  .tiers { display: flex; gap: 0.15rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  .tiers button { all: unset; flex: none; cursor: pointer; padding: 0.28rem 0.7rem; border-radius: 4px; font-size: 0.87rem; font-weight: 500; color: #B9C1CD; white-space: nowrap; }
-  .tiers button:hover { color: #fff; background: rgb(255 255 255 / 0.09); }
-  .tiers button.on { background: #fff; color: var(--ink); }
-  .tiers button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+  .tiers { display: flex; gap: 0.15rem; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+  .tiers a, .tiers button { all: unset; flex: none; cursor: pointer; padding: 0.28rem 0.7rem; border-radius: 4px; font-size: 0.87rem; font-weight: 500; color: #B9C1CD; white-space: nowrap; }
+  .tiers a:hover, .tiers button:hover { color: #fff; background: rgb(255 255 255 / 0.09); }
+  .tiers a.on, .tiers button.on { background: #fff; color: var(--ink); }
+  .tiers a:focus-visible, .tiers button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
   .src { position: relative; margin-left: auto; flex: none; display: flex; align-items: center; }
   .pill { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid #566072; border-radius: 4px; background: none; padding: 0.2rem 0.6rem; cursor: pointer; font-size: 0.78rem; font-weight: 500; color: #DDE2E9; white-space: nowrap; }
   .pill:hover { border-color: #fff; color: #fff; }
@@ -144,5 +169,5 @@
   .banner { flex: none; background: var(--bad-soft); margin: 0; padding: 0.4rem 1rem; color: var(--bad); font-size: 0.88rem; }
   .wait { flex: 1; padding: 2.5rem; margin: 0; color: var(--soft); font-family: var(--serif); font-size: 1.15rem; }
   footer { flex: none; padding: 0.16rem 0.9rem; text-align: right; font-size: 0.72rem; color: var(--soft); background: var(--surface); border-top: 1px solid var(--line); }
-  @media (max-width: 620px) { header { flex-wrap: wrap; } .tiers { order: 3; flex-basis: 100%; } }
+  @media (max-width: 1350px) { header { flex-wrap: wrap; } .tiers { order: 3; flex-basis: 100%; } .tiers a:last-child { order: -1; } }
 </style>

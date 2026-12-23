@@ -1,6 +1,11 @@
 # PROV lab
 
-Exploring the W3C PROV ontology (PROV-O).                    
+[Code, data and provenance](COURSE.md) adds 16 tutorials, 124 questions and a graded workload exercise. Open **Tutorials** or use `#course`.
+
+Exploring the W3C PROV ontology (PROV-O).
+
+[Discover rewrites](DISCOVERY.md) runs a local experiment on editable Substrait plans.
+It compares discovery using JavaScript, RDF and RDF with PROV. Open `#discover` in the app.
                                        
 We use it to look at data lineage, code as a graph, find avenues of optimization.     
                      

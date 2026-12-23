@@ -15,7 +15,7 @@
      "label": "Change graph: proposals and decisions"
     }
    ],
-   "body": "<p>PROV records what happened. A proposed rewrite has not happened, so this graph models it as a <code>prov:Plan</code>, never as a <code>prov:Activity</code>. It becomes trustworthy only when activities that test it generate evidence.</p>\n<p>Each proposal that was run is a revision of a baseline pipeline, and a decision entity says what the evidence supported. One proposal here is a hand-written idea with no code that was never run. It names only a target pipeline and a rewrite rule, and it has no decision, and that absence is information: an unvalidated idea must not be reported as a saving.</p>",
+   "body": "<p>This lesson queries recorded Spark experiments. The case file supplies the candidate edits. To find rewrites from a new plan, open <a href=\"#discover\">Discover rewrites</a>.</p>\n<p>A proposed rewrite has not happened, so this graph models it as a <code>prov:Plan</code>, never as a <code>prov:Activity</code>. It becomes trustworthy only when activities that test it generate evidence.</p>\n<p>Each proposal that was run is a revision of a baseline pipeline, and a decision entity says what the evidence supported. One proposal here is a hand-written idea with no code that was never run. It names only a target pipeline and a rewrite rule, and it has no decision, and that absence is information: an unvalidated idea must not be reported as a saving.</p>",
    "exercises": [
     {
      "prompt": "List every change proposal with its decision status. Use OPTIONAL so a proposal without a decision still appears.",
@@ -442,7 +442,7 @@
      "label": "Change graph: proposals and decisions"
     }
    ],
-   "body": "<p>Bring the evidence together into a change recommendation. A candidate is ready to ship only if its decision is <code>accepted</code> and its improvement also holds under default settings.</p>\n<p>The candidates left out belong in the report too, with their reasons, because the reasons call for different actions: a wrong output is a defect, a type change needs approval, and an unproven speedup may deserve another measurement. Each shipped change also needs a rollback target, and <code>prov:wasRevisionOf</code> already records it.</p>",
+   "body": "<p>These queries read existing decisions. The exercise selects candidates with <code>accepted</code> status and a measured win under the recorded default configuration. The results apply to that workload and environment.</p>\n<p>The candidates left out belong in the report too, with their reasons, because the reasons call for different actions: a wrong output is a defect, a type change needs approval, and an unproven speedup may deserve another measurement. <code>prov:wasRevisionOf</code> identifies a predecessor. Check schema, state and deployment compatibility before using it for rollback.</p>",
    "exercises": [
     {
      "prompt": "Ship list: return accepted candidates that hold under defaults, with their median milliseconds saved under defaults.",
@@ -453,7 +453,7 @@
      "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?status ?reason ?holds WHERE { ?d pl:about ?candidate ; pl:status ?status ; pl:reason ?reason ; pl:holdsUnderDefaults ?holds FILTER(?status != \"accepted\" || ?holds = false) }"
     },
     {
-     "prompt": "Rollback plan: for each candidate on the ship list, return the baseline it revises.",
+     "prompt": "For each selected candidate, return the baseline it revises.",
      "ref": "PREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX pl:   <urn:provlab:vocab#>\nPREFIX :     <urn:provlab:t7#>\nSELECT ?candidate ?rollback WHERE { ?d pl:about ?candidate ; pl:status \"accepted\" ; pl:holdsUnderDefaults true . ?candidate prov:wasRevisionOf ?rollback }"
     }
    ],
@@ -468,7 +468,7 @@
     "answer": 1,
     "why": "join_strategy was accepted in isolation but does not hold under defaults. The UDF needs approval, three others were rejected, and shuffle_partitions was never run or decided."
    },
-   "takeaway": "You can write a change recommendation with evidence, rejected alternatives and a rollback target."
+   "takeaway": "You can write a change recommendation with evidence, rejected alternatives and a baseline for rollback assessment."
   }
  ]
 }

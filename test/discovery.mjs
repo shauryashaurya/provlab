@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import ox from 'oxigraph';
+import { compile, decode, example, newCase, parse } from '../src/lib/discovery/plan.js';
+import { directSearch, facts, graphSearch, previousEvidence, queries } from '../src/lib/discovery/graph.js';
+import { compareOutputs, execute, experiment, rewrite } from '../src/lib/discovery/experiment.js';
+
+const run = (x, previous, selection) => experiment(ox, JSON.stringify(x), previous, selection);
+const fresh = () => structuredClone(example);
+test('discover all six rules from an uncaptured batch and execute the result', async () => {
+  const r = await run(example);
+  assert.deepEqual(r.candidate.decisions.map(d => d.rule).sort(), Object.keys(queries).sort());
+  assert.deepEqual(r.after[0], { table: 'sales', join: false, partitions: [4], expressions: [['*', 'x', 3], 105], emit: [0, 2, 2, 3] });
+  assert.deepEqual(r.execution.result.original.work, { scans: 3, comparisons: 9, routedRows: 6, arithmetic: 15 });
+  assert.deepEqual(r.execution.result.rewritten.work, { scans: 1, comparisons: 0, routedRows: 3, arithmetic: 6 });
+  assert.deepEqual(r.execution.result.rewritten.outputs[0], [[1, 12, 12, 105], [2, 21, 21, 105], [3, -6, -6, 105]]);
+  assert.equal(r.equal, true);
+  assert.equal(previousEvidence(ox, r).length, 2);
+  assert.equal(r.search.samples.rdf.length, 6);
+  assert.equal(r.execution.samples.original.length, 8);
+  const replay = await run({ tables: r.tables, plans: r.plans });
+  assert.deepEqual(replay.candidate, r.candidate);
+});
+test('history reuses a table check across code changes and invalidates it after a row edit', async () => {
+  const a = await run(example);
+  const doc = fresh();
+  doc.pipelines[1].expressions[0][2] = 43;
+  const b = await run(doc, a);
+  assert.equal(b.history.filter(h => h.scope === 'Out of scope').length, 1);
+  assert.ok(b.checks.every(c => c.reusedFrom));
+  doc.tables.sales.push([1, 9]);
+  const c = await run(doc, b);
+  assert.ok(c.checks.every(check => !check.unique && !check.reusedFrom));
+  assert.ok(c.history.every(h => h.scope === 'Out of scope'));
+  assert.ok(c.after[0].join && c.equal);
+  assert.deepEqual([c.blocked[0].before, c.blocked[0].after], [6, 4]);
+  const d = await run(doc, c);
+  assert.ok(d.checks[0].reusedFrom && d.after[0].join);
+  await assert.rejects(run(doc, { ...a, records: [] }), /disagree/);
+});
+test('no match, empty input, repeated slots and a new table name', async () => {
+  const p = { table: 't3', partitions: [1, 2], join: false, expressions: [['*', 3, 'id']], emit: [2, 2, 1] };
+  const doc = { pipelines: [p], tables: { t3: [] } };
+  assert.equal((await run(doc)).outcome, 'No change');
+  p.expressions.push(['*', 2147483647, 2]);
+  p.emit.push(3);
+  assert.match((await run(doc)).candidate.decisions[0].status, /overflow/);
+  doc.tables.t3.push([1, 2]);
+  await assert.rejects(run(doc), /overflow/);
+});
+test('generated plans fit the profile and give the same results without PROV', async () => {
+  let seed = 77;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 5; i++) {
+    const doc = newCase(random);
+    const result = await run(doc);
+    assert.ok(result.equal);
+    assert.deepEqual(result.control.comparison, result.comparison);
+    assert.equal(result.plans[0].extensions[2].extensionFunction.name, 'equal:any_any');
+  }
+});
+test('unsupported semantics fail closed', async () => {
+  const plan = compile(example.pipelines[1]);
+  plan.relations[0].root.input.project.input.read.filter = { literal: { boolean: false } };
+  assert.throws(() => decode(plan), /Unsupported/);
+  for (const patch of [{ emit: [-1] }, { table: 'missing' }, { partitions: [1.5] }, { join: null },
+    { expressions: [['/', 'id', 0]] }, { expressions: [['+', 'z', 1]] }, { candidates: ['unused'] }]) {
+    const doc = fresh();
+    Object.assign(doc.pipelines[0], patch);
+    assert.throws(() => parse(JSON.stringify(doc)));
+  }
+  await assert.rejects(run({ ...example, tables: { sales: [[null, 1]] } }), /signed/);
+  assert.equal(compareOutputs([[[0], [0]]], [[[0]]])[0].equal, false);
+  assert.equal(compareOutputs([[[0], [1]]], [[[1], [0]]])[0].equal, true);
+});
+test('all rule selections preserve outputs for new inputs, including overlapping matches', () => {
+  const ps = fresh().pipelines;
+  ps[0].expressions = [['+', 7, 3], ['+', 7, 3], 10, ['+', 7, 3], ['*', 'id', 'x']];
+  ps[0].emit = [5, 3, 6, 3, 0, 4];
+  const hits = graphSearch(ox, facts(ps)).hits;
+  const key = xs => xs.map(x => JSON.stringify(x)).sort();
+  assert.deepEqual(key(hits), key(directSearch(ps)));
+  for (const sales of [[], [[-1, 4], [3, -2]], [[1, 0], [1, 3]]]) {
+    const tables = { sales };
+    const before = execute(ps, tables);
+    const unique = new Set(sales.map(a => a[0])).size === sales.length;
+    for (let mask = 0; mask < 64; mask++) {
+      const selected = Object.keys(queries).filter((_, i) => mask & (1 << i));
+      const r = rewrite(ps, hits, [unique, unique], selected);
+      const next = execute(r.plans.map(decode), tables, r.shared);
+      assert.ok(compareOutputs(before.outputs, next.outputs).every(c => c.equal));
+    }
+  }
+});

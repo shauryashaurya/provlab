@@ -10,7 +10,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:content": "node test/grader.mjs && node test/schemas.mjs && node test/structure.mjs && node test/optimize.mjs && node test/verify-content.mjs",
+    "test:course": "node --test test/course.mjs",
+    "test:course:browser": "npm run build && python3 test/course.py",
+    "test:discovery": "node --test test/discovery.mjs",
+    "test:content": "node --test test/discovery.mjs test/course.mjs && node test/grader.mjs && node test/schemas.mjs && node test/structure.mjs && node test/optimize.mjs && node test/verify-content.mjs",
     "test:e2e": "npm run build && python3 test/e2e.py"
   },
   "devDependencies": {

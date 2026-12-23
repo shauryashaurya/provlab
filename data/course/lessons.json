@@ -1,0 +1,1494 @@
+[
+ {
+  "title": "Plans and executions",
+  "section": "Representation",
+  "goal": "Trace one result to a specific plan and input. Identify which facts would be missing if only source code survived.",
+  "task": "Switch versions of p01. Compare the predicate, output groups and source text. Use the graph to identify the recorded input.",
+  "lessons": [
+   {
+    "title": "Source code and identity",
+    "case": "A developer saves two different queries to report.sql. Both captures use the same path. A path alone cannot distinguish the contents.",
+    "question": "What should a test report identify?",
+    "options": [
+     "The file name alone",
+     "The exact revision and file content"
+    ],
+    "answer": 1,
+    "why": "Store a content identifier with the revision. A path can be reused after an edit."
+   },
+   {
+    "title": "Static operations",
+    "case": "The expression amount × rate appears once in a loop. A run with three rows evaluates it three times. Another run has no rows.",
+    "question": "How many evaluations occur in the second run?",
+    "options": [
+     "Zero",
+     "One"
+    ],
+    "answer": 0,
+    "why": "The source operation exists independently of how often a run evaluates it."
+   },
+   {
+    "title": "Possible inputs",
+    "case": "A branch reads either the domestic rate or the export rate. The input flag is unknown during extraction.",
+    "question": "Which inputs belong in a conservative dependency set?",
+    "options": [
+     "Both rates and the flag",
+     "Only the rate seen yesterday"
+    ],
+    "answer": 0,
+    "why": "A later flag value can select the other rate. Omitting the flag loses a control dependency."
+   },
+   {
+    "title": "Observed inputs",
+    "case": "A trace records the domestic branch for order 42. It includes the flag and the version of the domestic rate table.",
+    "question": "Does this trace rule out an export order tomorrow?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "The observation applies to order 42 and that execution. The other branch remains reachable."
+   },
+   {
+    "title": "Conditional execution",
+    "case": "The statement if amount > 0 then bill(amount) runs with amount = 0. The condition is evaluated and the body is skipped.",
+    "question": "Which event can the trace report?",
+    "options": [
+     "Execution of bill",
+     "Evaluation of the condition"
+    ],
+    "answer": 1,
+    "why": "The guard ran. Recording the call as executed would invent an event."
+   },
+   {
+    "title": "Repeated execution",
+    "case": "A batch processes the same order twice after a retry. A trace keyed only by order id overwrites the first attempt.",
+    "question": "Which key separates the attempts?",
+    "options": [
+     "Order id alone",
+     "Run id and attempt number"
+    ],
+    "answer": 1,
+    "why": "Use separate activity identifiers even if the plan and the input remain the same."
+   },
+   {
+    "title": "Incomplete runs",
+    "case": "A task writes a temporary file then fails before publishing its output. Downstream readers see only committed files.",
+    "question": "Which output can be attributed to that attempt?",
+    "options": [
+     "A published report",
+     "The temporary file"
+    ],
+    "answer": 1,
+    "why": "A failed activity can generate an entity. Publication requires its own evidence."
+   },
+   {
+    "title": "One plan, many runs",
+    "case": "A single SQL definition runs on Monday and Tuesday against different snapshots. The definition is unchanged.",
+    "question": "How many plan identities are required here?",
+    "options": [
+     "One",
+     "Two"
+    ],
+    "answer": 0,
+    "why": "Both runs can reference the same plan. Record different activities and snapshots."
+   },
+   {
+    "title": "Planned and executed operators",
+    "case": "The planner proposes a sort-merge join. The runtime trace shows a broadcast join after observing a small build side.",
+    "question": "Which strategy belongs in the execution record?",
+    "options": [
+     "Sort-merge",
+     "Broadcast"
+    ],
+    "answer": 1,
+    "why": "Preserve the initial choice separately so the plan change remains visible."
+   },
+   {
+    "title": "Reconstruct a result",
+    "case": "A report points to a producing run. That run used an input snapshot and a versioned plan. Start at the result and follow the edges backwards.",
+    "question": "Which path reaches its inputs?",
+    "options": [
+     "wasGeneratedBy then used",
+     "used then wasGeneratedBy"
+    ],
+    "answer": 0,
+    "why": "The output identifies its producer. The producer identifies the entities it used. Try the evidence query below."
+   }
+  ]
+ },
+ {
+  "title": "Relational algebra with Substrait",
+  "section": "Representation",
+  "goal": "Read the fields of a Substrait 0.58 plan. Compare one grouped sum across SQLite, Polars and PySpark.",
+  "task": "Inspect p00 version 2. Locate the grouping field and the sum argument in the JSON. Compare all three output arrays.",
+  "lessons": [
+   {
+    "title": "Relations and schemas",
+    "case": "An orders record has columns customer, region, amount, status and note. The first field has ordinal zero.",
+    "question": "Which field is at ordinal 2?",
+    "options": [
+     "amount",
+     "region"
+    ],
+    "answer": 0,
+    "why": "Ordinals count from zero within the input schema of the current operator."
+   },
+   {
+    "title": "Named reads",
+    "case": "A ReadRel names orders_0. Two catalogues resolve this name to different datasets.",
+    "question": "What must also be fixed for reuse?",
+    "options": [
+     "The resolved source and snapshot",
+     "Only the displayed name"
+    ],
+    "answer": 0,
+    "why": "Bind names to a catalogue and data version. The course fixture resolves them to one immutable row array."
+   },
+   {
+    "title": "Field references",
+    "case": "A projection returns amount before customer. The following filter reads position zero of the new relation.",
+    "question": "What does that position mean now?",
+    "options": [
+     "amount",
+     "customer"
+    ],
+    "answer": 0,
+    "why": "Resolve the reference against the preceding relation. Reusing an ordinal from the original schema can silently change a query."
+   },
+   {
+    "title": "Project and emit",
+    "case": "A Project receives two fields and appends one calculated value. Its emit mapping is [2, 0, 2].",
+    "question": "How many fields leave the projection?",
+    "options": [
+     "Three",
+     "Two"
+    ],
+    "answer": 0,
+    "why": "The same calculated field is emitted twice. Removing a calculation must preserve the requested positions."
+   },
+   {
+    "title": "Filter",
+    "case": "The recorded filter compares status with 1. The five fields retain their positions. Rows failing the condition leave the relation.",
+    "question": "What can change at this stage?",
+    "options": [
+     "Row count",
+     "The ordinal of amount"
+    ],
+    "answer": 0,
+    "why": "The course filter uses a direct output mapping. A separate projection would be needed to change column order."
+   },
+   {
+    "title": "Grouping",
+    "case": "Input pairs (customer, amount) are (1,5), (1,7), (2,4). Group by customer and sum amount.",
+    "question": "What is the total for customer 1?",
+    "options": [
+     "12",
+     "5"
+    ],
+    "answer": 0,
+    "why": "Both rows contribute. Grouping aggregates repeated keys without discarding repeated values."
+   },
+   {
+    "title": "Join multiplicity",
+    "case": "Two rows on the left and three on the right share the same non-null join key. No other rows match.",
+    "question": "How many rows does the inner join emit?",
+    "options": [
+     "Six",
+     "Three"
+    ],
+    "answer": 0,
+    "why": "Each left row matches each right row. A key constraint can change the bound."
+   },
+   {
+    "title": "Ordering and partitions",
+    "case": "Hash partitioning sends equal customer keys to the same bucket. A consumer reads the buckets in arbitrary order.",
+    "question": "Does this guarantee sorted output?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Grouping keys together provides distribution. A global order needs an ordering guarantee."
+   },
+   {
+    "title": "Extensions",
+    "case": "A scalar function has reference 1. The plan binds that anchor to equal:any_any and declares the comparison extension.",
+    "question": "Where is the operation identified?",
+    "options": [
+     "The plan’s function and extension declarations",
+     "The anchor number by itself"
+    ],
+    "answer": 0,
+    "why": "Anchors are local to a plan. Resolve each reference before comparing functions across plans."
+   },
+   {
+    "title": "Type and null behaviour",
+    "case": "The fixture sums required i32 inputs into nullable i64. A different source allows null amounts and an all-null group.",
+    "question": "Can the earlier comparison settle the all-null case?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "The fixture exercises required integers. Check null propagation, accumulation width and empty groups separately."
+   },
+   {
+    "title": "Framework mapping",
+    "case": "A SQL GROUP BY and a Polars group_by can express the same calculation. The Polars source explicitly widens amount before summing.",
+    "question": "What should be compared first?",
+    "options": [
+     "The spelling of the method names",
+     "Resolved grouping, filter and aggregate semantics"
+    ],
+    "answer": 1,
+    "why": "A common description is useful only after checking the source operations and types. These plans were constructed from the fixture definitions."
+   },
+   {
+    "title": "Comparing plans",
+    "case": "Two plans have the same Read and Filter. One groups by customer. The other groups by region.",
+    "question": "What can be considered for sharing?",
+    "options": [
+     "The filtered rows",
+     "The final grouped result"
+    ],
+    "answer": 0,
+    "why": "The common input ends before the grouping operation. Distinct keys generally give different totals."
+   },
+   {
+    "title": "Plan provenance",
+    "case": "An exporter changes its translation of a cast. Both translations start from the same source text.",
+    "question": "What distinguishes the two generated plans?",
+    "options": [
+     "Exporter version and generated plan content",
+     "Source path alone"
+    ],
+    "answer": 0,
+    "why": "Record the translation activity and retain its output. A source revision cannot identify which translation was used."
+   },
+   {
+    "title": "Cross-engine comparison",
+    "case": "Compare p00 version 2 in the three engines. The collector sorts output pairs by key before comparing them.",
+    "question": "What does agreement establish?",
+    "options": [
+     "Equal grouped results on this snapshot",
+     "Universal equivalence of all three engines"
+    ],
+    "answer": 0,
+    "why": "Different null handling or integer limits could matter on another input. The captured result has a limited scope."
+   }
+  ]
+ },
+ {
+  "title": "Program dependencies",
+  "section": "Representation",
+  "goal": "Follow values through branches and assignments. Check the effects that must survive a rewrite.",
+  "task": "Edit the starting value and divisor. Compare deleting an unused division with reusing a product after reassignment.",
+  "lessons": [
+   {
+    "title": "Definitions and uses",
+    "case": "The statement x = a + 1 defines x. The next statement y = x × 2 reads it.",
+    "question": "Which definition reaches the multiplication?",
+    "options": [
+     "The assignment to y",
+     "The assignment to x"
+    ],
+    "answer": 1,
+    "why": "The right-hand expression consumes the current binding before y receives a value."
+   },
+   {
+    "title": "Single static assignment",
+    "case": "For x = 3 followed by x = x + 1, use x0 = 3 and x1 = x0 + 1.",
+    "question": "Which value does the addition read?",
+    "options": [
+     "x0",
+     "x1"
+    ],
+    "answer": 0,
+    "why": "Each definition has a distinct name. The second definition consumes the earlier value."
+   },
+   {
+    "title": "Reaching definitions",
+    "case": "Two branches assign price and both reach a common return. The flag is unknown.",
+    "question": "How many definitions can reach the return?",
+    "options": [
+     "Two",
+     "One"
+    ],
+    "answer": 0,
+    "why": "A merge must select the value supplied by the executed predecessor."
+   },
+   {
+    "title": "Control flow",
+    "case": "After a conditional, the true path returns immediately. The false path proceeds to a call.",
+    "question": "Which path reaches the call?",
+    "options": [
+     "Both paths",
+     "Only the false path"
+    ],
+    "answer": 1,
+    "why": "Return ends that invocation. A graph that links it to the next statement adds an impossible path."
+   },
+   {
+    "title": "Control dependence",
+    "case": "A discount is applied only when eligible is true. The formula reads price and rate.",
+    "question": "Can changing eligible change the output?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 1,
+    "why": "A control input determines whether the calculation contributes even when it is absent from the arithmetic."
+   },
+   {
+    "title": "Dominance",
+    "case": "A definition occurs only in the true arm. A later expression occurs after both arms merge.",
+    "question": "Does that definition dominate the expression?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Dominance requires the definition to lie on every path from entry to the use. The false arm bypasses it."
+   },
+   {
+    "title": "Data dependence",
+    "case": "The calculation t = x × 10 precedes x = x + 1 and u = x × 10.",
+    "question": "May u always reuse t?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "The two expressions consume distinct definitions. For x = 2 they produce 20 and 30."
+   },
+   {
+    "title": "Aliasing",
+    "case": "Variables a and b refer to the same list. The code reads a[0], writes b[0], then reads a[0] again.",
+    "question": "Can the first read always replace the second?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "The write reaches the same storage through another name. An alias check is necessary."
+   },
+   {
+    "title": "Side effects",
+    "case": "A call returns a value that no later statement reads. The call also writes a log record required by the caller.",
+    "question": "May the whole call be removed?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "Liveness of the returned value says nothing about a required external effect."
+   },
+   {
+    "title": "Exceptions",
+    "case": "A statement evaluates 10 // d and discards the answer. The input permits d = 0.",
+    "question": "Which input exposes the unsafe deletion?",
+    "options": [
+     "2",
+     "0"
+    ],
+    "answer": 1,
+    "why": "At zero the original raises an exception. Deleting the statement allows the return to proceed."
+   },
+   {
+    "title": "Loop-carried values",
+    "case": "A running total is updated on each row. The next iteration reads the previous total.",
+    "question": "Can iterations write the same accumulator independently?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "A reduction needs a valid combination rule and an appropriate arithmetic model. An arbitrary update cannot be reordered."
+   },
+   {
+    "title": "Backward slicing",
+    "case": "A return reads total. A guard controls whether total changes. An unrelated logging call is also present.",
+    "question": "Which input must the value slice include?",
+    "options": [
+     "Only operands in the final addition",
+     "The guard"
+    ],
+    "answer": 1,
+    "why": "Traverse data and control edges. Check logging separately when preserving observable effects."
+   },
+   {
+    "title": "Check a deletion",
+    "case": "A program computes a pure unused integer product, then an unused division by a variable divisor, then returns 3.",
+    "question": "Which deletion is justified with unrestricted divisors?",
+    "options": [
+     "The product only",
+     "Both computations"
+    ],
+    "answer": 0,
+    "why": "In the stated integer model multiplication is total. Division requires proof of a nonzero divisor or preservation of the exception."
+   }
+  ]
+ },
+ {
+  "title": "Cross-pipeline optimisation",
+  "section": "Discovery",
+  "goal": "Find the exact boundary where two consumers can share computation. Check data, access, timing and cost separately.",
+  "task": "Compare orders_0, orders_2, orders_3, orders_5 and orders_6. Explain each rejection before changing the write cost.",
+  "lessons": [
+   {
+    "title": "Repeated reads",
+    "case": "Two independently scheduled jobs read orders_0. The table name matches in both definitions.",
+    "question": "What have you established?",
+    "options": [
+     "A candidate for further checks",
+     "A guaranteed saving"
+    ],
+    "answer": 0,
+    "why": "The jobs could resolve different snapshots or run too far apart to reuse one result."
+   },
+   {
+    "title": "Repeated expressions",
+    "case": "Two pipelines multiply the amount by the same literal. One reads gross amount and one reads net amount.",
+    "question": "Is matching expression text sufficient?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Compare the input bindings, types and operation semantics. Similar strings can refer to different columns."
+   },
+   {
+    "title": "Equivalent filters",
+    "case": "One filter is status = 1 and another is 1 = status. Both use required integers and pure equality.",
+    "question": "Can the comparison be normalised?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 1,
+    "why": "Integer equality is symmetric. The course matcher conservatively compares the generated canonical filter shape."
+   },
+   {
+    "title": "Common subplans",
+    "case": "Two jobs read the same rows and filter on identical status. They group by different fields.",
+    "question": "Where is the latest shared boundary?",
+    "options": [
+     "After filtering",
+     "After grouping"
+    ],
+    "answer": 0,
+    "why": "The grouping key changes which rows contribute to each total. Preserve each consumer’s aggregation."
+   },
+   {
+    "title": "Repeated joins",
+    "case": "Two reports join orders to customers. One requires unmatched orders and the other drops them.",
+    "question": "Can the final joined rows be treated as identical?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "An outer join may emit additional rows. A common source does not guarantee a common join result."
+   },
+   {
+    "title": "Snapshot identity",
+    "case": "A correction arrives after the morning run. The evening report requires corrected amounts.",
+    "question": "Can it reuse the old filtered rows unchanged?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "The cached rows represent an earlier snapshot. Refresh affected inputs before reuse."
+   },
+   {
+    "title": "Access scope",
+    "case": "An internal job and a restricted job have identical filters. The exercise requires the same access scope for sharing.",
+    "question": "What is the decision under this policy?",
+    "options": [
+     "Keep separate",
+     "Share"
+    ],
+    "answer": 0,
+    "why": "Identical rows do not grant permission to reuse an artifact across the defined boundary."
+   },
+   {
+    "title": "Materialisation cost",
+    "case": "Two full scans of 24 rows cost 48 units. Keeping 12 rows costs one write and two reads at 0.25 each per row after one scan.",
+    "question": "What is the shared cost?",
+    "options": [
+     "42 units",
+     "30 units"
+    ],
+    "answer": 0,
+    "why": "The model charges 24 + 12 × (1 + 2 × 0.25). Aggregation is unchanged on both sides."
+   },
+   {
+    "title": "Cache or recompute",
+    "case": "A filter keeps all 24 rows. Use the same costs and two consumers.",
+    "question": "Which option costs less?",
+    "options": [
+     "A shared copy",
+     "Two scans"
+    ],
+    "answer": 1,
+    "why": "The copy costs 60 units against 48. Sharing may add work when a filter is unselective."
+   },
+   {
+    "title": "Combined workload",
+    "case": "Building an intermediate takes 5 units. Each of three readers saves 2 units. The result lasts for all three.",
+    "question": "What is the net saving?",
+    "options": [
+     "6 units",
+     "1 unit"
+    ],
+    "answer": 1,
+    "why": "Charge the build once against all eligible consumers. Count expired or incompatible reads separately."
+   },
+   {
+    "title": "Consumers of a shared result",
+    "case": "A materialised filter serves two reports. A correction changes the filter condition.",
+    "question": "Which consumers require a review?",
+    "options": [
+     "Both reports",
+     "Only the report that paid for creation"
+    ],
+    "answer": 0,
+    "why": "Trace downstream use from the changed artifact. A report can be affected regardless of who produced it."
+   },
+   {
+    "title": "Decide across pipelines",
+    "case": "Six pairs have compatible source, predicate, access and refresh windows in version 2. One pair keeps every row.",
+    "question": "At default costs how many pairs should share?",
+    "options": [
+     "Five",
+     "Six"
+    ],
+    "answer": 0,
+    "why": "The extra copy for orders_6 costs more than the avoided scan. Inspect the other rejections in the experiment."
+   }
+  ]
+ },
+ {
+  "title": "Incremental computation",
+  "section": "History",
+  "goal": "Compare full recomputation with table and partition reuse. Check every result against a fresh run.",
+  "task": "Change note, region and amount separately. Delete the first row and inspect which blocks move. Disable complete lineage.",
+  "lessons": [
+   {
+    "title": "Dataset versions",
+    "case": "A Monday snapshot remains queryable after an update on Tuesday.",
+    "question": "Should both versions use the same immutable identifier?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "A stable table name can refer to both. Each preserved state needs a distinct identity."
+   },
+   {
+    "title": "Content comparisons",
+    "case": "An export is copied to a new file name with exactly the same rows, schema and ordering.",
+    "question": "What can a content check establish?",
+    "options": [
+     "Every execution environment matches",
+     "The compared content matches"
+    ],
+    "answer": 1,
+    "why": "Reuse still depends on the plan and context. This exercise compares the projected rows exactly."
+   },
+   {
+    "title": "Dependency traversal",
+    "case": "A source feeds a filtered table. The filtered table feeds two aggregates.",
+    "question": "How many downstream computed objects may change?",
+    "options": [
+     "Three",
+     "One"
+    ],
+    "answer": 0,
+    "why": "Follow dependencies through intermediate results to both aggregates."
+   },
+   {
+    "title": "Forward impact",
+    "case": "A report references revenue and tax totals. A change affects only tax.",
+    "question": "Which direction identifies affected reports?",
+    "options": [
+     "From the input to its creator",
+     "From the changed input to consumers"
+    ],
+    "answer": 1,
+    "why": "Walk the reverse of a result-to-input relation to find downstream use."
+   },
+   {
+    "title": "Column changes",
+    "case": "A note changes. Both plans read only the key, amount and status. There are no hidden reads.",
+    "question": "How many aggregates must be recomputed?",
+    "options": [
+     "Two",
+     "Zero"
+    ],
+    "answer": 1,
+    "why": "A complete read set excludes note. A table-level strategy will still revisit both consumers."
+   },
+   {
+    "title": "Partition changes",
+    "case": "Rows 0–11 form the first block. A single amount at row zero changes and every row keeps its position.",
+    "question": "How many blocks per dependent plan changed?",
+    "options": [
+     "Two",
+     "One"
+    ],
+    "answer": 1,
+    "why": "Only the first block needs a new partial sum. Merge it with the unchanged second block."
+   },
+   {
+    "title": "Determinism",
+    "case": "A calculation includes the current clock time without recording it. The input table is unchanged.",
+    "question": "Is table equality sufficient for reuse?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Time is another input. Capture it as part of the key or disable reuse for the calculation."
+   },
+   {
+    "title": "Reusable partials",
+    "case": "A query needs the mean over two blocks containing different numbers of values.",
+    "question": "Which partial state supports an exact combined mean?",
+    "options": [
+     "Mean alone",
+     "Sum and count"
+    ],
+    "answer": 1,
+    "why": "Add the sums and the counts before dividing. Averaging the two means gives unequal observations the wrong weight."
+   },
+   {
+    "title": "Stale results",
+    "case": "The grouping column changes from customer to region. Input rows stay identical.",
+    "question": "Can the prior customer totals be reused as region totals?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "Include the operation and key in the cache scope. Projected input equality assumes an unchanged plan."
+   },
+   {
+    "title": "Incremental sums",
+    "case": "A recorded amount of 10 is corrected to 13. Its group stays the same.",
+    "question": "How much should the total change?",
+    "options": [
+     "3",
+     "13"
+    ],
+    "answer": 0,
+    "why": "Remove the previous contribution before adding the new amount. Recomputing the block is another correct approach."
+   },
+   {
+    "title": "Late corrections",
+    "case": "A row changes customer from A to B after aggregation.",
+    "question": "Which groups can change?",
+    "options": [
+     "Only B",
+     "Both A and B"
+    ],
+    "answer": 1,
+    "why": "A loses the old contribution and B gains the new one. Updating only the destination leaves an overcount."
+   },
+   {
+    "title": "Choose a refresh strategy",
+    "case": "A source changes and the extractor cannot enumerate columns read by a function. Table dependencies are complete.",
+    "question": "Which reuse boundary is defensible here?",
+    "options": [
+     "Reuse other tables only",
+     "Ignore edits to unrecorded columns"
+    ],
+    "answer": 0,
+    "why": "The conservative fallback reruns the affected table. Compare its output with a full run."
+   }
+  ]
+ },
+ {
+  "title": "Evidence reuse and invalidation",
+  "section": "History",
+  "goal": "Decide which earlier checks still apply after a change. Keep proof, test and measurement scopes separate.",
+  "task": "Select a change to the input, engine, policy or rewrite. Trace each invalidated claim to the changed fact.",
+  "lessons": [
+   {
+    "title": "Claim identity",
+    "case": "A candidate matches baseline A on snapshot 17. Its next comparison uses baseline B.",
+    "question": "Is the original comparison about this new pair?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "The baseline and candidate jointly identify the comparison. A candidate id alone is ambiguous."
+   },
+   {
+    "title": "Assumption identity",
+    "case": "A rewrite assumes all customer ids are unique. A replacement contract requires uniqueness only within each region.",
+    "question": "Is the original precondition guaranteed?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Two regions may contain the same id. The required key and scope are part of the assumption."
+   },
+   {
+    "title": "Link evidence",
+    "case": "A decision used two test reports and a policy. One report is withdrawn.",
+    "question": "How can you locate affected decisions?",
+    "options": [
+     "Follow use of the withdrawn report",
+     "Find all reports with the same date"
+    ],
+    "answer": 0,
+    "why": "Explicit evidence links identify the dependent decisions even when many reports share a timestamp."
+   },
+   {
+    "title": "Proof and timing",
+    "case": "A proof assumes exact integer arithmetic. A benchmark uses eight workers. The cluster changes to four workers without changing integer semantics.",
+    "question": "Which evidence needs a new run?",
+    "options": [
+     "The benchmark",
+     "The arithmetic proof solely because worker count changed"
+    ],
+    "answer": 0,
+    "why": "The model proof does not depend on worker count in this example. Runtime depends on resources."
+   },
+   {
+    "title": "Changed inputs",
+    "case": "One new order duplicates an existing key. The original uniqueness check covered the earlier rows.",
+    "question": "Can the old check still justify join removal?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "The snapshot changed. Recheck the key and block the rewrite on the duplicate."
+   },
+   {
+    "title": "Propagating invalidation",
+    "case": "A test relies on an incorrect oracle. A decision relies on that test.",
+    "question": "What needs review?",
+    "options": [
+     "The test and its dependent decision",
+     "Only the oracle"
+    ],
+    "answer": 0,
+    "why": "An invalid premise affects the evidence produced with it and the decisions using that evidence."
+   },
+   {
+    "title": "Minimal rechecking",
+    "case": "An approval policy changes its minimum benefit from 5% to 10%. The code, rows and timing method stay fixed.",
+    "question": "What should be repeated first?",
+    "options": [
+     "The decision calculation",
+     "Every original measurement"
+    ],
+    "answer": 0,
+    "why": "If the original measurements remain applicable they can be evaluated under the new policy."
+   },
+   {
+    "title": "Conflicting evidence",
+    "case": "Two reports for the same scope claim opposite output comparisons.",
+    "question": "What should the system do?",
+    "options": [
+     "Keep whichever report is newer",
+     "Suspend acceptance and investigate"
+    ],
+    "answer": 1,
+    "why": "A later timestamp alone cannot resolve inconsistent evidence. Inspect inputs, tools and recorded outputs."
+   },
+   {
+    "title": "Superseded decisions",
+    "case": "A decision is replaced after a configuration change. An auditor needs the original justification.",
+    "question": "What should be preserved?",
+    "options": [
+     "Both decisions with their scopes",
+     "Only the latest outcome"
+    ],
+    "answer": 0,
+    "why": "Preserve historical facts. Decide which result applies using the current context."
+   },
+   {
+    "title": "Migration review",
+    "case": "A runtime upgrade changes both execution behaviour and performance. The abstract proof does not mention this runtime.",
+    "question": "Which checks directly depend on the runtime?",
+    "options": [
+     "Execution tests and timing",
+     "Only documentation checks"
+    ],
+    "answer": 0,
+    "why": "Review the model-to-runtime correspondence separately. A model proof cannot guarantee that a new interpreter implements that model."
+   }
+  ]
+ },
+ {
+  "title": "Measuring PROV’s contribution",
+  "section": "History",
+  "goal": "Run one selection task four ways. Separate discovery, evidence retrieval and the cost of storing extra facts.",
+  "task": "Compare the four match lists, serialized bytes and raw samples. Repeat with version 1 and explain the change.",
+  "lessons": [
+   {
+    "title": "Define the task",
+    "case": "A comparison searches for pairs with matching input, filter, scope and refresh window. Cost is checked later.",
+    "question": "Should the search exclude expensive pairs before timing only one method?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Every method must answer the same question. Otherwise work saved by a different predicate distorts the comparison."
+   },
+   {
+    "title": "Plain records",
+    "case": "Records already contain table, status, scope and refresh window. Pairwise comparison can use those fields directly.",
+    "question": "Does this task require RDF?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "The control shows which facts are sufficient. The information is present in every representation."
+   },
+   {
+    "title": "Compare Substrait",
+    "case": "The second implementation checks the complete supported filter subtree and the same access and timing conditions.",
+    "question": "What should a mismatch with plain records trigger?",
+    "options": [
+     "Declare the faster method correct",
+     "Inspect the mapping and the input"
+    ],
+    "answer": 1,
+    "why": "Check that names, extension anchors, arguments and schemas use the same interpretation."
+   },
+   {
+    "title": "RDF and provenance",
+    "case": "The RDF query reads only course predicates. Adding execution history introduces no new filter or scope facts.",
+    "question": "Should the candidate set grow?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "PROV supplies links to runs and inputs. This discovery query does not consume those links."
+   },
+   {
+    "title": "Measure overhead",
+    "case": "The RDF timer includes parsing Turtle into a store. The JavaScript timer starts with decoded objects.",
+    "question": "Can this timing isolate the cost of SPARQL execution alone?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "It includes store loading. The representations also store different fields. Inspect raw samples and the measured boundary."
+   },
+   {
+    "title": "Report a negative result",
+    "case": "The four methods agree on every pair. The PROV representation occupies more bytes.",
+    "question": "Which conclusion follows?",
+    "options": [
+     "This query found no additional pairs with PROV",
+     "PROV never helps any application"
+    ],
+    "answer": 0,
+    "why": "A separate evidence task can traverse run identities. Test that task against records with equivalent information before making a broader claim."
+   }
+  ]
+ },
+ {
+  "title": "Semantic equivalence",
+  "section": "Verification",
+  "goal": "Find counterexamples to claims about equality. Keep row multiplicity, nulls and arithmetic semantics explicit.",
+  "task": "Change the arithmetic or predicate example. Compare both outputs on the same values and inspect any counterexample.",
+  "lessons": [
+   {
+    "title": "Canonical forms",
+    "case": "Two expressions use different variable names but resolve to the same field positions and types.",
+    "question": "Can a canonical form disregard those local names?",
+    "options": [
+     "Yes, if binding and observed output names are preserved",
+     "Always, including public schema names"
+    ],
+    "answer": 0,
+    "why": "Canonicalisation requires an explicit observation contract. Public names can matter to consumers."
+   },
+   {
+    "title": "Commutative operations",
+    "case": "For pure integer inputs, a + b and b + a return the same mathematical value.",
+    "question": "Does this justify swapping two calls that can throw different errors?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "Arithmetic symmetry says nothing about which exception a caller observes first."
+   },
+   {
+    "title": "Associativity",
+    "case": "Binary floating-point addition rounds intermediate values. Compare (10¹⁶ + −10¹⁶) + 1 with 10¹⁶ + (−10¹⁶ + 1).",
+    "question": "Do both groupings return 1 in binary64?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "The second grouping loses the unit before cancellation. This is a concrete counterexample."
+   },
+   {
+    "title": "Null predicates",
+    "case": "SQL evaluates x = x to UNKNOWN when x is null. WHERE retains only TRUE.",
+    "question": "Can the filter always be deleted?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Deleting it keeps a null row that the predicate discarded."
+   },
+   {
+    "title": "Duplicates and projection",
+    "case": "Projecting customer from two orders returns the same customer twice. Adding DISTINCT emits it once.",
+    "question": "Does set equality detect this difference?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "Compare multiplicities to detect the lost row. A set discards this information."
+   },
+   {
+    "title": "Equivalent alternatives",
+    "case": "An equality graph includes x + 0 and x under a required integer model. An extractor chooses the cheaper representative.",
+    "question": "Does lower cost itself justify putting an expression in the class?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "A valid equality rule places expressions in the same class. Cost selects among the established alternatives."
+   }
+  ]
+ },
+ {
+  "title": "Cost-based optimisation",
+  "section": "Performance",
+  "goal": "Compare equivalent alternatives using explicit costs. Test the choice against a different input distribution.",
+  "task": "Vary the unit costs and inspect where keeping an extra copy is more expensive than recomputing the filter.",
+  "lessons": [
+   {
+    "title": "Cardinality",
+    "case": "A source holds 24 rows and a filter retains 6.",
+    "question": "What is the observed selectivity?",
+    "options": [
+     "75%",
+     "25%"
+    ],
+    "answer": 1,
+    "why": "Selectivity is retained rows divided by input rows. A stale estimate can change the chosen strategy."
+   },
+   {
+    "title": "Join order",
+    "case": "An early join with a unique dimension filters out 90% of rows. A later many-to-many join expands each survivor tenfold.",
+    "question": "What estimate matters when considering order?",
+    "options": [
+     "Only the final row count",
+     "Intermediate cardinality"
+    ],
+    "answer": 1,
+    "why": "Early reduction can reduce intermediate work when the transformations are semantically reorderable."
+   },
+   {
+    "title": "Broadcast cost",
+    "case": "A 10 MB build side is copied once to each of eight workers. Ignore compression and local copies.",
+    "question": "How many MB are delivered in this model?",
+    "options": [
+     "10",
+     "80"
+    ],
+    "answer": 1,
+    "why": "The model counts bytes per recipient. Real broadcast protocols and compression affect link traffic."
+   },
+   {
+    "title": "Skew and spill",
+    "case": "A 100 MB partition cannot fit a 64 MB memory budget. Other partitions use only 5 MB.",
+    "question": "Which statistic exposes the immediate risk?",
+    "options": [
+     "Maximum partition size",
+     "Mean size alone"
+    ],
+    "answer": 0,
+    "why": "One large partition can spill even when the average fits. Inspect per-task observations."
+   },
+   {
+    "title": "Break-even point",
+    "case": "Keeping 16 of 24 rows at a write cost of 1 and read cost of 0.25 yields a cost of 48 for two consumers.",
+    "question": "Should a strict improvement policy share?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "The independent cost is also 48. A tie fails a strict saving requirement."
+   },
+   {
+    "title": "Multiple objectives",
+    "case": "A plan saves 12% elapsed time and raises peak memory by 30%. The memory limit permits a 10% increase.",
+    "question": "Does the plan pass both conditions?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Apply hard limits before ranking eligible alternatives. Record the reason for rejection."
+   }
+  ]
+ },
+ {
+  "title": "Runtime feedback",
+  "section": "Performance",
+  "goal": "Separate plan estimates from execution observations. Inspect individual samples and learn when to collect more.",
+  "task": "Compare the three p00 captures. Inspect runtime versions and raw timings before interpreting their medians.",
+  "lessons": [
+   {
+    "title": "Estimates",
+    "case": "An optimiser estimates 10 output rows. A trace counts 40.",
+    "question": "By what factor was cardinality underestimated?",
+    "options": [
+     "Thirty",
+     "Four"
+    ],
+    "answer": 1,
+    "why": "The absolute error is 30. The ratio of observed to estimated rows is four."
+   },
+   {
+    "title": "Adaptive execution",
+    "case": "An adaptive engine changes a join after materialising an input. Only the initial explain plan was retained.",
+    "question": "Which physical strategy is established by that plan?",
+    "options": [
+     "The initial proposal",
+     "The final executed strategy"
+    ],
+    "answer": 0,
+    "why": "Obtain the final plan and operator metrics from the same execution before attributing a change."
+   },
+   {
+    "title": "Task skew",
+    "case": "Task durations are 2, 2, 3 and 90 seconds.",
+    "question": "What needs investigation first?",
+    "options": [
+     "Only the fastest task",
+     "The 90-second task"
+    ],
+    "answer": 1,
+    "why": "A slow task can determine stage completion. Check input sizes, spills and scheduling delays."
+   },
+   {
+    "title": "Measurements",
+    "case": "Three measured calls follow a warm-up. The engine setups and collection paths differ.",
+    "question": "Do their medians establish which engine is generally fastest?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "The samples describe these calls only. Startup, data conversion and execution boundaries differ."
+   },
+   {
+    "title": "Updating estimates",
+    "case": "An engine upgrade and data growth happen together. Runtime doubles.",
+    "question": "Can this observation identify a unique cause?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "Hold one factor fixed or run a controlled matrix. Preserve the previous estimate and its scope."
+   }
+  ]
+ },
+ {
+  "title": "Data contracts",
+  "section": "Verification",
+  "goal": "Check which guarantees a rewrite requires. Separate enforced constraints from successful observations.",
+  "task": "Inject a duplicate or a missing value. Check whether the join transformation still preserves the output.",
+  "lessons": [
+   {
+    "title": "Uniqueness",
+    "case": "Two rows share an id. An inner self-join keeps only left fields.",
+    "question": "How many rows does this key contribute?",
+    "options": [
+     "Two",
+     "Four"
+    ],
+    "answer": 1,
+    "why": "Each of the two rows matches both rows. Projecting left fields keeps the multiplicity."
+   },
+   {
+    "title": "Required fields",
+    "case": "The source permits null keys. SQL equality joins do not match a null key to itself.",
+    "question": "Can a uniqueness check alone justify deleting the self-join?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "A null row disappears from the join. Require a non-null key or model the matching rule explicitly."
+   },
+   {
+    "title": "Value ranges",
+    "case": "A validated constraint requires amount between 0 and 100 with no nulls.",
+    "question": "Can amount >= 0 be removed under that contract?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 0,
+    "why": "The constraint implies the predicate for all admitted values. A future change to the contract requires review."
+   },
+   {
+    "title": "Referential integrity",
+    "case": "Every non-null order customer id matches exactly one dimension row. The query projects only order fields. Order customer ids are required.",
+    "question": "Can the inner join be removed under these assumptions?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 1,
+    "why": "Existence prevents lost rows and uniqueness prevents multiplication. Additional filters or right-side outputs would change the analysis."
+   },
+   {
+    "title": "Ordering and distribution",
+    "case": "Rows arrive sorted by timestamp. A consumer requires partitioning by customer.",
+    "question": "Does timestamp order guarantee this distribution?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "Sort keys and partition keys describe distinct properties. Verify the property actually required downstream."
+   },
+   {
+    "title": "Observed and enforced facts",
+    "case": "No duplicates were observed yesterday. There is no enforced uniqueness constraint.",
+    "question": "What can the previous check justify?",
+    "options": [
+     "Uniqueness of all future inserts",
+     "Uniqueness on the tested snapshot"
+    ],
+    "answer": 1,
+    "why": "A persistent guarantee needs enforcement or a proof from upstream constraints. Otherwise repeat the check."
+   }
+  ]
+ },
+ {
+  "title": "Incomplete provenance",
+  "section": "Verification",
+  "goal": "Find missing dependencies and distinguish unknown information from an established absence.",
+  "task": "Hide the column read set. Compare full, table and partition refresh after an edit to note.",
+  "lessons": [
+   {
+    "title": "Missing reads",
+    "case": "A graph contains no edge from a UDF to note. The extractor skipped the function body.",
+    "question": "What is known about the read?",
+    "options": [
+     "It never occurs",
+     "It is unknown"
+    ],
+    "answer": 1,
+    "why": "An opaque operation breaks the completeness assumption behind negative queries."
+   },
+   {
+    "title": "Identifier collisions",
+    "case": "Two catalogues contain sales.orders. The extractor drops the catalogue identifier.",
+    "question": "What can go wrong?",
+    "options": [
+     "Only the display colour changes",
+     "Unrelated histories merge"
+    ],
+    "answer": 1,
+    "why": "Retain namespace, version and source identity before linking records."
+   },
+   {
+    "title": "Missing execution events",
+    "case": "The collector stopped before the final write. There is no completion event.",
+    "question": "Which status is supported?",
+    "options": [
+     "Successful completion",
+     "Unknown completion"
+    ],
+    "answer": 1,
+    "why": "A missing event provides no evidence that the operation completed. Check the actual sink or recover logs."
+   },
+   {
+    "title": "Conflicting types",
+    "case": "An extraction reports i32 but the executed schema reports decimal. An arithmetic rule was proved for i32.",
+    "question": "Which action is appropriate?",
+    "options": [
+     "Use the cheaper arithmetic",
+     "Suspend the rule until the types are reconciled"
+    ],
+    "answer": 1,
+    "why": "A rule depends on its type model. Preserve both claims and their sources."
+   },
+   {
+    "title": "Conservative fallback",
+    "case": "The table dependency is known. Column coverage is incomplete. One field changes.",
+    "question": "What is the smallest supported fallback in the exercise?",
+    "options": [
+     "Reuse every result with no explicit column edge",
+     "Refresh affected table consumers"
+    ],
+    "answer": 1,
+    "why": "Without a complete read set the fine-grained strategy falls back to the known table boundary."
+   }
+  ]
+ },
+ {
+  "title": "Counterfactual analysis",
+  "section": "Discovery",
+  "goal": "Evaluate a proposed change on a separate copy of the inputs. Retain the observed baseline.",
+  "task": "Compare the current and hypothetical outputs. Identify whether a change affects the totals, the work count or both.",
+  "lessons": [
+   {
+    "title": "Remove a predicate",
+    "case": "A report selects status 1. A hypothetical report includes every status.",
+    "question": "Which records identify the effect?",
+    "options": [
+     "The original timing alone",
+     "The two outputs on the same rows"
+    ],
+    "answer": 1,
+    "why": "Hold the input fixed. Compare group keys and totals before attributing a difference to the predicate."
+   },
+   {
+    "title": "Correct an amount",
+    "case": "A selected order changes from 8 to 11. Its group and status stay fixed.",
+    "question": "What is the expected change in that group?",
+    "options": [
+     "Plus 11",
+     "Plus 3"
+    ],
+    "answer": 1,
+    "why": "Change one contribution. An unrelated group stays unchanged."
+   },
+   {
+    "title": "Change an assumption",
+    "case": "A new row duplicates an existing key. Compare a self-join to a scan of this modified table.",
+    "question": "Can the old unique-key justification be transferred?",
+    "options": [
+     "No",
+     "Yes"
+    ],
+    "answer": 0,
+    "why": "The counterfactual violates its premise. Run both alternatives to observe the multiplicity change."
+   },
+   {
+    "title": "Scale the workload",
+    "case": "A model doubles the input and predicts twice the runtime. Memory pressure can cause spilling.",
+    "question": "How should that estimate be recorded?",
+    "options": [
+     "As an observed benchmark",
+     "As a prediction"
+    ],
+    "answer": 1,
+    "why": "Record assumptions and units separately from measurements. Validate the prediction against a new run."
+   }
+  ]
+ },
+ {
+  "title": "Automated rewrite generation",
+  "section": "Discovery",
+  "goal": "Enumerate supported alternatives, check them and choose a candidate by a stated objective.",
+  "task": "Run the search on three inputs. Inspect the smallest measured arithmetic count and compare the case where no edit helps.",
+  "lessons": [
+   {
+    "title": "Generate candidates",
+    "case": "A generator may enable any subset of three independent binary rule switches.",
+    "question": "How many configurations include the unchanged baseline?",
+    "options": [
+     "Three in total",
+     "Eight in total"
+    ],
+    "answer": 1,
+    "why": "Three binary choices give eight configurations. Several can produce the same plan."
+   },
+   {
+    "title": "Check applicability",
+    "case": "An unused expression can throw an exception. The generator has no proof that its divisor is nonzero.",
+    "question": "Should it erase the expression unconditionally?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Require a total computation or preserve the observable failure. The search exercise restricts arithmetic to a checked subset."
+   },
+   {
+    "title": "Validate outputs",
+    "case": "A cheaper candidate changes one duplicate count. All distinct values still appear.",
+    "question": "Can it pass the multiset check?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "A repeated output is part of the result. The check compares counts for each row."
+   },
+   {
+    "title": "Choose a metric",
+    "case": "The search minimises arithmetic evaluations. Two candidates tie and one uses fewer rule switches.",
+    "question": "Which tie-break does this exercise use?",
+    "options": [
+     "Fewer enabled switches",
+     "More edits"
+    ],
+    "answer": 0,
+    "why": "The stated policy avoids changes without a measured benefit on its chosen metric."
+   },
+   {
+    "title": "Leave the program unchanged",
+    "case": "The original expression uses a row field once. Every configuration yields the same arithmetic count.",
+    "question": "Which candidate wins?",
+    "options": [
+     "The baseline",
+     "Any edited plan"
+    ],
+    "answer": 0,
+    "why": "The baseline uses zero switches. A search must permit no change."
+   }
+  ]
+ },
+ {
+  "title": "Continuous optimisation",
+  "section": "History",
+  "goal": "Reassess one decision as snapshots, dependencies and execution environments change over time.",
+  "task": "Advance the simulated month. Identify which checks must run and which historical evidence remains applicable.",
+  "lessons": [
+   {
+    "title": "Baseline",
+    "case": "A January release records code, input, engine and a timing sample. A February comparison has no input identifier.",
+    "question": "What limits the comparison?",
+    "options": [
+     "The presence of a release label",
+     "The missing workload identity"
+    ],
+    "answer": 1,
+    "why": "A release name alone cannot establish whether workloads match."
+   },
+   {
+    "title": "Growth",
+    "case": "A table doubles in size. The rewrite remains valid under a mathematical contract.",
+    "question": "Which claim needs new evidence?",
+    "options": [
+     "The unchanged algebraic identity",
+     "Performance on the larger input"
+    ],
+    "answer": 1,
+    "why": "Memory thresholds and distribution can change the execution plan even when semantics stay fixed."
+   },
+   {
+    "title": "New pipeline",
+    "case": "A second compatible consumer appears. The filter and snapshot are unchanged.",
+    "question": "Which decision may change?",
+    "options": [
+     "Whether to share filtered rows",
+     "Whether the key values are unique"
+    ],
+    "answer": 0,
+    "why": "Reuse frequency affects cost. It does not alter the table contents."
+   },
+   {
+    "title": "Engine migration",
+    "case": "A new engine release changes the execution environment. The existing test ran on the previous version.",
+    "question": "What should happen before approval?",
+    "options": [
+     "Repeat runtime checks and measurements",
+     "Reuse the previous timings as observations of the new release"
+    ],
+    "answer": 0,
+    "why": "Version the environment and keep prior results for comparison."
+   },
+   {
+    "title": "Regression review",
+    "case": "A measured regression disappears after reverting a configuration. The workload changed during the same interval.",
+    "question": "Does the timeline establish causation?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "Repeat the comparison on the same workload. Preserve a history of configurations, decisions and measurements."
+   }
+  ]
+ },
+ {
+  "title": "Workload capstone",
+  "section": "History",
+  "goal": "Evaluate twenty pipelines over ten tables. Decide which pairs may share a filtered intermediate and justify each decision.",
+  "task": "Classify the ten pairs, set a reusable policy and submit. Inspect the held-out results and download the evidence.",
+  "lessons": [
+   {
+    "title": "Inventory",
+    "case": "Each source feeds a customer report and a region report. Different outputs may still have a common input computation.",
+    "question": "Which boundary should you compare?",
+    "options": [
+     "The filter subtree",
+     "Only the final totals"
+    ],
+    "answer": 0,
+    "why": "Inspect the read, predicate and snapshot before considering the shared intermediate."
+   },
+   {
+    "title": "Compatibility",
+    "case": "Two equal filters belong to different access scopes. Another pair runs in different refresh windows.",
+    "question": "How many of these pairs satisfy the exercise policy?",
+    "options": [
+     "Two",
+     "Zero"
+    ],
+    "answer": 1,
+    "why": "Both conditions are mandatory. Cost cannot override a scope or freshness restriction."
+   },
+   {
+    "title": "Resource calculation",
+    "case": "A filter retains 8 of 24 rows. The default cost of writing is 1 and each of two readers costs 0.25 per row.",
+    "question": "What is saved under this model?",
+    "options": [
+     "12 units",
+     "16 units"
+    ],
+    "answer": 0,
+    "why": "Compute 48 − (24 + 8 × 1.5). The result is conditional on those rates."
+   },
+   {
+    "title": "Change review",
+    "case": "Version 2 changes the status predicate for p01. Its grouping key stays the same.",
+    "question": "What needs reconsideration?",
+    "options": [
+     "Its previous output and sharing decision",
+     "Only the visible label"
+    ],
+    "answer": 0,
+    "why": "An unchanged table can produce different selected rows when a predicate changes. Recompute the affected result."
+   },
+   {
+    "title": "Submit the report",
+    "case": "A proposed policy shares whenever the cost falls. It ignores predicate mismatch and access scope.",
+    "question": "Can this policy pass every held-out case?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "why": "The evaluator varies filter, window, scope and selectivity. Review false positives and missed opportunities separately."
+   }
+  ]
+ }
+]

@@ -1,0 +1,3298 @@
+{
+ "columns": [
+  "customer",
+  "region",
+  "amount",
+  "status",
+  "note"
+ ],
+ "tables": {
+  "orders_0": [
+   [
+    0,
+    0,
+    4,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    17,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    30,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    13,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    26,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    9,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    22,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    5,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    18,
+    1,
+    0
+   ],
+   [
+    4,
+    0,
+    31,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    14,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    27,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    10,
+    1,
+    0
+   ],
+   [
+    3,
+    1,
+    23,
+    0,
+    0
+   ],
+   [
+    4,
+    2,
+    6,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    19,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    32,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    15,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    28,
+    1,
+    0
+   ],
+   [
+    4,
+    1,
+    11,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    24,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    7,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    20,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    33,
+    0,
+    0
+   ]
+  ],
+  "orders_1": [
+   [
+    0,
+    1,
+    11,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    24,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    7,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    20,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    33,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    16,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    29,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    12,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    25,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    8,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    21,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    17,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    30,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    26,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    9,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    22,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    5,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    31,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    14,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    27,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    10,
+    0,
+    0
+   ]
+  ],
+  "orders_2": [
+   [
+    0,
+    2,
+    18,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    31,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    14,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    27,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    10,
+    1,
+    0
+   ],
+   [
+    0,
+    1,
+    23,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    6,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    19,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    32,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    15,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    28,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    11,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    24,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    7,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    20,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    33,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    16,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    29,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    12,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    25,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    8,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    21,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    17,
+    0,
+    0
+   ]
+  ],
+  "orders_3": [
+   [
+    0,
+    0,
+    25,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    8,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    21,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    17,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    30,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    13,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    26,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    9,
+    1,
+    0
+   ],
+   [
+    4,
+    0,
+    22,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    5,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    31,
+    1,
+    0
+   ],
+   [
+    3,
+    1,
+    14,
+    0,
+    0
+   ],
+   [
+    4,
+    2,
+    27,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    10,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    23,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    6,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    19,
+    1,
+    0
+   ],
+   [
+    4,
+    1,
+    32,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    15,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    28,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    11,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    24,
+    0,
+    0
+   ]
+  ],
+  "orders_4": [
+   [
+    0,
+    1,
+    32,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    15,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    28,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    11,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    24,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    7,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    20,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    33,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    16,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    29,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    12,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    25,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    8,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    21,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    17,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    30,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    13,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    26,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    9,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    22,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    5,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    31,
+    0,
+    0
+   ]
+  ],
+  "orders_5": [
+   [
+    0,
+    2,
+    9,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    22,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    5,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    31,
+    1,
+    0
+   ],
+   [
+    0,
+    1,
+    14,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    27,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    10,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    23,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    6,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    19,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    32,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    15,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    28,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    11,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    24,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    7,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    20,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    33,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    16,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    29,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    12,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    25,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    8,
+    0,
+    0
+   ]
+  ],
+  "orders_6": [
+   [
+    0,
+    0,
+    16,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    29,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    12,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    25,
+    1,
+    0
+   ],
+   [
+    4,
+    1,
+    8,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    21,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    4,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    17,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    30,
+    1,
+    0
+   ],
+   [
+    4,
+    0,
+    13,
+    1,
+    0
+   ],
+   [
+    0,
+    1,
+    26,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    9,
+    1,
+    0
+   ],
+   [
+    2,
+    0,
+    22,
+    1,
+    0
+   ],
+   [
+    3,
+    1,
+    5,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    18,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    31,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    14,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    27,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    10,
+    1,
+    0
+   ],
+   [
+    4,
+    1,
+    23,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    6,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    19,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    32,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    15,
+    1,
+    0
+   ]
+  ],
+  "orders_7": [
+   [
+    0,
+    1,
+    23,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    6,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    19,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    32,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    15,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    28,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    11,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    24,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    7,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    20,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    33,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    16,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    29,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    12,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    25,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    8,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    21,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    17,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    30,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    26,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    9,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    22,
+    0,
+    0
+   ]
+  ],
+  "orders_8": [
+   [
+    0,
+    2,
+    30,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    26,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    9,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    22,
+    1,
+    0
+   ],
+   [
+    0,
+    1,
+    5,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    31,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    14,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    27,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    10,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    23,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    6,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    19,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    32,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    15,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    28,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    11,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    24,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    7,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    20,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    33,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    16,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    29,
+    0,
+    0
+   ]
+  ],
+  "orders_9": [
+   [
+    0,
+    0,
+    7,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    20,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    33,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    16,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    29,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    12,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    25,
+    1,
+    0
+   ],
+   [
+    2,
+    1,
+    8,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    21,
+    1,
+    0
+   ],
+   [
+    4,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    17,
+    1,
+    0
+   ],
+   [
+    1,
+    2,
+    30,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    13,
+    1,
+    0
+   ],
+   [
+    3,
+    1,
+    26,
+    0,
+    0
+   ],
+   [
+    4,
+    2,
+    9,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    22,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    5,
+    1,
+    0
+   ],
+   [
+    2,
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    31,
+    1,
+    0
+   ],
+   [
+    4,
+    1,
+    14,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    27,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    10,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    23,
+    1,
+    0
+   ],
+   [
+    3,
+    2,
+    6,
+    0,
+    0
+   ]
+  ]
+ },
+ "jobs": [
+  {
+   "id": "p00",
+   "table": "orders_0",
+   "engine": "SQLite",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p00",
+   "table": "orders_0",
+   "engine": "SQLite",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p01",
+   "table": "orders_0",
+   "engine": "Polars",
+   "version": 1,
+   "key": 1,
+   "status": 0,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p01",
+   "table": "orders_0",
+   "engine": "Polars",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p02",
+   "table": "orders_1",
+   "engine": "PySpark",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p02",
+   "table": "orders_1",
+   "engine": "PySpark",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p03",
+   "table": "orders_1",
+   "engine": "SQLite",
+   "version": 1,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p03",
+   "table": "orders_1",
+   "engine": "SQLite",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p04",
+   "table": "orders_2",
+   "engine": "Polars",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p04",
+   "table": "orders_2",
+   "engine": "Polars",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p05",
+   "table": "orders_2",
+   "engine": "PySpark",
+   "version": 1,
+   "key": 1,
+   "status": 0,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p05",
+   "table": "orders_2",
+   "engine": "PySpark",
+   "version": 2,
+   "key": 1,
+   "status": 0,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p06",
+   "table": "orders_3",
+   "engine": "SQLite",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p06",
+   "table": "orders_3",
+   "engine": "SQLite",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p07",
+   "table": "orders_3",
+   "engine": "Polars",
+   "version": 1,
+   "key": 1,
+   "status": 1,
+   "scope": "restricted",
+   "window": "morning"
+  },
+  {
+   "id": "p07",
+   "table": "orders_3",
+   "engine": "Polars",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "restricted",
+   "window": "morning"
+  },
+  {
+   "id": "p08",
+   "table": "orders_4",
+   "engine": "PySpark",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p08",
+   "table": "orders_4",
+   "engine": "PySpark",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p09",
+   "table": "orders_4",
+   "engine": "SQLite",
+   "version": 1,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p09",
+   "table": "orders_4",
+   "engine": "SQLite",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p10",
+   "table": "orders_5",
+   "engine": "Polars",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p10",
+   "table": "orders_5",
+   "engine": "Polars",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p11",
+   "table": "orders_5",
+   "engine": "PySpark",
+   "version": 1,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "evening"
+  },
+  {
+   "id": "p11",
+   "table": "orders_5",
+   "engine": "PySpark",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "evening"
+  },
+  {
+   "id": "p12",
+   "table": "orders_6",
+   "engine": "SQLite",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p12",
+   "table": "orders_6",
+   "engine": "SQLite",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p13",
+   "table": "orders_6",
+   "engine": "Polars",
+   "version": 1,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p13",
+   "table": "orders_6",
+   "engine": "Polars",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p14",
+   "table": "orders_7",
+   "engine": "PySpark",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p14",
+   "table": "orders_7",
+   "engine": "PySpark",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p15",
+   "table": "orders_7",
+   "engine": "SQLite",
+   "version": 1,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p15",
+   "table": "orders_7",
+   "engine": "SQLite",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p16",
+   "table": "orders_8",
+   "engine": "Polars",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p16",
+   "table": "orders_8",
+   "engine": "Polars",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p17",
+   "table": "orders_8",
+   "engine": "PySpark",
+   "version": 1,
+   "key": 1,
+   "status": 0,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p17",
+   "table": "orders_8",
+   "engine": "PySpark",
+   "version": 2,
+   "key": 1,
+   "status": 0,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p18",
+   "table": "orders_9",
+   "engine": "SQLite",
+   "version": 1,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p18",
+   "table": "orders_9",
+   "engine": "SQLite",
+   "version": 2,
+   "key": 0,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p19",
+   "table": "orders_9",
+   "engine": "Polars",
+   "version": 1,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  },
+  {
+   "id": "p19",
+   "table": "orders_9",
+   "engine": "Polars",
+   "version": 2,
+   "key": 1,
+   "status": 1,
+   "scope": "internal",
+   "window": "morning"
+  }
+ ],
+ "recordings": [
+  {
+   "job": "p00",
+   "version": 1,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_0 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     42
+    ],
+    [
+     1,
+     54
+    ],
+    [
+     2,
+     60
+    ],
+    [
+     3,
+     46
+    ],
+    [
+     4,
+     32
+    ]
+   ],
+   "ms": [
+    0.00989,
+    0.00819,
+    0.00554
+   ]
+  },
+  {
+   "job": "p00",
+   "version": 2,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_0 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     42
+    ],
+    [
+     1,
+     54
+    ],
+    [
+     2,
+     60
+    ],
+    [
+     3,
+     46
+    ],
+    [
+     4,
+     32
+    ]
+   ],
+   "ms": [
+    0.00529,
+    0.00686,
+    0.00499
+   ]
+  },
+  {
+   "job": "p00",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_0.filter(pl.col(\"status\") == 1).group_by(\"customer\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     42
+    ],
+    [
+     1,
+     54
+    ],
+    [
+     2,
+     60
+    ],
+    [
+     3,
+     46
+    ],
+    [
+     4,
+     32
+    ]
+   ],
+   "ms": [
+    0.88514,
+    2.93371,
+    2.29209
+   ]
+  },
+  {
+   "job": "p00",
+   "version": 2,
+   "engine": "PySpark",
+   "source": "orders_0.filter(F.col(\"status\") == 1).groupBy(\"customer\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     42
+    ],
+    [
+     1,
+     54
+    ],
+    [
+     2,
+     60
+    ],
+    [
+     3,
+     46
+    ],
+    [
+     4,
+     32
+    ]
+   ],
+   "ms": [
+    430.73135,
+    558.1014,
+    408.0513
+   ]
+  },
+  {
+   "job": "p01",
+   "version": 1,
+   "engine": "Polars",
+   "source": "orders_0.filter(pl.col(\"status\") == 0).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     70
+    ],
+    [
+     1,
+     56
+    ],
+    [
+     2,
+     84
+    ]
+   ],
+   "ms": [
+    1.13512,
+    1.37724,
+    0.63656
+   ]
+  },
+  {
+   "job": "p01",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_0.filter(pl.col(\"status\") == 1).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     64
+    ],
+    [
+     1,
+     92
+    ],
+    [
+     2,
+     78
+    ]
+   ],
+   "ms": [
+    0.49724,
+    1.33983,
+    0.47823
+   ]
+  },
+  {
+   "job": "p02",
+   "version": 1,
+   "engine": "PySpark",
+   "source": "orders_1.filter(F.col(\"status\") == 1).groupBy(\"customer\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     37
+    ],
+    [
+     1,
+     43
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     3,
+     25
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "ms": [
+    336.76159,
+    310.91809,
+    300.90415
+   ]
+  },
+  {
+   "job": "p02",
+   "version": 2,
+   "engine": "PySpark",
+   "source": "orders_1.filter(F.col(\"status\") == 1).groupBy(\"customer\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     37
+    ],
+    [
+     1,
+     43
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     3,
+     25
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "ms": [
+    312.33571,
+    283.31558,
+    278.93785
+   ]
+  },
+  {
+   "job": "p03",
+   "version": 1,
+   "engine": "SQLite",
+   "source": "SELECT region, SUM(amount) FROM orders_1 WHERE status = 1 GROUP BY region",
+   "rows": [
+    [
+     1,
+     130
+    ]
+   ],
+   "ms": [
+    0.00475,
+    0.00849,
+    0.00338
+   ]
+  },
+  {
+   "job": "p03",
+   "version": 2,
+   "engine": "SQLite",
+   "source": "SELECT region, SUM(amount) FROM orders_1 WHERE status = 1 GROUP BY region",
+   "rows": [
+    [
+     1,
+     130
+    ]
+   ],
+   "ms": [
+    0.00355,
+    0.00324,
+    0.00324
+   ]
+  },
+  {
+   "job": "p04",
+   "version": 1,
+   "engine": "Polars",
+   "source": "orders_2.filter(pl.col(\"status\") == 1).group_by(\"customer\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     26
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     3,
+     32
+    ],
+    [
+     4,
+     10
+    ]
+   ],
+   "ms": [
+    1.53634,
+    0.45272,
+    0.25272
+   ]
+  },
+  {
+   "job": "p04",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_2.filter(pl.col(\"status\") == 1).group_by(\"customer\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     26
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     3,
+     32
+    ],
+    [
+     4,
+     10
+    ]
+   ],
+   "ms": [
+    1.94313,
+    0.56371,
+    0.40276
+   ]
+  },
+  {
+   "job": "p05",
+   "version": 1,
+   "engine": "PySpark",
+   "source": "orders_2.filter(F.col(\"status\") == 0).groupBy(\"region\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     114
+    ],
+    [
+     1,
+     114
+    ],
+    [
+     2,
+     114
+    ]
+   ],
+   "ms": [
+    334.59748,
+    306.682,
+    316.39121
+   ]
+  },
+  {
+   "job": "p05",
+   "version": 2,
+   "engine": "PySpark",
+   "source": "orders_2.filter(F.col(\"status\") == 0).groupBy(\"region\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     114
+    ],
+    [
+     1,
+     114
+    ],
+    [
+     2,
+     114
+    ]
+   ],
+   "ms": [
+    270.44232,
+    214.02147,
+    243.97782
+   ]
+  },
+  {
+   "job": "p06",
+   "version": 1,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_3 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     45
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     2,
+     63
+    ],
+    [
+     3,
+     28
+    ],
+    [
+     4,
+     44
+    ]
+   ],
+   "ms": [
+    0.00775,
+    0.00682,
+    0.00493
+   ]
+  },
+  {
+   "job": "p06",
+   "version": 2,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_3 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     45
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     2,
+     63
+    ],
+    [
+     3,
+     28
+    ],
+    [
+     4,
+     44
+    ]
+   ],
+   "ms": [
+    0.00581,
+    0.00524,
+    0.00554
+   ]
+  },
+  {
+   "job": "p07",
+   "version": 1,
+   "engine": "Polars",
+   "source": "orders_3.filter(pl.col(\"status\") == 1).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     88
+    ],
+    [
+     1,
+     56
+    ],
+    [
+     2,
+     72
+    ]
+   ],
+   "ms": [
+    2.8631,
+    0.69436,
+    3.16203
+   ]
+  },
+  {
+   "job": "p07",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_3.filter(pl.col(\"status\") == 1).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     88
+    ],
+    [
+     1,
+     56
+    ],
+    [
+     2,
+     72
+    ]
+   ],
+   "ms": [
+    3.23032,
+    2.14028,
+    2.43615
+   ]
+  },
+  {
+   "job": "p08",
+   "version": 1,
+   "engine": "PySpark",
+   "source": "orders_4.filter(F.col(\"status\") == 1).groupBy(\"customer\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     49
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     37
+    ],
+    [
+     4,
+     29
+    ]
+   ],
+   "ms": [
+    353.11194,
+    245.82166,
+    267.11963
+   ]
+  },
+  {
+   "job": "p08",
+   "version": 2,
+   "engine": "PySpark",
+   "source": "orders_4.filter(F.col(\"status\") == 1).groupBy(\"customer\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     49
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     37
+    ],
+    [
+     4,
+     29
+    ]
+   ],
+   "ms": [
+    249.14474,
+    253.53882,
+    265.90996
+   ]
+  },
+  {
+   "job": "p09",
+   "version": 1,
+   "engine": "SQLite",
+   "source": "SELECT region, SUM(amount) FROM orders_4 WHERE status = 1 GROUP BY region",
+   "rows": [
+    [
+     1,
+     148
+    ]
+   ],
+   "ms": [
+    0.00508,
+    0.00385,
+    0.00306
+   ]
+  },
+  {
+   "job": "p09",
+   "version": 2,
+   "engine": "SQLite",
+   "source": "SELECT region, SUM(amount) FROM orders_4 WHERE status = 1 GROUP BY region",
+   "rows": [
+    [
+     1,
+     148
+    ]
+   ],
+   "ms": [
+    0.00439,
+    0.00328,
+    0.00306
+   ]
+  },
+  {
+   "job": "p10",
+   "version": 1,
+   "engine": "Polars",
+   "source": "orders_5.filter(pl.col(\"status\") == 1).group_by(\"customer\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     38
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     3,
+     23
+    ],
+    [
+     4,
+     31
+    ]
+   ],
+   "ms": [
+    2.97543,
+    6.74703,
+    0.87341
+   ]
+  },
+  {
+   "job": "p10",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_5.filter(pl.col(\"status\") == 1).group_by(\"customer\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     38
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     3,
+     23
+    ],
+    [
+     4,
+     31
+    ]
+   ],
+   "ms": [
+    1.12056,
+    0.83858,
+    2.85366
+   ]
+  },
+  {
+   "job": "p11",
+   "version": 1,
+   "engine": "PySpark",
+   "source": "orders_5.filter(F.col(\"status\") == 1).groupBy(\"region\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     38
+    ],
+    [
+     1,
+     52
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "ms": [
+    355.75803,
+    272.3734,
+    247.06141
+   ]
+  },
+  {
+   "job": "p11",
+   "version": 2,
+   "engine": "PySpark",
+   "source": "orders_5.filter(F.col(\"status\") == 1).groupBy(\"region\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     38
+    ],
+    [
+     1,
+     52
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "ms": [
+    230.77109,
+    277.26009,
+    295.83178
+   ]
+  },
+  {
+   "job": "p12",
+   "version": 1,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_6 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     100
+    ],
+    [
+     1,
+     75
+    ],
+    [
+     2,
+     110
+    ],
+    [
+     3,
+     85
+    ],
+    [
+     4,
+     62
+    ]
+   ],
+   "ms": [
+    0.00877,
+    0.00761,
+    0.00687
+   ]
+  },
+  {
+   "job": "p12",
+   "version": 2,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_6 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     100
+    ],
+    [
+     1,
+     75
+    ],
+    [
+     2,
+     110
+    ],
+    [
+     3,
+     85
+    ],
+    [
+     4,
+     62
+    ]
+   ],
+   "ms": [
+    0.00708,
+    0.00688,
+    0.00677
+   ]
+  },
+  {
+   "job": "p13",
+   "version": 1,
+   "engine": "Polars",
+   "source": "orders_6.filter(pl.col(\"status\") == 1).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     140
+    ],
+    [
+     1,
+     154
+    ],
+    [
+     2,
+     138
+    ]
+   ],
+   "ms": [
+    3.42445,
+    1.308,
+    1.04087
+   ]
+  },
+  {
+   "job": "p13",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_6.filter(pl.col(\"status\") == 1).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     140
+    ],
+    [
+     1,
+     154
+    ],
+    [
+     2,
+     138
+    ]
+   ],
+   "ms": [
+    1.28893,
+    5.02969,
+    0.45039
+   ]
+  },
+  {
+   "job": "p14",
+   "version": 1,
+   "engine": "PySpark",
+   "source": "orders_7.filter(F.col(\"status\") == 1).groupBy(\"customer\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     31
+    ],
+    [
+     1,
+     37
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     3,
+     49
+    ],
+    [
+     4,
+     20
+    ]
+   ],
+   "ms": [
+    326.49051,
+    289.29116,
+    266.16152
+   ]
+  },
+  {
+   "job": "p14",
+   "version": 2,
+   "engine": "PySpark",
+   "source": "orders_7.filter(F.col(\"status\") == 1).groupBy(\"customer\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     31
+    ],
+    [
+     1,
+     37
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     3,
+     49
+    ],
+    [
+     4,
+     20
+    ]
+   ],
+   "ms": [
+    257.57085,
+    317.55305,
+    256.0369
+   ]
+  },
+  {
+   "job": "p15",
+   "version": 1,
+   "engine": "SQLite",
+   "source": "SELECT region, SUM(amount) FROM orders_7 WHERE status = 1 GROUP BY region",
+   "rows": [
+    [
+     1,
+     166
+    ]
+   ],
+   "ms": [
+    0.00539,
+    0.00358,
+    0.00319
+   ]
+  },
+  {
+   "job": "p15",
+   "version": 2,
+   "engine": "SQLite",
+   "source": "SELECT region, SUM(amount) FROM orders_7 WHERE status = 1 GROUP BY region",
+   "rows": [
+    [
+     1,
+     166
+    ]
+   ],
+   "ms": [
+    0.00387,
+    0.00323,
+    0.00324
+   ]
+  },
+  {
+   "job": "p16",
+   "version": 1,
+   "engine": "Polars",
+   "source": "orders_8.filter(pl.col(\"status\") == 1).group_by(\"customer\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     50
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     4,
+     22
+    ]
+   ],
+   "ms": [
+    1.00012,
+    1.68672,
+    1.10437
+   ]
+  },
+  {
+   "job": "p16",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_8.filter(pl.col(\"status\") == 1).group_by(\"customer\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     50
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     4,
+     22
+    ]
+   ],
+   "ms": [
+    1.42411,
+    1.28704,
+    2.94956
+   ]
+  },
+  {
+   "job": "p17",
+   "version": 1,
+   "engine": "PySpark",
+   "source": "orders_8.filter(F.col(\"status\") == 0).groupBy(\"region\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     96
+    ],
+    [
+     1,
+     126
+    ],
+    [
+     2,
+     126
+    ]
+   ],
+   "ms": [
+    230.87244,
+    296.86911,
+    311.49248
+   ]
+  },
+  {
+   "job": "p17",
+   "version": 2,
+   "engine": "PySpark",
+   "source": "orders_8.filter(F.col(\"status\") == 0).groupBy(\"region\").agg(F.sum(\"amount\")).collect()",
+   "rows": [
+    [
+     0,
+     96
+    ],
+    [
+     1,
+     126
+    ],
+    [
+     2,
+     126
+    ]
+   ],
+   "ms": [
+    202.39771,
+    198.43552,
+    237.68659
+   ]
+  },
+  {
+   "job": "p18",
+   "version": 1,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_9 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     51
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     2,
+     69
+    ],
+    [
+     3,
+     52
+    ],
+    [
+     4,
+     38
+    ]
+   ],
+   "ms": [
+    0.01073,
+    0.02646,
+    0.0089
+   ]
+  },
+  {
+   "job": "p18",
+   "version": 2,
+   "engine": "SQLite",
+   "source": "SELECT customer, SUM(amount) FROM orders_9 WHERE status = 1 GROUP BY customer",
+   "rows": [
+    [
+     0,
+     51
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     2,
+     69
+    ],
+    [
+     3,
+     52
+    ],
+    [
+     4,
+     38
+    ]
+   ],
+   "ms": [
+    0.01239,
+    0.04501,
+    0.01067
+   ]
+  },
+  {
+   "job": "p19",
+   "version": 1,
+   "engine": "Polars",
+   "source": "orders_9.filter(pl.col(\"status\") == 1).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     76
+    ],
+    [
+     1,
+     74
+    ],
+    [
+     2,
+     90
+    ]
+   ],
+   "ms": [
+    4.92592,
+    0.76346,
+    1.9017
+   ]
+  },
+  {
+   "job": "p19",
+   "version": 2,
+   "engine": "Polars",
+   "source": "orders_9.filter(pl.col(\"status\") == 1).group_by(\"region\").agg(pl.col(\"amount\").cast(pl.Int64).sum())",
+   "rows": [
+    [
+     0,
+     76
+    ],
+    [
+     1,
+     74
+    ],
+    [
+     2,
+     90
+    ]
+   ],
+   "ms": [
+    0.37104,
+    1.04712,
+    0.39572
+   ]
+  }
+ ],
+ "versions": {
+  "SQLite": "3.55.0",
+  "Polars": "1.35.2",
+  "PySpark": "4.0.1"
+ }
+}
