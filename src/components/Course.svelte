@@ -5,6 +5,7 @@
   import CourseQuery from './CourseQuery.svelte';
   import GraphQuery from './GraphQuery.svelte';
   import { diagram, question } from '../lib/course/diagrams.js';
+  import banner from '../../images/prov-lab-hires-2@0.5x.png';
   let { route, ix, catalog } = $props();
   async function load(name) {
     const response = await fetch('course/' + name + '.json');
@@ -62,6 +63,7 @@
     <Study {ix} index title="All tutorials" lessons={items} step={0} go={i => location.hash = items[i].href}
       graph={overview} name="prov-overview" focus="Example · Follow the result through its execution to the input and plan.">
       <p class="question">Where does a result come from, and how can you check a proposed change?</p>
+      <img src={banner} alt="PROV Lab © 2026 SHAURYA AGARWAL" width="95%" />
       <div class="prose">
         <p>Start with <a href="#t0-1">Foundations</a> to read the arrows in the graph. Follow the core tutorials through code optimization. Then use <a href="#discover">Discover rewrites</a> to analyse an editable plan.</p>
         <p>The further tutorials use twenty pipelines over ten tables. Start with <a href={link(1)}>Plans and executions</a> or go to the <a href={link(16)}>workload capstone</a>.</p>

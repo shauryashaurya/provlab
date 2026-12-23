@@ -6,6 +6,7 @@
   import OntologyTier from './components/OntologyTier.svelte';
   import DatasetTier from './components/DatasetTier.svelte';
 
+  if (!location.hash) history.replaceState(null, '', '#course');
   const courseHash = () => /^#course(?:\/\d+(?:\/\d+)?)?$/.test(location.hash) ? location.hash : '';
   let course = $state(courseHash());
   const discoveryHash = () => /^#discover(?:\/\d+)?$/.test(location.hash) ? location.hash : '';
