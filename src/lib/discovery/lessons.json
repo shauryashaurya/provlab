@@ -1,0 +1,342 @@
+[
+ {
+  "key": "input",
+  "title": "Start with an unseen pipeline",
+  "partTitle": "Read a new plan",
+  "part": "Read a new plan",
+  "focus": "What information do you need before looking for a rewrite?",
+  "case": "The example contains three sales records. The first pipeline joins sales to itself, partitions the rows twice and calculates four expressions. The second reads the same sales data. Both return ordered fields. Row order between records is immaterial.",
+  "body": "Use Example for the worked numbers. Use New case for a different workload or paste your own supported plan. The input contains no matches, suggested changes, test results or timings. Keep the same input as you work through the lessons.",
+  "question": "What can you infer from the plan alone?",
+  "options": [
+   "Which operators the plan specifies",
+   "Which operator took the most time"
+  ],
+  "answer": 0,
+  "why": "An operator in a plan describes intended work. Timing requires an execution.",
+  "takeaway": "Identify the inputs, operations and output contract before proposing a change."
+ },
+ {
+  "key": "slots",
+  "title": "Trace output positions",
+  "partTitle": "Read a new plan",
+  "part": "Read a new plan",
+  "focus": "What does the output mapping preserve?",
+  "case": "A Substrait Project appends results after its inputs. Here id and x occupy slots 0 and 1. Expression j occupies slot j + 2. The emit list chooses fields in output order. The first field is at position zero.",
+  "body": "In the example, row [1, 4] supplies 1, 4, 12, 9, 12 and 105. Mapping [0, 2, 4, 5] returns [1, 12, 12, 105]. One RDF triple per emitted slot would lose repetitions. Each output position therefore has its own node.",
+  "question": "How many fields does [2, 0, 2] emit?",
+  "options": [
+   "Two",
+   "Three"
+  ],
+  "answer": 1,
+  "why": "Positions 0 and 2 both refer to slot 2. A projection must keep both positions.",
+  "takeaway": "Reconstruct an output mapping from position and slot facts."
+ },
+ {
+  "key": "unused",
+  "title": "Find unused calculations",
+  "partTitle": "Find work in the plan",
+  "part": "Find work in the plan",
+  "focus": "Which expressions have no consumer?",
+  "case": "The example computes id + 8 in slot 3 for every joined row. No output uses it. In this plan grammar one expression cannot read another. All consumers of an appended slot are visible in emit.",
+  "body": "Search for an expression whose slot has no emit edge on the same plan. If calls can log, mutate state or fail, removing an unused result can change behaviour. The baseline must finish without overflow in this exercise.",
+  "question": "May a missing consumer justify removing a call that writes an audit log?",
+  "options": [
+   "No",
+   "Yes"
+  ],
+  "answer": 0,
+  "why": "The log is observable even when the return value is discarded.",
+  "takeaway": "Find an unused expression and state the effect and error checks required before deletion."
+ },
+ {
+  "key": "duplicate",
+  "title": "Reuse repeated expressions",
+  "partTitle": "Find work in the plan",
+  "part": "Find work in the plan",
+  "focus": "When can two fields share one calculation?",
+  "case": "Example slots 2 and 4 both compute x × 3. A single result can supply both positions. Compare the operator, ordered operands and input binding within one projection. Identical strings from different scopes can read different values.",
+  "body": "Bind two emitted slots on the same plan to one formula. Return each later slot once. Three repetitions create three pairs and only two later slots. Use DISTINCT to remove repeated matches.",
+  "question": "After deleting slot 3 and reusing slot 2, what happens to the two product fields?",
+  "options": [
+   "Remove one output field",
+   "Keep both and map each to slot 2"
+  ],
+  "answer": 1,
+  "why": "Reusing the value preserves the output schema and multiplicity.",
+  "takeaway": "Distinguish a repeated computation from a repeated output field."
+ },
+ {
+  "key": "constant",
+  "title": "Fold constant arithmetic",
+  "partTitle": "Find work in the plan",
+  "part": "Find work in the plan",
+  "focus": "Which calculations can be completed before reading a row?",
+  "case": "The sum 100 + 5 in the example reads no row fields. Replace the operator with the integer 105. A literal already in the plan requires no arithmetic and should not match.",
+  "body": "Look for an emitted operator with no field reads. Test the expression against the signed 32-bit range first. An empty input performs no arithmetic. Evaluating a failing expression during planning could introduce a new error.",
+  "question": "Should 2147483647 + 1 be folded by this interpreter?",
+  "options": [
+   "No",
+   "Yes"
+  ],
+  "answer": 0,
+  "why": "The sum exceeds the allowed maximum. The tool blocks that fold on an empty input and stops on baseline overflow for a nonempty input.",
+  "takeaway": "Check both row independence and the arithmetic domain before folding."
+ },
+ {
+  "key": "scan",
+  "title": "Share a read across pipelines",
+  "partTitle": "Find work in the plan",
+  "part": "Find work in the plan",
+  "focus": "Which pipelines read the same immutable rows?",
+  "case": "A scan is a copy of a named table in the local interpreter. A self-join also reads its right input. Find later pipelines that read the same table as an earlier pipeline. The rule shares copies across a batch.",
+  "body": "Each table name resolves to one fixed array for this run. A production cache also needs compatible versions, permissions and refresh windows. The exported Substrait plans remain independent. The batch executor owns the cache.",
+  "question": "Can a morning snapshot automatically supply an evening report after a correction?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "why": "A shared name does not establish identical contents or permission to reuse them.",
+  "takeaway": "Find repeated table reads and identify the scope of the cache."
+ },
+ {
+  "key": "join",
+  "title": "Check a self-join",
+  "partTitle": "Find work in the plan",
+  "part": "Find work in the plan",
+  "focus": "Under what condition can a join be removed?",
+  "case": "The model uses an inner join on required id fields from the same snapshot. It keeps only the left fields. With one match per key, each left row appears once. With k equal keys the join produces k × k rows for that key.",
+  "body": "The query finds the join shape. The key check runs separately on the table. A scan can replace this join only after verifying uniqueness. A nullable key would need a separate check because SQL equality does not match null to itself.",
+  "question": "Two rows share id 1. How many joined rows have that id?",
+  "options": [
+   "Four",
+   "Two"
+  ],
+  "answer": 0,
+  "why": "Each of the two left rows matches both right rows.",
+  "takeaway": "Separate a structural match from the data condition that permits removal."
+ },
+ {
+  "key": "exchange",
+  "title": "Check repeated partitioning",
+  "partTitle": "Find work in the plan",
+  "part": "Find work in the plan",
+  "focus": "When is the earlier shuffle unnecessary?",
+  "case": "Each exchange in this profile scatters on id. With adjacent counts [4, 4], the second scatter establishes the same distribution. Removing the first avoids one routing pass. The output contract ignores row order.",
+  "body": "Match adjacent exchanges with equal counts. The rule conservatively leaves [4, 2] alone. General plans require checking keys, distribution, intervening consumers and ordering. A routed row in this interpreter gives no measurement of network traffic.",
+  "question": "Does the rule select [4, 2]?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "why": "The counts differ. This rule makes no claim about the cheapest possible implementation.",
+  "takeaway": "Trace adjacent exchanges and identify the distribution the final operator supplies."
+ },
+ {
+  "key": "invariant",
+  "title": "Find loop-invariant code",
+  "partTitle": "Move code out of a loop",
+  "part": "Move code out of a loop",
+  "focus": "Which operands can change between iterations?",
+  "case": "A value computed from parameters can stay constant throughout a loop even when the parameters are unknown at compile time. Here the loop assigns x on each iteration. The expression for rate may read x, base or tax.",
+  "body": "Edit the assignment and query the extracted reads. The fixed loop body has one rate definition. Only x can change among the permitted operands. General loops require reaching definitions and checks for writes through aliases.",
+  "question": "Is base + tax invariant if both parameters stay fixed during the loop?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "why": "The value can differ between calls and remain constant within one call.",
+  "takeaway": "Use a read and write comparison to find a candidate for loop-invariant code motion."
+ },
+ {
+  "key": "motion",
+  "title": "Test code motion on empty input",
+  "partTitle": "Move code out of a loop",
+  "part": "Move code out of a loop",
+  "focus": "Can moving an invariant operation introduce an exception?",
+  "case": "Moving a calculation before a loop makes it execute even if the loop runs zero times. Set the rate to base // tax, use tax = 0 and give the loop no rows. Compare the original with an unconditional move.",
+  "body": "The simulator compares the ordered output and exception. It proposes movement only for invariant arithmetic known to be defined for these parameters. Another implementation could guard the calculation with a nonempty check.",
+  "question": "Does an empty loop evaluate a division inside its body?",
+  "options": [
+   "No",
+   "Yes"
+  ],
+  "answer": 0,
+  "why": "Moving the division outside the loop can raise a new exception before any iteration starts.",
+  "takeaway": "Check zero iterations, failure behaviour and the number of evaluations before accepting code motion."
+ },
+ {
+  "key": "build",
+  "title": "Construct a candidate",
+  "partTitle": "Apply and test",
+  "part": "Apply and test",
+  "focus": "How do individual matches change the plan?",
+  "case": "The six plan queries run on the current input. Select which rules may change it. The rewriter checks the join key, removes unused work, reuses earlier expressions and constructs a new output mapping. It compiles and decodes the new Substrait plans before execution.",
+  "body": "Run with just one rule and inspect each pair of plans. Enable all six next. In the original example the first emit becomes [0, 2, 2, 3]. The next lessons inspect the comparison recorded by this run.",
+  "question": "If a rule is disabled, should its query still report matches?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "why": "Separating detection from selection lets you test a single rule against the same search results.",
+  "takeaway": "Inspect the selected edits, remapped slots and batch cache before interpreting the results."
+ },
+ {
+  "key": "verify",
+  "title": "Compare complete outputs",
+  "partTitle": "Apply and test",
+  "part": "Apply and test",
+  "focus": "Which differences violate the contract?",
+  "case": "Each comparison sorts serialized output rows and checks every occurrence. Sorting removes row order from the comparison. It preserves field order, row counts and duplicate values. This contract would be unsuitable for an ordered result.",
+  "body": "A mismatch supplies the first differing pair. A match applies to this finite input and interpreter. For a broader claim you need an argument covering the relevant range of inputs, types and failure cases.",
+  "question": "Do [A, A, B] and [A, B, B] agree under this contract?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "why": "Row counts and distinct values agree. Multiplicities differ.",
+  "takeaway": "Identify an output difference that a count or set comparison misses."
+ },
+ {
+  "key": "failure",
+  "title": "Produce a counterexample",
+  "partTitle": "Apply and test",
+  "part": "Apply and test",
+  "focus": "What happens if the uniqueness assumption fails?",
+  "case": "Add [1, 9] to the original sales rows. Two rows now have id 1. The self-join produces four matches for that key and one each for 2 and 3. A scan produces four rows in total.",
+  "body": "Run Duplicate key. The comparison isolates the proposed deletion by keeping all other operators unchanged. The safe candidate retains the join and can still remove other work. Compare both results.",
+  "question": "What should happen to the proposed join deletion?",
+  "options": [
+   "Apply it if the other rules passed",
+   "Block it for this input"
+  ],
+  "answer": 1,
+  "why": "A single differing output refutes the proposed deletion on this snapshot.",
+  "takeaway": "Read the failing example separately from the checked candidate."
+ },
+ {
+  "key": "work",
+  "title": "Count the work",
+  "partTitle": "Measure the change",
+  "part": "Measure the change",
+  "focus": "Where did the arithmetic and scans go?",
+  "case": "Count table copies, nested-loop key comparisons, row routing and arithmetic separately. For the unchanged example, three rows on each side require nine comparisons. Two scatters route six rows. Four expressions in the first plan and one in the second require fifteen arithmetic operations.",
+  "body": "Disable shared reads and run again. Compare the table copies with the arithmetic count. A rule can affect one dimension and leave another unchanged. Adding unlike counts together requires an explicit cost model.",
+  "question": "Does saving one table copy imply saving one arithmetic operation?",
+  "options": [
+   "No",
+   "Yes"
+  ],
+  "answer": 0,
+  "why": "Table copies and arithmetic count different kinds of work.",
+  "takeaway": "Attribute a change in a counter to an individual rule."
+ },
+ {
+  "key": "timing",
+  "title": "Measure elapsed time",
+  "partTitle": "Measure the change",
+  "part": "Measure the change",
+  "focus": "Do fewer operations make this batch faster?",
+  "case": "The interpreter warms up each version, then times eight groups per version. The first version alternates. Each group repeats the batch and divides elapsed time by the repetition count. Inspect the raw samples and median.",
+  "body": "Parsing, discovery and comparison are outside these timings. Browser timers can round a short duration to zero. Run the comparison again. If the difference is small relative to variation, report the uncertainty.",
+  "question": "Can this measurement establish a speedup on Spark?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "why": "Only this browser interpreter ran. Engine plans, scheduling, I/O and distribution differ.",
+  "takeaway": "Report the execution boundary, sample variation and limits of the benchmark."
+ },
+ {
+  "key": "control",
+  "title": "Repeat without PROV",
+  "partTitle": "Measure the change",
+  "part": "Measure the change",
+  "focus": "Which results depend on provenance?",
+  "case": "Direct JavaScript visits decoded arrays. RDF runs the six structural queries. The third method uses the same queries after adding extraction records in PROV. Each match includes its rule, pipeline and slot. A disagreement stops the rewrite.",
+  "body": "The JavaScript control also repeats the rewrite and comparison with a fresh uniqueness check. All three paths share the plan model. Compare discovery timings separately from execution timings. PROV is unnecessary for these six structural predicates.",
+  "question": "If all three methods find the same edits, did PROV increase discovery coverage here?",
+  "options": [
+   "No",
+   "Yes"
+  ],
+  "answer": 0,
+  "why": "The additional records describe how the facts were obtained. The queries read only static properties.",
+  "takeaway": "Compare identical tasks and distinguish discovery from evidence tracking."
+ },
+ {
+  "key": "evidence",
+  "title": "Query a test report",
+  "partTitle": "Review evidence",
+  "part": "Review evidence",
+  "focus": "Which plan, snapshot and key check support the decision?",
+  "case": "Follow a report through prov:wasGeneratedBy to its test. Follow prov:used to the snapshot, plan and key certificate. The certificate points to the check. The decision consumes reports and the selected rule policy.",
+  "body": "A key certificate states a property of specific rows. A comparison states something about two plans on those rows. Timings describe a particular execution. Read the Turtle to see which claims have different inputs.",
+  "question": "Does a successful key check prove that every proposed edit is correct?",
+  "options": [
+   "No",
+   "Yes"
+  ],
+  "answer": 0,
+  "why": "The key check establishes only the uniqueness condition. A comparison must still cover the rewritten output.",
+  "takeaway": "Trace the evidence behind an individual report."
+ },
+ {
+  "key": "transfer",
+  "title": "Apply a prior finding to new code",
+  "partTitle": "Review evidence",
+  "part": "Review evidence",
+  "focus": "Which part of an earlier result can another plan use?",
+  "case": "Run Example with all rules. Then change the projection while retaining the sales rows. Search the previous reports for an actual join removal with equal output and a positive key check on the same snapshot. A different plan can use that certificate.",
+  "body": "The exercise also searches the previous plain records. Both methods must suggest the same prior reports. A disabled rule stays disabled. The new plan always receives its own output comparison.",
+  "question": "Can the previous equality verdict stand in for the new comparison?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "why": "Snapshot equality permits key-check reuse. A new projection changes the plan being tested.",
+  "takeaway": "Distinguish a previous successful rewrite, a reusable premise and a fresh verdict."
+ },
+ {
+  "key": "change",
+  "title": "Invalidate a previous decision",
+  "partTitle": "Review evidence",
+  "part": "Review evidence",
+  "focus": "What needs to be checked after an edit?",
+  "case": "Change a row after the successful example. Follow the old snapshot to its check, test and decision. The key certificate no longer covers the new content. A replacement policy can also require a new decision on identical data.",
+  "body": "Try an input change and a rule change separately. The report distinguishes the plan and snapshot scope from the rule policy. A changed snapshot triggers a fresh check. An identical snapshot can also reuse a negative result.",
+  "question": "Does a policy change alone make the old rows lose uniqueness?",
+  "options": [
+   "No",
+   "Yes"
+  ],
+  "answer": 0,
+  "why": "A statement about the rows has different dependencies from a decision about permitted edits.",
+  "takeaway": "Identify which checks depend on changed code, data and policy."
+ },
+ {
+  "key": "challenge",
+  "title": "Analyse a fresh case",
+  "partTitle": "Review evidence",
+  "part": "Review evidence",
+  "focus": "Can you predict the matches before the tool runs?",
+  "case": "Generate a new case or supply your own. Inspect its fields and write down each expected match by pipeline, rule and slot. Decide which join removals the keys allow. Explain one reason a rule must be retained or skipped.",
+  "body": "Submit your prediction to compare it with the computed matches. Inspect the actual changes, compare outputs and export the evidence. Replay the batch without a graph. A correct prediction here covers the supplied rows and six rules.",
+  "question": "What should you keep to reproduce a comparison?",
+  "options": [
+   "Only the fastest timing",
+   "The plans, tables, rule set, interpreter and results"
+  ],
+  "answer": 1,
+  "why": "A timing alone cannot identify the workload or reproduce a correctness check.",
+  "takeaway": "Complete an independent analysis and export the run for review."
+ }
+]
